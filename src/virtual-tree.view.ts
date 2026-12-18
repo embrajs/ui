@@ -9,6 +9,7 @@ import {
   type TreeModel,
   treeModel,
 } from "@embra/ui/primitives";
+import { boolStr, cx } from "./shared";
 import { type RevealAlign, VirtualList, type VirtualListKey, type VirtualScrollMode } from "./virtual-list.view";
 
 /** Reactive row context passed to {@link VirtualTreeProps.renderNode}. */
@@ -76,7 +77,7 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
   readonly focusedIndex$: Readable<number>;
   readonly selectedKeys$: Readable<ReadonlySet<VirtualListKey>>;
 
-  readonly scope_ = viewScope({ name: "VirtualTree" });
+  readonly scope_ = viewScope();
   readonly onToggle_: ((node: FlatTreeNode<T>, collapsed: boolean) => void) | undefined;
 
   constructor(props: VirtualTreeProps<T>) {
@@ -121,15 +122,15 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
         role: "tree",
         rowRole: "treeitem",
         ariaLabel: props.ariaLabel,
-        className: props.className ? `embra-tree ${props.className}` : "embra-tree",
+        className: cx("embra-tree", props.className),
         getRowAttrs: (node) => ({
           "aria-level": String(node.depth + 1),
-          "aria-expanded": node.collapsible ? (node.collapsed ? "false" : "true") : undefined,
+          "aria-expanded": node.collapsible ? boolStr(!node.collapsed) : undefined,
           "aria-setsize": String(node.visibleSiblingCount),
           "aria-posinset": String(node.visibleChildIndex + 1),
           "data-depth": String(node.depth),
-          "data-collapsible": node.collapsible ? "true" : "false",
-          "data-collapsed": node.collapsible ? (node.collapsed ? "true" : "false") : undefined,
+          "data-collapsible": boolStr(node.collapsible),
+          "data-collapsed": node.collapsible ? boolStr(node.collapsed) : undefined,
         }),
         onActivate: (node, _index, event) => {
           props.onActivate?.(node, event);
@@ -182,8 +183,8 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
             attrs: {
               "aria-hidden": "true",
               "data-embra-tree-twistie": "",
-              "data-collapsible": derived(ctx.item$, (n) => (n.collapsible ? "true" : "false")),
-              "data-collapsed": derived(ctx.item$, (n) => (n.collapsible && n.collapsed ? "true" : "false")),
+              "data-collapsible": derived(ctx.item$, (n) => boolStr(n.collapsible)),
+              "data-collapsed": derived(ctx.item$, (n) => boolStr(n.collapsible && n.collapsed)),
             },
             style: {
               display: "inline-flex",

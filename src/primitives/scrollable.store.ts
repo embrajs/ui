@@ -51,14 +51,14 @@ export interface Scrollable extends IDisposable {
 type AnimationCurve = (progress: number) => number;
 
 interface SmoothOp {
-  fromLeft: number;
-  fromTop: number;
-  toLeft: number;
-  toTop: number;
-  startTime: number;
-  duration: number;
-  leftCurve: AnimationCurve;
-  topCurve: AnimationCurve;
+  fromLeft_: number;
+  fromTop_: number;
+  toLeft_: number;
+  toTop_: number;
+  start_: number;
+  duration_: number;
+  leftCurve_: AnimationCurve;
+  topCurve_: AnimationCurve;
 }
 
 function easeOutCubic(t: number): number {
@@ -154,23 +154,23 @@ class ScrollableImpl implements Scrollable {
   readonly scrollTop$: Owned<Readable<number>>;
   readonly scrollLeft$: Owned<Readable<number>>;
 
-  readonly scope_ = scope({ name: "Scrollable" });
+  readonly scope_ = scope();
   readonly forceInt_: boolean;
   readonly scheduleFrame_: (cb: () => void) => Disposer;
   readonly now_: () => number;
-  readonly frameSlot_: ScopeOne;
-  smoothDuration_: number;
-  smoothOp_: SmoothOp | null = null;
+  readonly slot_: ScopeOne;
+  duration_: number;
+  anim_: SmoothOp | null = null;
 
   constructor(options?: ScrollableOptions) {
     this.forceInt_ = options?.forceIntegerValues ?? true;
-    this.smoothDuration_ = options?.smoothScrollDuration ?? 0;
+    this.duration_ = options?.smoothScrollDuration ?? 0;
     this.scheduleFrame_ = options?.scheduleFrame ?? defaultScheduleFrame;
     this.now_ = options?.now ?? Date.now;
     this.state$ = this.scope_.use(writable<ScrollState>(INITIAL_STATE, { equal: statesEqual }));
     this.scrollTop$ = this.scope_.use(derived(this.state$, (st) => st.scrollTop));
     this.scrollLeft$ = this.scope_.use(derived(this.state$, (st) => st.scrollLeft));
-    this.frameSlot_ = this.scope_.use(scopeOne());
+    this.slot_ = this.scope_.use(scopeOne());
   }
 
   getDimensions(): ScrollDimensions {
@@ -184,19 +184,19 @@ class ScrollableImpl implements Scrollable {
   }
 
   getFuturePosition(): ScrollPosition {
-    if (this.smoothOp_) {
-      return { scrollLeft: this.smoothOp_.toLeft, scrollTop: this.smoothOp_.toTop };
+    if (this.anim_) {
+      return { scrollLeft: this.anim_.toLeft_, scrollTop: this.anim_.toTop_ };
     }
     const st = this.state$.peek();
     return { scrollLeft: st.scrollLeft, scrollTop: st.scrollTop };
   }
 
   hasPendingAnimation(): boolean {
-    return this.smoothOp_ !== null;
+    return this.anim_ !== null;
   }
 
   setSmoothScrollDuration(durationMs: number): void {
-    this.smoothDuration_ = Math.max(durationMs, 0);
+    this.duration_ = Math.max(durationMs, 0);
   }
 
   setDimensions(dims: Partial<ScrollDimensions>): void {
@@ -209,30 +209,30 @@ class ScrollableImpl implements Scrollable {
       dims.scrollHeight ?? cur.scrollHeight,
       cur.scrollLeft,
       cur.scrollTop,
-      this.smoothOp_ !== null,
+      this.anim_ !== null,
     );
     this.state$.set(next);
-    if (this.smoothOp_) {
+    if (this.anim_) {
       const clampedTarget = clampPosition(
         this.forceInt_,
         next.width,
         next.height,
         next.scrollWidth,
         next.scrollHeight,
-        this.smoothOp_.toLeft,
-        this.smoothOp_.toTop,
+        this.anim_.toLeft_,
+        this.anim_.toTop_,
         true,
       );
-      this.smoothOp_.toLeft = clampedTarget.scrollLeft;
-      this.smoothOp_.toTop = clampedTarget.scrollTop;
-      this.smoothOp_.leftCurve = createScrollCurve(this.smoothOp_.fromLeft, this.smoothOp_.toLeft, next.width);
-      this.smoothOp_.topCurve = createScrollCurve(this.smoothOp_.fromTop, this.smoothOp_.toTop, next.height);
+      this.anim_.toLeft_ = clampedTarget.scrollLeft;
+      this.anim_.toTop_ = clampedTarget.scrollTop;
+      this.anim_.leftCurve_ = createScrollCurve(this.anim_.fromLeft_, this.anim_.toLeft_, next.width);
+      this.anim_.topCurve_ = createScrollCurve(this.anim_.fromTop_, this.anim_.toTop_, next.height);
     }
   }
 
   setPosition(pos: Partial<ScrollPosition>, opts?: { smooth?: boolean; reuseAnimation?: boolean }): void {
-    if (!opts?.smooth || this.smoothDuration_ <= 0) {
-      this.cancelAnimation_();
+    if (!opts?.smooth || this.duration_ <= 0) {
+      this.stop_();
       const cur = this.state$.peek();
       this.state$.set(
         clampPosition(
@@ -250,8 +250,8 @@ class ScrollableImpl implements Scrollable {
     }
 
     const cur = this.state$.peek();
-    const baseLeft = this.smoothOp_ ? this.smoothOp_.toLeft : cur.scrollLeft;
-    const baseTop = this.smoothOp_ ? this.smoothOp_.toTop : cur.scrollTop;
+    const baseLeft = this.anim_ ? this.anim_.toLeft_ : cur.scrollLeft;
+    const baseTop = this.anim_ ? this.anim_.toTop_ : cur.scrollTop;
     const target = clampPosition(
       this.forceInt_,
       cur.width,
@@ -264,37 +264,35 @@ class ScrollableImpl implements Scrollable {
     );
 
     if (target.scrollLeft === cur.scrollLeft && target.scrollTop === cur.scrollTop) {
-      this.cancelAnimation_();
+      this.stop_();
       return;
     }
 
-    if (this.smoothOp_ && this.smoothOp_.toLeft === target.scrollLeft && this.smoothOp_.toTop === target.scrollTop) {
+    if (this.anim_ && this.anim_.toLeft_ === target.scrollLeft && this.anim_.toTop_ === target.scrollTop) {
       return;
     }
 
-    const prevOp = opts.reuseAnimation ? this.smoothOp_ : null;
-    const fromLeft = prevOp ? prevOp.fromLeft : cur.scrollLeft;
-    const fromTop = prevOp ? prevOp.fromTop : cur.scrollTop;
-    const startTime = prevOp ? prevOp.startTime : this.now_() - 10;
-    const duration = prevOp ? prevOp.duration : this.smoothDuration_ + 10;
+    const prevOp = opts.reuseAnimation ? this.anim_ : null;
+    const fromLeft = prevOp ? prevOp.fromLeft_ : cur.scrollLeft;
+    const fromTop = prevOp ? prevOp.fromTop_ : cur.scrollTop;
+    const start = prevOp ? prevOp.start_ : this.now_() - 10;
+    const duration = prevOp ? prevOp.duration_ : this.duration_ + 10;
 
-    this.smoothOp_ = {
-      fromLeft,
-      fromTop,
-      toLeft: target.scrollLeft,
-      toTop: target.scrollTop,
-      startTime,
-      duration,
-      leftCurve: createScrollCurve(fromLeft, target.scrollLeft, cur.width),
-      topCurve: createScrollCurve(fromTop, target.scrollTop, cur.height),
+    this.anim_ = {
+      fromLeft_: fromLeft,
+      fromTop_: fromTop,
+      toLeft_: target.scrollLeft,
+      toTop_: target.scrollTop,
+      start_: start,
+      duration_: duration,
+      leftCurve_: createScrollCurve(fromLeft, target.scrollLeft, cur.width),
+      topCurve_: createScrollCurve(fromTop, target.scrollTop, cur.height),
     };
-    this.frameSlot_.use(this.scheduleFrame_(this.tick_));
+    this.slot_.use(this.scheduleFrame_(this.tick_));
   }
 
   scrollBy(delta: Partial<ScrollPosition>, opts?: { smooth?: boolean }): void {
-    const base = this.smoothOp_
-      ? { scrollLeft: this.smoothOp_.toLeft, scrollTop: this.smoothOp_.toTop }
-      : this.state$.peek();
+    const base = this.anim_ ? { scrollLeft: this.anim_.toLeft_, scrollTop: this.anim_.toTop_ } : this.state$.peek();
     this.setPosition(
       {
         scrollLeft: delta.scrollLeft !== undefined ? base.scrollLeft + delta.scrollLeft : undefined,
@@ -305,21 +303,21 @@ class ScrollableImpl implements Scrollable {
   }
 
   dispose(): void {
-    this.smoothOp_ = null;
+    this.anim_ = null;
     this.scope_.dispose();
   }
 
-  cancelAnimation_(): void {
-    this.frameSlot_.flush();
-    this.smoothOp_ = null;
+  stop_(): void {
+    this.slot_.flush();
+    this.anim_ = null;
   }
 
   readonly tick_ = (): void => {
-    const op = this.smoothOp_ as SmoothOp;
+    const op = this.anim_ as SmoothOp;
     const cur = this.state$.peek();
-    const progress = (this.now_() - op.startTime) / op.duration;
+    const progress = (this.now_() - op.start_) / op.duration_;
     if (progress >= 1) {
-      this.smoothOp_ = null;
+      this.anim_ = null;
       this.state$.set(
         clampPosition(
           this.forceInt_,
@@ -327,20 +325,20 @@ class ScrollableImpl implements Scrollable {
           cur.height,
           cur.scrollWidth,
           cur.scrollHeight,
-          op.toLeft,
-          op.toTop,
+          op.toLeft_,
+          op.toTop_,
           false,
         ),
       );
       return;
     }
-    const nextLeft = op.leftCurve(progress);
-    const nextTop = op.topCurve(progress);
+    const nextLeft = op.leftCurve_(progress);
+    const nextTop = op.topCurve_(progress);
     this.state$.set(
       clampPosition(this.forceInt_, cur.width, cur.height, cur.scrollWidth, cur.scrollHeight, nextLeft, nextTop, true),
     );
-    if (this.smoothOp_ === op) {
-      this.frameSlot_.use(this.scheduleFrame_(this.tick_));
+    if (this.anim_ === op) {
+      this.slot_.use(this.scheduleFrame_(this.tick_));
     }
   };
 }

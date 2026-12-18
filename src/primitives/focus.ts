@@ -70,7 +70,7 @@ export interface FocusTrapOptions {
  * Trap `Tab` and `Shift+Tab` keyboard focus inside `container` until disposed.
  */
 export function focusTrap(container: HTMLElement, options?: FocusTrapOptions): Disposer {
-  const s = scope({ name: "focusTrap" });
+  const s = scope();
   const doc = container.ownerDocument;
   const previousActive = getDeepActiveElement(doc) as HTMLElement | null;
 
@@ -183,56 +183,54 @@ function defaultGetItems(container: HTMLElement): HTMLElement[] {
 class RovingFocusImpl implements RovingFocus {
   readonly activeIndex$: Owned<Writable<number>>;
 
-  readonly scope_ = scope({ name: "rovingFocus" });
-  readonly container_: HTMLElement;
-  readonly orientation_: RovingOrientation;
-  readonly loop_: boolean;
-  readonly getItems_: () => readonly HTMLElement[];
-  readonly rtl_: boolean | (() => boolean) | undefined;
-  readonly onActiveChange_: ((index: number, item: HTMLElement) => void) | undefined;
+  readonly scope_ = scope();
+  readonly el_: HTMLElement;
+  readonly opts_: RovingFocusOptions | undefined;
 
   constructor(container: HTMLElement, options?: RovingFocusOptions) {
-    this.container_ = container;
-    this.orientation_ = options?.orientation ?? "vertical";
-    this.loop_ = options?.loop ?? true;
-    this.getItems_ = options?.getItems ?? (() => defaultGetItems(container));
-    this.rtl_ = options?.rtl;
-    this.onActiveChange_ = options?.onActiveChange;
-    this.activeIndex$ = this.scope_.use(writable(options?.initialIndex ?? 0));
+    this.el_ = container;
+    this.opts_ = options;
+    const initial = options?.initialIndex ?? 0;
+    this.activeIndex$ = this.scope_.use(writable(initial));
 
-    this.applyTabIndices_(this.getItems_(), options?.initialIndex ?? 0);
+    this.apply_(this.items_(), initial);
 
     this.scope_.use(listen(container, "focusin", this.onFocusIn_));
     this.scope_.use(listen(container, "keydown", this.onKeyDown_));
   }
 
   focus(index: number): void {
-    const items = this.getItems_();
+    const items = this.items_();
     if (items.length === 0) {
       this.activeIndex$.set(-1);
       return;
     }
-    const idx = this.loop_
+    const loop = this.opts_?.loop ?? true;
+    const idx = loop
       ? ((index % items.length) + items.length) % items.length
       : Math.max(0, Math.min(index, items.length - 1));
     const prev = this.activeIndex$.peek();
-    const applied = this.applyTabIndices_(items, idx);
+    const applied = this.apply_(items, idx);
     items[applied].focus();
     if (applied !== prev) {
-      this.onActiveChange_?.(applied, items[applied]);
+      this.opts_?.onActiveChange?.(applied, items[applied]);
     }
   }
 
   sync(): void {
     const cur = this.activeIndex$.peek();
-    this.applyTabIndices_(this.getItems_(), Math.max(cur, 0));
+    this.apply_(this.items_(), Math.max(cur, 0));
   }
 
   dispose(): void {
     this.scope_.dispose();
   }
 
-  applyTabIndices_(items: readonly HTMLElement[], targetIndex: number): number {
+  items_(): readonly HTMLElement[] {
+    return this.opts_?.getItems ? this.opts_.getItems() : defaultGetItems(this.el_);
+  }
+
+  apply_(items: readonly HTMLElement[], targetIndex: number): number {
     if (items.length === 0) {
       this.activeIndex$.set(-1);
       return -1;
@@ -246,22 +244,23 @@ class RovingFocusImpl implements RovingFocus {
   }
 
   readonly onFocusIn_ = (e: FocusEvent): void => {
-    const items = this.getItems_();
+    const items = this.items_();
     const idx = items.indexOf(e.target as HTMLElement);
     if (idx !== -1 && idx !== this.activeIndex$.peek()) {
-      this.applyTabIndices_(items, idx);
-      this.onActiveChange_?.(idx, items[idx]);
+      this.apply_(items, idx);
+      this.opts_?.onActiveChange?.(idx, items[idx]);
     }
   };
 
   readonly onKeyDown_ = (e: KeyboardEvent): void => {
-    const items = this.getItems_();
+    const items = this.items_();
     if (items.length === 0) return;
 
     const base = Math.max(this.activeIndex$.peek(), 0);
-    const allowV = this.orientation_ === "vertical" || this.orientation_ === "both";
-    const allowH = this.orientation_ === "horizontal" || this.orientation_ === "both";
-    const rtl = isRtl(this.container_, this.rtl_);
+    const orientation = this.opts_?.orientation ?? "vertical";
+    const allowV = orientation === "vertical" || orientation === "both";
+    const allowH = orientation === "horizontal" || orientation === "both";
+    const rtl = isRtl(this.el_, this.opts_?.rtl);
 
     let next: number | null = null;
     if (e.key === "Home") {

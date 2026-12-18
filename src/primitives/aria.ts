@@ -107,19 +107,21 @@ function announcePair(primary: HTMLElement, secondary: HTMLElement, message: str
 class AriaLiveImpl implements AriaLive {
   readonly el: HTMLDivElement;
 
-  readonly scope_ = scope({ name: "AriaLive" });
-  readonly maxLength_: number;
+  readonly scope_ = scope();
+  readonly max_: number;
   readonly alertA_: HTMLDivElement;
   readonly alertB_: HTMLDivElement;
   readonly statusA_: HTMLDivElement;
   readonly statusB_: HTMLDivElement;
 
   constructor(options?: AriaLiveOptions) {
-    this.maxLength_ = options?.maxLength ?? DEFAULT_MAX_MESSAGE_LENGTH;
-    this.alertA_ = el("div", { attrs: { role: "alert", "aria-atomic": "true" } });
-    this.alertB_ = el("div", { attrs: { role: "alert", "aria-atomic": "true" } });
-    this.statusA_ = el("div", { attrs: { role: "status", "aria-live": "polite", "aria-atomic": "true" } });
-    this.statusB_ = el("div", { attrs: { role: "status", "aria-live": "polite", "aria-atomic": "true" } });
+    this.max_ = options?.maxLength ?? DEFAULT_MAX_MESSAGE_LENGTH;
+    const alertAttrs = { role: "alert", "aria-atomic": "true" };
+    const statusAttrs = { role: "status", "aria-live": "polite", "aria-atomic": "true" };
+    this.alertA_ = el("div", { attrs: alertAttrs });
+    this.alertB_ = el("div", { attrs: alertAttrs });
+    this.statusA_ = el("div", { attrs: statusAttrs });
+    this.statusB_ = el("div", { attrs: statusAttrs });
 
     this.el = el(
       "div",
@@ -144,12 +146,12 @@ class AriaLiveImpl implements AriaLive {
 
   alert(message: string): void {
     if (this.scope_.disposed) return;
-    announcePair(this.alertA_, this.alertB_, message, this.maxLength_);
+    announcePair(this.alertA_, this.alertB_, message, this.max_);
   }
 
   status(message: string): void {
     if (this.scope_.disposed) return;
-    announcePair(this.statusA_, this.statusB_, message, this.maxLength_);
+    announcePair(this.statusA_, this.statusB_, message, this.max_);
   }
 
   clear(): void {

@@ -3,7 +3,7 @@ import { el, listen, type MountTarget, mount, type ViewScope, when } from "@embr
 import { derived, isReadable, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 import { type PlacementAlign, type PlacementSide, safeTriangle } from "@embra/ui/primitives";
 import { Overlay } from "./overlay";
-import { getElementRect } from "./shared";
+import { cx, getElementRect } from "./shared";
 
 /** Content accepted by {@link Tooltip}. */
 export type TooltipContent = string | Readable<string> | ((s: ViewScope) => MountTarget);
@@ -34,16 +34,16 @@ class HoverGroupImpl implements HoverGroup {
   readonly closeDelay: number;
 
   readonly scope_ = scope();
-  readonly warmTimer_: ScopeOne;
-  readonly warmupTimeout_: number;
+  readonly timer_: ScopeOne;
+  readonly delay_: number;
   active_: Tooltip | null = null;
   warm_ = false;
 
   constructor(options?: HoverGroupOptions) {
-    this.warmTimer_ = this.scope_.use(scopeOne());
+    this.timer_ = this.scope_.use(scopeOne());
     this.openDelay = options?.openDelay ?? 400;
     this.closeDelay = options?.closeDelay ?? 120;
-    this.warmupTimeout_ = options?.warmupTimeout ?? 300;
+    this.delay_ = options?.warmupTimeout ?? 300;
     this.scope_.use(() => {
       this.warm_ = false;
       this.hideAll();
@@ -66,7 +66,7 @@ class HoverGroupImpl implements HoverGroup {
       this.active_.close();
     }
     this.active_ = tip;
-    this.warmTimer_.flush();
+    this.timer_.flush();
     this.warm_ = true;
   }
 
@@ -75,12 +75,12 @@ class HoverGroupImpl implements HoverGroup {
       this.active_ = null;
     }
     if (this.scope_.disposed) return;
-    if (this.warmupTimeout_ > 0) {
+    if (this.delay_ > 0) {
       this.warm_ = true;
-      this.warmTimer_.use(
+      this.timer_.use(
         timeout(() => {
           this.warm_ = false;
-        }, this.warmupTimeout_),
+        }, this.delay_),
       );
     } else {
       this.warm_ = false;
@@ -173,11 +173,11 @@ class TooltipImpl implements Tooltip {
   readonly overlay: Overlay;
 
   readonly scope_ = scope();
-  readonly target_: HTMLElement;
+  readonly el_: HTMLElement;
   readonly id_: string;
   readonly opts_: TooltipOptions;
   readonly group_: HoverGroupImpl | undefined;
-  readonly pending_: ScopeOne;
+  readonly slot_: ScopeOne;
   readonly openDelay_: number;
   readonly closeDelay_: number;
 
@@ -185,14 +185,14 @@ class TooltipImpl implements Tooltip {
     const opts: TooltipOptions =
       typeof input === "object" && input !== null && "content" in input ? input : { content: input };
 
-    this.target_ = target;
+    this.el_ = target;
     this.id_ = `embra-tooltip-${++tooltipIdSeq}`;
     this.opts_ = opts;
     this.group_ = opts.group as HoverGroupImpl | undefined;
     this.openDelay_ = opts.openDelay ?? opts.group?.openDelay ?? 400;
     this.closeDelay_ = opts.closeDelay ?? opts.group?.closeDelay ?? 120;
     this.open$ = this.scope_.use(writable(false));
-    this.pending_ = this.scope_.use(scopeOne());
+    this.slot_ = this.scope_.use(scopeOne());
 
     const interactive = opts.interactive ?? false;
     const offset =
@@ -213,7 +213,7 @@ class TooltipImpl implements Tooltip {
         offset,
         padding: opts.padding ?? 8,
         role: "tooltip",
-        className: opts.className ? `embra-tooltip ${opts.className}` : "embra-tooltip",
+        className: cx("embra-tooltip", opts.className),
         pointerEvents: interactive ? "auto" : "none",
         closeOnEscape: true,
         closeOnOutsideClick: false,
@@ -234,7 +234,7 @@ class TooltipImpl implements Tooltip {
   }
 
   readonly open = (): void => {
-    this.pending_.flush();
+    this.slot_.flush();
     if (this.open$.peek()) return;
     this.group_?.activate_(this);
     try {
@@ -247,7 +247,7 @@ class TooltipImpl implements Tooltip {
   };
 
   readonly close = (): void => {
-    this.pending_.flush();
+    this.slot_.flush();
     if (!this.open$.peek()) return;
     this.open$.set(false);
     this.group_?.deactivate_(this);
@@ -258,28 +258,28 @@ class TooltipImpl implements Tooltip {
   }
 
   readonly scheduleOpen_ = (): void => {
-    this.pending_.flush();
+    this.slot_.flush();
     if (this.open$.peek()) return;
     const delay = this.group_?.warm_ ? 0 : this.openDelay_;
     if (delay <= 0) {
       this.open();
     } else {
-      this.pending_.use(timeout(this.open, delay));
+      this.slot_.use(timeout(this.open, delay));
     }
   };
 
   scheduleClose_(): void {
-    this.pending_.flush();
+    this.slot_.flush();
     if (this.closeDelay_ <= 0) {
       this.close();
     } else {
-      this.pending_.use(timeout(this.close, this.closeDelay_));
+      this.slot_.use(timeout(this.close, this.closeDelay_));
     }
   }
 
   readonly onTargetLeave_ = (e: PointerEvent): void => {
     if (!this.open$.peek()) {
-      this.pending_.flush();
+      this.slot_.flush();
       return;
     }
     if (!this.opts_.interactive) {
@@ -288,7 +288,7 @@ class TooltipImpl implements Tooltip {
     }
 
     const tri = safeTriangle(e.clientX, e.clientY, getElementRect(this.overlay.el as HTMLDivElement), 6);
-    const win = this.target_.ownerDocument.defaultView as Window;
+    const win = this.el_.ownerDocument.defaultView as Window;
     const corridor = scope([
       listen(win, "pointermove", (moveEvent) => {
         if (!tri.contains(moveEvent.clientX, moveEvent.clientY)) {
@@ -298,11 +298,11 @@ class TooltipImpl implements Tooltip {
       // Fallback close if the pointer leaves the window without moving further.
       timeout(this.close, Math.max(this.closeDelay_, 250)),
     ]);
-    this.pending_.use(corridor);
+    this.slot_.use(corridor);
   };
 
   readonly render_ = (contentScope: ViewScope, surface: HTMLDivElement): MountTarget => {
-    const target = this.target_;
+    const target = this.el_;
     const opts = this.opts_;
     const interactive = opts.interactive ?? false;
     const win = target.ownerDocument.defaultView as Window;
@@ -327,7 +327,7 @@ class TooltipImpl implements Tooltip {
     }
 
     if (interactive) {
-      const cancelPending = () => this.pending_.flush();
+      const cancelPending = () => this.slot_.flush();
       contentScope.use(listen(surface, "pointerenter", cancelPending));
       contentScope.use(listen(surface, "pointerleave", () => this.scheduleClose_()));
       contentScope.use(listen(surface, "focusin", cancelPending));

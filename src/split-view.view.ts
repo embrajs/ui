@@ -2,7 +2,7 @@ import { type ScopeOne, scope, scopeOne } from "@embra/disposable";
 import { listen, trackSize, type View, viewScope } from "@embra/dom";
 import { batch, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 import { Sash, type SashDragEvent, type SashState } from "@embra/ui/primitives";
-import { clamp } from "./shared";
+import { boolStr, clamp, cx } from "./shared";
 
 /** Resize absorption priority when `proportionalLayout` is `false`. */
 export type SplitPriority = "low" | "normal" | "high";
@@ -64,80 +64,78 @@ export interface SplitView extends View<HTMLDivElement> {
 }
 
 interface PaneRecord {
-  readonly config: SplitPaneConfig;
-  readonly wrapper: HTMLDivElement;
-  readonly minSize: number;
-  readonly maxSize: number;
-  readonly priority: SplitPriority;
-  readonly snap: boolean;
-  readonly proportional: boolean;
-  size: number;
-  visible: boolean;
-  cachedVisibleSize: number;
+  readonly opts_: SplitPaneConfig;
+  readonly el_: HTMLDivElement;
+  readonly min_: number;
+  readonly max_: number;
+  readonly priority_: SplitPriority;
+  readonly snap_: boolean;
+  readonly proportional_: boolean;
+  size_: number;
+  visible_: boolean;
+  cached_: number;
 }
 
 interface SashRecord {
-  readonly position$: Writable<number>;
-  readonly state$: Writable<SashState>;
+  readonly pos$_: Writable<number>;
+  readonly state$_: Writable<SashState>;
 }
 
 interface SnapLimit {
-  readonly index: number;
-  readonly limitDelta: number;
+  readonly index_: number;
+  readonly limit_: number;
 }
 
 interface DragState {
-  readonly sashIndex: number;
-  startCoord: number;
-  currentCoord: number;
-  sizes: number[];
-  minDelta: number;
-  maxDelta: number;
-  alt: boolean;
-  snapBefore: SnapLimit | undefined;
-  snapAfter: SnapLimit | undefined;
+  readonly index_: number;
+  start_: number;
+  current_: number;
+  sizes_: number[];
+  min_: number;
+  max_: number;
+  alt_: boolean;
+  snapBefore_: SnapLimit | undefined;
+  snapAfter_: SnapLimit | undefined;
 }
 
 function effMin(p: PaneRecord): number {
-  return p.visible ? p.minSize : 0;
+  return p.visible_ ? p.min_ : 0;
 }
 
 function effMax(p: PaneRecord): number {
-  return p.visible ? p.maxSize : 0;
+  return p.visible_ ? p.max_ : 0;
 }
 
 class SplitViewImpl implements SplitView {
   readonly el: HTMLDivElement;
   readonly sizes$: Owned<Writable<readonly number[]>>;
 
-  readonly scope_ = viewScope({ name: "SplitView" });
-  readonly props_: SplitViewProps;
-  readonly isHorizontal_: boolean;
-  readonly proportionalLayout_: boolean;
-  readonly dragKeySlot_: ScopeOne;
+  readonly scope_ = viewScope();
+  readonly opts_: SplitViewProps;
+  readonly horiz_: boolean;
+  readonly slot_: ScopeOne;
   readonly panes_: PaneRecord[] = [];
   readonly sashes_: SashRecord[] = [];
-  containerSize_: number;
+  size_: number;
   proportions_: (number | undefined)[] | null = null;
-  dragState_: DragState | null = null;
+  drag_: DragState | null = null;
 
   constructor(props: SplitViewProps) {
     const s = this.scope_;
-    this.props_ = props;
+    this.opts_ = props;
     const orientation = props.orientation ?? "horizontal";
-    this.isHorizontal_ = orientation === "horizontal";
-    this.proportionalLayout_ = props.proportionalLayout ?? true;
+    this.horiz_ = orientation === "horizontal";
     const sashSize = props.sashSize ?? 4;
     const sashHoverDelay = props.sashHoverDelay ?? 300;
-    this.containerSize_ = props.initialSize ?? 0;
+    this.size_ = props.initialSize ?? 0;
 
     this.sizes$ = s.use(writable<readonly number[]>([]));
-    this.dragKeySlot_ = s.use(scopeOne());
+    this.slot_ = s.use(scopeOne());
 
     for (let i = 0; i < props.panes.length; i++) {
       const cfg = props.panes[i];
       const minSize = cfg.minSize ?? 0;
-      const maxSize = cfg.maxSize ?? Number.POSITIVE_INFINITY;
+      const maxSize = cfg.maxSize ?? Infinity;
       const visible = cfg.visible ?? true;
       const initialPaneSize = visible ? clamp(cfg.size ?? minSize, minSize, maxSize) : 0;
       const childNode = cfg.view ? s.h(cfg.view) : (cfg.el ?? null);
@@ -145,17 +143,17 @@ class SplitViewImpl implements SplitView {
       const wrapper = s.h(
         "div",
         {
-          className: cfg.className ? `embra-split-pane ${cfg.className}` : "embra-split-pane",
+          className: cx("embra-split-pane", cfg.className),
           attrs: {
             "data-embra-split-pane": "",
-            "data-visible": visible ? "true" : "false",
+            "data-visible": boolStr(visible),
           },
           style: {
             position: "absolute",
             top: "0",
             left: "0",
-            width: this.isHorizontal_ ? "0px" : "100%",
-            height: this.isHorizontal_ ? "100%" : "0px",
+            width: this.horiz_ ? "0px" : "100%",
+            height: this.horiz_ ? "100%" : "0px",
             overflow: "hidden",
           },
         },
@@ -163,16 +161,16 @@ class SplitViewImpl implements SplitView {
       );
 
       this.panes_.push({
-        config: cfg,
-        wrapper,
-        minSize,
-        maxSize,
-        priority: cfg.priority ?? "normal",
-        snap: cfg.snap ?? false,
-        proportional: cfg.proportional ?? true,
-        size: initialPaneSize,
-        visible,
-        cachedVisibleSize: clamp(cfg.size ?? Math.max(minSize, 100), minSize, maxSize),
+        opts_: cfg,
+        el_: wrapper,
+        min_: minSize,
+        max_: maxSize,
+        priority_: cfg.priority ?? "normal",
+        snap_: cfg.snap ?? false,
+        proportional_: cfg.proportional ?? true,
+        size_: initialPaneSize,
+        visible_: visible,
+        cached_: clamp(cfg.size ?? Math.max(minSize, 100), minSize, maxSize),
       });
     }
 
@@ -180,11 +178,11 @@ class SplitViewImpl implements SplitView {
     for (let i = 0; i < Math.max(0, this.panes_.length - 1); i++) {
       const position$ = s.use(writable(0));
       const state$ = s.use(writable<SashState>("enabled"));
-      this.sashes_.push({ position$, state$ });
+      this.sashes_.push({ pos$_: position$, state$_: state$ });
 
       const sashIndex = i;
       const sash = Sash({
-        orientation: this.isHorizontal_ ? "vertical" : "horizontal",
+        orientation: this.horiz_ ? "vertical" : "horizontal",
         position$,
         state$,
         size: sashSize,
@@ -201,48 +199,48 @@ class SplitViewImpl implements SplitView {
           }
         },
         onStep: (stepDelta) => {
-          const base = this.panes_.map((p) => p.size);
+          const base = this.panes_.map((p) => p.size_);
           this.resizeAt_(sashIndex, stepDelta, base);
-          this.distributeEmptySpace_();
-          this.applyLayout_();
-          this.saveProportions_();
+          this.distribute_();
+          this.apply_();
+          this.save_();
         },
       });
       sashViews.push(s.h(sash));
     }
 
     // Perform initial distribution if initialSize > 0
-    if (this.containerSize_ > 0) {
+    if (this.size_ > 0) {
       let assigned = 0;
       let autoCount = 0;
       for (let i = 0; i < this.panes_.length; i++) {
-        if (!this.panes_[i].visible) continue;
-        if (this.panes_[i].config.size !== undefined) {
-          assigned += this.panes_[i].size;
+        if (!this.panes_[i].visible_) continue;
+        if (this.panes_[i].opts_.size !== undefined) {
+          assigned += this.panes_[i].size_;
         } else {
           autoCount++;
         }
       }
       if (autoCount > 0) {
-        const share = Math.max(0, Math.floor((this.containerSize_ - assigned) / autoCount));
+        const share = Math.max(0, Math.floor((this.size_ - assigned) / autoCount));
         for (let i = 0; i < this.panes_.length; i++) {
           const p = this.panes_[i];
-          if (p.visible && p.config.size === undefined) {
-            p.size = clamp(share, p.minSize, p.maxSize);
+          if (p.visible_ && p.opts_.size === undefined) {
+            p.size_ = clamp(share, p.min_, p.max_);
           }
         }
       }
-      this.distributeEmptySpace_();
-      this.applyLayout_();
-      this.saveProportions_();
+      this.distribute_();
+      this.apply_();
+      this.save_();
     } else {
-      this.applyLayout_();
+      this.apply_();
     }
 
     this.el = s.h(
       "div",
       {
-        className: props.className ? `embra-split-view ${props.className}` : "embra-split-view",
+        className: cx("embra-split-view", props.className),
         attrs: {
           "data-embra-split-view": "",
           "data-orientation": orientation,
@@ -256,15 +254,15 @@ class SplitViewImpl implements SplitView {
         setup: (node, owner) => {
           owner.use(
             trackSize(node, (entry) => {
-              const next = Math.round(this.isHorizontal_ ? entry.contentRect.width : entry.contentRect.height);
-              if (next > 0 && next !== this.containerSize_) {
+              const next = Math.round(this.horiz_ ? entry.contentRect.width : entry.contentRect.height);
+              if (next > 0 && next !== this.size_) {
                 this.layout(next);
               }
             }),
           );
         },
       },
-      this.panes_.map((p) => p.wrapper),
+      this.panes_.map((p) => p.el_),
       sashViews,
     );
   }
@@ -272,13 +270,13 @@ class SplitViewImpl implements SplitView {
   layout(size: number): void {
     const nextSize = Math.max(0, Math.round(size));
     const prevSize = Math.max(
-      this.containerSize_,
-      this.panes_.reduce((acc, p) => acc + p.size, 0),
+      this.size_,
+      this.panes_.reduce((acc, p) => acc + p.size_, 0),
     );
-    this.containerSize_ = nextSize;
+    this.size_ = nextSize;
 
     if (!this.proportions_) {
-      const base = this.panes_.map((p) => p.size);
+      const base = this.panes_.map((p) => p.size_);
       this.resizeAt_(
         this.panes_.length - 1,
         nextSize - prevSize,
@@ -287,7 +285,7 @@ class SplitViewImpl implements SplitView {
         undefined,
         undefined,
         undefined,
-        this.priorityIndexes_(),
+        this.priorities_(),
       );
     } else {
       let totalProp = 0;
@@ -297,14 +295,14 @@ class SplitViewImpl implements SplitView {
         if (typeof prop === "number") {
           totalProp += prop;
         } else {
-          this.panes_[i].size = clamp(this.panes_[i].size, effMin(this.panes_[i]), effMax(this.panes_[i]));
-          remaining -= this.panes_[i].size;
+          this.panes_[i].size_ = clamp(this.panes_[i].size_, effMin(this.panes_[i]), effMax(this.panes_[i]));
+          remaining -= this.panes_[i].size_;
         }
       }
       for (let i = 0; i < this.panes_.length; i++) {
         const prop = this.proportions_[i];
         if (typeof prop === "number" && totalProp > 0) {
-          this.panes_[i].size = clamp(
+          this.panes_[i].size_ = clamp(
             Math.round((prop * Math.max(0, remaining)) / totalProp),
             effMin(this.panes_[i]),
             effMax(this.panes_[i]),
@@ -313,38 +311,38 @@ class SplitViewImpl implements SplitView {
       }
     }
 
-    this.distributeEmptySpace_();
-    this.applyLayout_();
+    this.distribute_();
+    this.apply_();
   }
 
   resizePane(index: number, size: number): void {
     if (index < 0 || index >= this.panes_.length) return;
     const p = this.panes_[index];
-    p.size = clamp(Math.round(size), effMin(p), Math.min(effMax(p), this.containerSize_));
-    this.distributeEmptySpace_(index);
-    this.applyLayout_();
-    this.saveProportions_();
+    p.size_ = clamp(Math.round(size), effMin(p), Math.min(effMax(p), this.size_));
+    this.distribute_(index);
+    this.apply_();
+    this.save_();
   }
 
   setPaneVisible(index: number, visible: boolean): void {
     if (index < 0 || index >= this.panes_.length) return;
     const p = this.panes_[index];
-    if (p.visible === visible) return;
+    if (p.visible_ === visible) return;
     if (visible) {
-      p.visible = true;
-      p.size = clamp(p.cachedVisibleSize, p.minSize, p.maxSize);
+      p.visible_ = true;
+      p.size_ = clamp(p.cached_, p.min_, p.max_);
     } else {
-      p.cachedVisibleSize = p.size;
-      p.visible = false;
-      p.size = 0;
+      p.cached_ = p.size_;
+      p.visible_ = false;
+      p.size_ = 0;
     }
-    this.distributeEmptySpace_(index);
-    this.applyLayout_();
-    this.saveProportions_();
+    this.distribute_(index);
+    this.apply_();
+    this.save_();
   }
 
   isPaneVisible(index: number): boolean {
-    return index >= 0 && index < this.panes_.length ? this.panes_[index].visible : false;
+    return index >= 0 && index < this.panes_.length ? this.panes_[index].visible_ : false;
   }
 
   distribute(): void {
@@ -354,34 +352,34 @@ class SplitViewImpl implements SplitView {
       const p = this.panes_[i];
       if (effMax(p) - effMin(p) > 0) {
         flexible.push(p);
-        flexibleSize += p.size;
+        flexibleSize += p.size_;
       }
     }
     if (flexible.length === 0) return;
     const share = Math.floor(flexibleSize / flexible.length);
     for (let i = 0; i < flexible.length; i++) {
-      flexible[i].size = clamp(share, effMin(flexible[i]), effMax(flexible[i]));
+      flexible[i].size_ = clamp(share, effMin(flexible[i]), effMax(flexible[i]));
     }
-    this.distributeEmptySpace_();
-    this.applyLayout_();
-    this.saveProportions_();
+    this.distribute_();
+    this.apply_();
+    this.save_();
   }
 
   dispose(): void {
     this.scope_.dispose();
   }
 
-  saveProportions_(): void {
-    if (!this.proportionalLayout_) return;
-    const contentSize = this.panes_.reduce((acc, p) => acc + p.size, 0);
+  save_(): void {
+    if (this.opts_.proportionalLayout === false) return;
+    const contentSize = this.panes_.reduce((acc, p) => acc + p.size_, 0);
     if (contentSize <= 0) return;
-    this.proportions_ = this.panes_.map((p) => (p.proportional && p.visible ? p.size / contentSize : undefined));
+    this.proportions_ = this.panes_.map((p) => (p.proportional_ && p.visible_ ? p.size_ / contentSize : undefined));
   }
 
-  findFirstSnap_(indices: readonly number[]): number | undefined {
+  snapAt_(indices: readonly number[]): number | undefined {
     for (let i = 0; i < indices.length; i++) {
       const idx = indices[i];
-      if (this.panes_[idx].snap) return idx;
+      if (this.panes_[idx].snap_) return idx;
     }
     return undefined;
   }
@@ -390,8 +388,8 @@ class SplitViewImpl implements SplitView {
     sashIndex: number,
     rawDelta: number,
     baseSizes: readonly number[],
-    minLimit = Number.NEGATIVE_INFINITY,
-    maxLimit = Number.POSITIVE_INFINITY,
+    minLimit = -Infinity,
+    maxLimit = Infinity,
     snapBefore?: SnapLimit,
     snapAfter?: SnapLimit,
     priorityOrder?: readonly number[],
@@ -404,22 +402,22 @@ class SplitViewImpl implements SplitView {
     for (let i = sashIndex + 1; i < this.panes_.length; i++) downIndices.push(i);
 
     if (snapBefore) {
-      const p = this.panes_[snapBefore.index];
-      const shouldBeVisible = rawDelta >= snapBefore.limitDelta;
-      if (p.visible !== shouldBeVisible) {
-        p.visible = shouldBeVisible;
+      const p = this.panes_[snapBefore.index_];
+      const shouldBeVisible = rawDelta >= snapBefore.limit_;
+      if (p.visible_ !== shouldBeVisible) {
+        p.visible_ = shouldBeVisible;
         if (!shouldBeVisible) {
-          p.cachedVisibleSize = Math.max(p.minSize, baseSizes[snapBefore.index]);
+          p.cached_ = Math.max(p.min_, baseSizes[snapBefore.index_]);
         }
       }
     }
     if (snapAfter) {
-      const p = this.panes_[snapAfter.index];
-      const shouldBeVisible = rawDelta <= snapAfter.limitDelta;
-      if (p.visible !== shouldBeVisible) {
-        p.visible = shouldBeVisible;
+      const p = this.panes_[snapAfter.index_];
+      const shouldBeVisible = rawDelta <= snapAfter.limit_;
+      if (p.visible_ !== shouldBeVisible) {
+        p.visible_ = shouldBeVisible;
         if (!shouldBeVisible) {
-          p.cachedVisibleSize = Math.max(p.minSize, baseSizes[snapAfter.index]);
+          p.cached_ = Math.max(p.min_, baseSizes[snapAfter.index_]);
         }
       }
     }
@@ -428,11 +426,11 @@ class SplitViewImpl implements SplitView {
     const maxDeltaUp = upIndices.reduce((acc, i) => acc + (effMax(this.panes_[i]) - baseSizes[i]), 0);
     const maxDeltaDown =
       downIndices.length === 0
-        ? Number.POSITIVE_INFINITY
+        ? Infinity
         : downIndices.reduce((acc, i) => acc + (baseSizes[i] - effMin(this.panes_[i])), 0);
     const minDeltaDown =
       downIndices.length === 0
-        ? Number.NEGATIVE_INFINITY
+        ? -Infinity
         : downIndices.reduce((acc, i) => acc + (baseSizes[i] - effMax(this.panes_[i])), 0);
 
     const clampedMin = Math.max(minDeltaUp, minDeltaDown, minLimit);
@@ -446,7 +444,7 @@ class SplitViewImpl implements SplitView {
       const p = this.panes_[idx];
       const next = clamp(baseSizes[idx] + remUp, effMin(p), effMax(p));
       remUp -= next - baseSizes[idx];
-      p.size = next;
+      p.size_ = next;
     }
 
     let remDown = delta;
@@ -455,19 +453,19 @@ class SplitViewImpl implements SplitView {
       const p = this.panes_[idx];
       const next = clamp(baseSizes[idx] - remDown, effMin(p), effMax(p));
       remDown -= baseSizes[idx] - next;
-      p.size = next;
+      p.size_ = next;
     }
 
     return delta;
   }
 
-  priorityIndexes_(exclude?: number): number[] {
+  priorities_(exclude?: number): number[] {
     const high: number[] = [];
     const normal: number[] = [];
     const low: number[] = [];
     for (let i = this.panes_.length - 1; i >= 0; i--) {
       if (i === exclude) continue;
-      const pr = this.panes_[i].priority;
+      const pr = this.panes_[i].priority_;
       if (pr === "high") high.push(i);
       else if (pr === "low") low.push(i);
       else normal.push(i);
@@ -476,41 +474,41 @@ class SplitViewImpl implements SplitView {
     return [...high, ...normal, ...low];
   }
 
-  distributeEmptySpace_(lowPriorityIndex?: number): void {
-    const contentSize = this.panes_.reduce((acc, p) => acc + p.size, 0);
-    let diff = this.containerSize_ - contentSize;
+  distribute_(lowPriorityIndex?: number): void {
+    const contentSize = this.panes_.reduce((acc, p) => acc + p.size_, 0);
+    let diff = this.size_ - contentSize;
     if (diff === 0 || this.panes_.length === 0) return;
 
-    const order = this.priorityIndexes_(lowPriorityIndex);
+    const order = this.priorities_(lowPriorityIndex);
     for (let i = 0; i < order.length && diff !== 0; i++) {
       const p = this.panes_[order[i]];
-      const next = clamp(p.size + diff, effMin(p), effMax(p));
-      diff -= next - p.size;
-      p.size = next;
+      const next = clamp(p.size_ + diff, effMin(p), effMax(p));
+      diff -= next - p.size_;
+      p.size_ = next;
     }
   }
 
-  applyLayout_(): void {
+  apply_(): void {
     let offset = 0;
     const snapshot: number[] = [];
     batch(() => {
       for (let i = 0; i < this.panes_.length; i++) {
         const p = this.panes_[i];
-        const rounded = Math.round(p.size);
+        const rounded = Math.round(p.size_);
         snapshot.push(rounded);
-        p.wrapper.setAttribute("data-visible", p.visible ? "true" : "false");
-        if (this.isHorizontal_) {
-          p.wrapper.style.left = `${offset}px`;
-          p.wrapper.style.width = `${rounded}px`;
+        p.el_.setAttribute("data-visible", boolStr(p.visible_));
+        if (this.horiz_) {
+          p.el_.style.left = `${offset}px`;
+          p.el_.style.width = `${rounded}px`;
         } else {
-          p.wrapper.style.top = `${offset}px`;
-          p.wrapper.style.height = `${rounded}px`;
+          p.el_.style.top = `${offset}px`;
+          p.el_.style.height = `${rounded}px`;
         }
-        p.config.onLayout?.(rounded, offset);
+        p.opts_.onLayout?.(rounded, offset);
         offset += rounded;
 
         if (i < this.sashes_.length) {
-          this.sashes_[i].position$.set(offset);
+          this.sashes_[i].pos$_.set(offset);
         }
       }
 
@@ -519,20 +517,20 @@ class SplitViewImpl implements SplitView {
         let canShrinkUp = false;
         let canGrowUp = false;
         for (let u = i; u >= 0; u--) {
-          if (this.panes_[u].size > effMin(this.panes_[u]) || (this.panes_[u].snap && this.panes_[u].visible)) {
+          if (this.panes_[u].size_ > effMin(this.panes_[u]) || (this.panes_[u].snap_ && this.panes_[u].visible_)) {
             canShrinkUp = true;
           }
-          if (this.panes_[u].size < effMax(this.panes_[u]) || (this.panes_[u].snap && !this.panes_[u].visible)) {
+          if (this.panes_[u].size_ < effMax(this.panes_[u]) || (this.panes_[u].snap_ && !this.panes_[u].visible_)) {
             canGrowUp = true;
           }
         }
         let canShrinkDown = false;
         let canGrowDown = false;
         for (let d = i + 1; d < this.panes_.length; d++) {
-          if (this.panes_[d].size > effMin(this.panes_[d]) || (this.panes_[d].snap && this.panes_[d].visible)) {
+          if (this.panes_[d].size_ > effMin(this.panes_[d]) || (this.panes_[d].snap_ && this.panes_[d].visible_)) {
             canShrinkDown = true;
           }
-          if (this.panes_[d].size < effMax(this.panes_[d]) || (this.panes_[d].snap && !this.panes_[d].visible)) {
+          if (this.panes_[d].size_ < effMax(this.panes_[d]) || (this.panes_[d].snap_ && !this.panes_[d].visible_)) {
             canGrowDown = true;
           }
         }
@@ -542,17 +540,17 @@ class SplitViewImpl implements SplitView {
         if (!canMoveLeftOrUp && !canMoveRightOrDown) state = "disabled";
         else if (!canMoveLeftOrUp) state = "min";
         else if (!canMoveRightOrDown) state = "max";
-        this.sashes_[i].state$.set(state);
+        this.sashes_[i].state$_.set(state);
       }
     });
     this.sizes$.set(snapshot);
-    this.props_.onResize?.(snapshot);
+    this.opts_.onResize?.(snapshot);
   }
 
-  initDragState_(sashIndex: number, startCoord: number, alt: boolean): void {
-    const sizes = this.panes_.map((p) => p.size);
-    let minDelta = Number.NEGATIVE_INFINITY;
-    let maxDelta = Number.POSITIVE_INFINITY;
+  initDrag_(sashIndex: number, startCoord: number, alt: boolean): void {
+    const sizes = this.panes_.map((p) => p.size_);
+    let minDelta = -Infinity;
+    let maxDelta = Infinity;
     let snapBefore: SnapLimit | undefined;
     let snapAfter: SnapLimit | undefined;
 
@@ -560,11 +558,11 @@ class SplitViewImpl implements SplitView {
       const isLastSash = sashIndex === this.sashes_.length - 1;
       const target = isLastSash ? this.panes_[sashIndex] : this.panes_[sashIndex + 1];
       if (isLastSash) {
-        minDelta = (effMin(target) - target.size) / 2;
-        maxDelta = (effMax(target) - target.size) / 2;
+        minDelta = (effMin(target) - target.size_) / 2;
+        maxDelta = (effMax(target) - target.size_) / 2;
       } else {
-        minDelta = (target.size - effMax(target)) / 2;
-        maxDelta = (target.size - effMin(target)) / 2;
+        minDelta = (target.size_ - effMax(target)) / 2;
+        maxDelta = (target.size_ - effMin(target)) / 2;
       }
     } else {
       const upIndices: number[] = [];
@@ -573,88 +571,80 @@ class SplitViewImpl implements SplitView {
       for (let i = sashIndex + 1; i < this.panes_.length; i++) downIndices.push(i);
 
       const minDeltaUp = upIndices.reduce((acc, i) => acc + (effMin(this.panes_[i]) - sizes[i]), 0);
-      const maxDeltaUp = upIndices.reduce((acc, i) => acc + (this.panes_[i].maxSize - sizes[i]), 0);
+      const maxDeltaUp = upIndices.reduce((acc, i) => acc + (this.panes_[i].max_ - sizes[i]), 0);
       const maxDeltaDown = downIndices.reduce((acc, i) => acc + (sizes[i] - effMin(this.panes_[i])), 0);
-      const minDeltaDown = downIndices.reduce((acc, i) => acc + (sizes[i] - this.panes_[i].maxSize), 0);
+      const minDeltaDown = downIndices.reduce((acc, i) => acc + (sizes[i] - this.panes_[i].max_), 0);
       const effectiveMin = Math.max(minDeltaUp, minDeltaDown);
       const effectiveMax = Math.min(maxDeltaDown, maxDeltaUp);
 
-      const sbIdx = this.findFirstSnap_(upIndices);
+      const sbIdx = this.snapAt_(upIndices);
       if (sbIdx !== undefined) {
         const p = this.panes_[sbIdx];
-        const half = Math.floor(p.minSize / 2);
-        snapBefore = { index: sbIdx, limitDelta: p.visible ? effectiveMin - half : effectiveMin + half };
+        const half = Math.floor(p.min_ / 2);
+        snapBefore = { index_: sbIdx, limit_: p.visible_ ? effectiveMin - half : effectiveMin + half };
       }
 
-      const saIdx = this.findFirstSnap_(downIndices);
+      const saIdx = this.snapAt_(downIndices);
       if (saIdx !== undefined) {
         const p = this.panes_[saIdx];
-        const half = Math.floor(p.minSize / 2);
-        snapAfter = { index: saIdx, limitDelta: p.visible ? effectiveMax + half : effectiveMax - half };
+        const half = Math.floor(p.min_ / 2);
+        snapAfter = { index_: saIdx, limit_: p.visible_ ? effectiveMax + half : effectiveMax - half };
       }
     }
 
-    this.dragState_ = {
-      sashIndex,
-      startCoord,
-      currentCoord: startCoord,
-      sizes,
-      minDelta,
-      maxDelta,
-      alt,
-      snapBefore,
-      snapAfter,
+    this.drag_ = {
+      index_: sashIndex,
+      start_: startCoord,
+      current_: startCoord,
+      sizes_: sizes,
+      min_: minDelta,
+      max_: maxDelta,
+      alt_: alt,
+      snapBefore_: snapBefore,
+      snapAfter_: snapAfter,
     };
   }
 
   onSashStart_(sashIndex: number, e: SashDragEvent): void {
     for (let p = 0; p < this.panes_.length; p++) {
-      this.panes_[p].wrapper.style.pointerEvents = "none";
+      this.panes_[p].el_.style.pointerEvents = "none";
     }
-    const coord = this.isHorizontal_ ? e.startX : e.startY;
-    this.initDragState_(sashIndex, coord, e.altKey);
+    const coord = this.horiz_ ? e.startX : e.startY;
+    this.initDrag_(sashIndex, coord, e.altKey);
 
     const doc = this.el.ownerDocument;
     const onAltKey = (ke: KeyboardEvent) => {
-      const cur = this.dragState_ as DragState;
-      if (ke.altKey !== cur.alt) {
-        this.initDragState_(sashIndex, cur.currentCoord, ke.altKey);
+      const cur = this.drag_ as DragState;
+      if (ke.altKey !== cur.alt_) {
+        this.initDrag_(sashIndex, cur.current_, ke.altKey);
       }
     };
-    this.dragKeySlot_.use(scope([listen(doc, "keydown", onAltKey), listen(doc, "keyup", onAltKey)]));
+    this.slot_.use(scope([listen(doc, "keydown", onAltKey), listen(doc, "keyup", onAltKey)]));
   }
 
   onSashChange_(sashIndex: number, e: SashDragEvent): void {
-    const cur = this.dragState_ as DragState;
-    const current = this.isHorizontal_ ? e.currentX : e.currentY;
-    cur.currentCoord = current;
-    const delta = current - cur.startCoord;
-    const applied = this.resizeAt_(
-      sashIndex,
-      delta,
-      cur.sizes,
-      cur.minDelta,
-      cur.maxDelta,
-      cur.snapBefore,
-      cur.snapAfter,
-    );
-    if (cur.alt && this.sashes_.length > 1) {
+    const cur = this.drag_ as DragState;
+    const current = this.horiz_ ? e.currentX : e.currentY;
+    cur.current_ = current;
+    const delta = current - cur.start_;
+    const applied = this.resizeAt_(sashIndex, delta, cur.sizes_, cur.min_, cur.max_, cur.snapBefore_, cur.snapAfter_);
+    if (cur.alt_ && this.sashes_.length > 1) {
       const isLastSash = sashIndex === this.sashes_.length - 1;
       const mirrorIndex = isLastSash ? sashIndex - 1 : sashIndex + 1;
-      const nextSizes = this.panes_.map((p) => p.size);
+      const nextSizes = this.panes_.map((p) => p.size_);
       this.resizeAt_(mirrorIndex, -applied, nextSizes);
     }
-    this.distributeEmptySpace_();
-    this.applyLayout_();
+    this.distribute_();
+    this.apply_();
   }
 
   readonly onSashEnd_ = (): void => {
-    this.dragKeySlot_.flush();
-    this.dragState_ = null;
+    this.slot_.flush();
+    this.drag_ = null;
     for (let p = 0; p < this.panes_.length; p++) {
-      this.panes_[p].wrapper.style.pointerEvents = "";
+      this.panes_[p].el_.style.pointerEvents = "";
     }
-    this.saveProportions_();
+    this.save_();
   };
 }
 

@@ -33,16 +33,16 @@ export interface SafeTriangle {
 }
 
 class SafeTriangleImpl implements SafeTriangle {
-  readonly ox_: number;
-  readonly oy_: number;
+  readonly x_: number;
+  readonly y_: number;
   readonly left_: number;
   readonly top_: number;
   readonly right_: number;
   readonly bottom_: number;
 
   constructor(originX: number, originY: number, target: Rect, slop = 0) {
-    this.ox_ = originX;
-    this.oy_ = originY;
+    this.x_ = originX;
+    this.y_ = originY;
     this.left_ = target.left - slop;
     this.top_ = target.top - slop;
     this.right_ = target.left + target.width + slop;
@@ -59,8 +59,8 @@ class SafeTriangleImpl implements SafeTriangle {
       return true;
     }
 
-    const ox = this.ox_;
-    const oy = this.oy_;
+    const ox = this.x_;
+    const oy = this.y_;
     // Clockwise perimeter edges (TL->TR, TR->BR, BR->BL, BL->TL) cover the exact convex hull with origin.
     return (
       isPointInTriangle(x, y, ox, oy, l, t, r, t) ||

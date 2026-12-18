@@ -1,8 +1,8 @@
 interface RangeGroup {
-  start: number;
-  end: number;
-  size: number;
-  offset: number;
+  start_: number;
+  end_: number;
+  size_: number;
+  offset_: number;
 }
 
 /** Inclusive-start, exclusive-end index range. */
@@ -64,7 +64,7 @@ class RangeMapImpl implements RangeMap {
     this.paddingTop_ = value;
     this.totalSize += delta;
     for (let i = 0; i < this.groups_.length; i++) {
-      this.groups_[i].offset += delta;
+      this.groups_[i].offset_ += delta;
     }
   }
 
@@ -79,10 +79,10 @@ class RangeMapImpl implements RangeMap {
 
     const pushGroup = (start: number, end: number, size: number) => {
       const last = next[next.length - 1];
-      if (last && last.size === size && last.end === start) {
-        last.end = end;
+      if (last && last.size_ === size && last.end_ === start) {
+        last.end_ = end;
       } else {
-        next.push({ start, end, size, offset: cursorOffset });
+        next.push({ start_: start, end_: end, size_: size, offset_: cursorOffset });
       }
       cursorOffset += (end - start) * size;
     };
@@ -90,9 +90,9 @@ class RangeMapImpl implements RangeMap {
     // 1. Groups strictly before `clampedIndex` (and clipped prefix)
     for (let i = 0; i < this.groups_.length; i++) {
       const g = this.groups_[i];
-      if (g.start >= clampedIndex) break;
-      const end = Math.min(g.end, clampedIndex);
-      pushGroup(g.start, end, g.size);
+      if (g.start_ >= clampedIndex) break;
+      const end = Math.min(g.end_, clampedIndex);
+      pushGroup(g.start_, end, g.size_);
     }
 
     // 2. Inserted sizes
@@ -103,9 +103,9 @@ class RangeMapImpl implements RangeMap {
     // 3. Groups strictly after `deleteEnd` (and clipped suffix) shifted by `delta`
     for (let i = 0; i < this.groups_.length; i++) {
       const g = this.groups_[i];
-      if (g.end <= deleteEnd) continue;
-      const start = Math.max(g.start, deleteEnd);
-      pushGroup(start + delta, g.end + delta, g.size);
+      if (g.end_ <= deleteEnd) continue;
+      const start = Math.max(g.start_, deleteEnd);
+      pushGroup(start + delta, g.end_ + delta, g.size_);
     }
 
     this.groups_ = next;
@@ -120,7 +120,7 @@ class RangeMapImpl implements RangeMap {
       this.totalSize = this.paddingTop_;
       return;
     }
-    this.groups_ = [{ start: 0, end: count, size, offset: this.paddingTop_ }];
+    this.groups_ = [{ start_: 0, end_: count, size_: size, offset_: this.paddingTop_ }];
     this.count = count;
     this.totalSize = this.paddingTop_ + count * size;
   }
@@ -133,13 +133,13 @@ class RangeMapImpl implements RangeMap {
   }
 
   sizeAt(index: number): number {
-    const g = this.groupAtIndex_(index);
-    return g ? g.size : -1;
+    const g = this.groupAt_(index);
+    return g ? g.size_ : -1;
   }
 
   positionAt(index: number): number {
-    const g = this.groupAtIndex_(index);
-    return g ? g.offset + (index - g.start) * g.size : -1;
+    const g = this.groupAt_(index);
+    return g ? g.offset_ + (index - g.start_) * g.size_ : -1;
   }
 
   indexAt(position: number): number {
@@ -153,7 +153,7 @@ class RangeMapImpl implements RangeMap {
     while (lo < hi) {
       const mid = (lo + hi) >>> 1;
       const g = this.groups_[mid];
-      const endOffset = g.offset + (g.end - g.start) * g.size;
+      const endOffset = g.offset_ + (g.end_ - g.start_) * g.size_;
       if (endOffset <= position) {
         lo = mid + 1;
       } else {
@@ -162,7 +162,7 @@ class RangeMapImpl implements RangeMap {
     }
 
     const group = this.groups_[lo];
-    return group.start + Math.floor((position - group.offset) / group.size);
+    return group.start_ + Math.floor((position - group.offset_) / group.size_);
   }
 
   indexAfter(position: number): number {
@@ -180,13 +180,13 @@ class RangeMapImpl implements RangeMap {
     return { start, end: Math.max(end, start) };
   }
 
-  groupAtIndex_(index: number): RangeGroup | undefined {
+  groupAt_(index: number): RangeGroup | undefined {
     if (index < 0 || index >= this.count) return undefined;
     let lo = 0;
     let hi = this.groups_.length - 1;
     while (lo < hi) {
       const mid = (lo + hi) >>> 1;
-      if (index >= this.groups_[mid].end) {
+      if (index >= this.groups_[mid].end_) {
         lo = mid + 1;
       } else {
         hi = mid;

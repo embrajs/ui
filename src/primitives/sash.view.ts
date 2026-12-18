@@ -1,6 +1,7 @@
 import { type ScopeOne, scopeOne, timeout } from "@embra/disposable";
 import { listen, trackPointerDrag, type View, viewScope } from "@embra/dom";
 import { derived, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
+import { boolAttr, cx } from "./shared";
 
 /** Interactive state of a {@link Sash}. */
 export type SashState = "enabled" | "disabled" | "min" | "max";
@@ -85,25 +86,25 @@ class SashImpl implements Sash, SashDragForwarder {
   readonly el: HTMLDivElement;
   readonly forwarder: SashDragForwarder = this;
 
-  readonly scope_ = viewScope({ name: "Sash" });
-  readonly props_: SashProps;
+  readonly scope_ = viewScope();
+  readonly opts_: SashProps;
   readonly state$_: Readable<SashState>;
   readonly hovered$_: Owned<Writable<boolean>>;
   readonly dragging$_: Owned<Writable<boolean>>;
-  readonly hoverTimer_: ScopeOne;
-  readonly hoverDelay_: number;
-  startX_ = 0;
-  startY_ = 0;
+  readonly timer_: ScopeOne;
+  readonly delay_: number;
+  x_ = 0;
+  y_ = 0;
   active_ = false;
-  activeOrthogonal_: SashDragForwarder | undefined;
+  orthogonal_: SashDragForwarder | undefined;
 
   constructor(props: SashProps) {
-    this.props_ = props;
+    this.opts_ = props;
     this.state$_ = props.state$ ?? ENABLED$;
-    this.hoverDelay_ = props.hoverDelay ?? 300;
+    this.delay_ = props.hoverDelay ?? 300;
     this.hovered$_ = this.scope_.use(writable(false));
     this.dragging$_ = this.scope_.use(writable(false));
-    this.hoverTimer_ = this.scope_.use(scopeOne());
+    this.timer_ = this.scope_.use(scopeOne());
 
     const s = this.scope_;
     const isVertical = props.orientation === "vertical";
@@ -128,7 +129,7 @@ class SashImpl implements Sash, SashDragForwarder {
           pointerenter: () => orthogonal.setHover(true),
           pointerleave: () => orthogonal.setHover(false),
           pointerdown: () => {
-            this.activeOrthogonal_ = orthogonal;
+            this.orthogonal_ = orthogonal;
           },
         },
       });
@@ -138,7 +139,7 @@ class SashImpl implements Sash, SashDragForwarder {
     this.el = s.h(
       "div",
       {
-        className: props.className ? `embra-sash ${props.className}` : "embra-sash",
+        className: cx("embra-sash", props.className),
         tabIndex: derived(this.state$_, (st) => (st === "disabled" ? -1 : 0)),
         attrs: {
           role: "separator",
@@ -148,8 +149,8 @@ class SashImpl implements Sash, SashDragForwarder {
           "data-embra-sash": "",
           "data-orientation": props.orientation,
           "data-state": this.state$_,
-          "data-hover": derived(this.hovered$_, (h) => (h ? "true" : "false")),
-          "data-dragging": derived(this.dragging$_, (d) => (d ? "true" : "false")),
+          "data-hover": boolAttr(this.hovered$_),
+          "data-dragging": boolAttr(this.dragging$_),
         },
         style: {
           position: "absolute",
@@ -165,8 +166,8 @@ class SashImpl implements Sash, SashDragForwarder {
           pointerEvents: derived(this.state$_, (st) => (st === "disabled" ? "none" : "auto")),
         },
         on: {
-          pointerenter: () => this.scheduleHover_(true),
-          pointerleave: () => this.scheduleHover_(false),
+          pointerenter: () => this.hover_(true),
+          pointerleave: () => this.hover_(false),
           dblclick: () => {
             if (this.state$_.peek() !== "disabled") {
               props.onReset?.();
@@ -200,23 +201,23 @@ class SashImpl implements Sash, SashDragForwarder {
             trackPointerDrag(node, {
               onStart: (e) => {
                 if (e.button !== 0 || this.state$_.peek() === "disabled") {
-                  this.activeOrthogonal_ = undefined;
+                  this.orthogonal_ = undefined;
                   return false;
                 }
                 e.preventDefault();
                 this.dragging$_.set(true);
                 this.startDrag(e);
-                this.activeOrthogonal_?.startDrag(e);
+                this.orthogonal_?.startDrag(e);
               },
               onMove: (e) => {
                 this.moveDrag(e);
-                this.activeOrthogonal_?.moveDrag(e);
+                this.orthogonal_?.moveDrag(e);
               },
               onEnd: () => {
                 this.dragging$_.set(false);
                 this.endDrag();
-                this.activeOrthogonal_?.endDrag();
-                this.activeOrthogonal_ = undefined;
+                this.orthogonal_?.endDrag();
+                this.orthogonal_ = undefined;
               },
             }),
           );
@@ -236,25 +237,25 @@ class SashImpl implements Sash, SashDragForwarder {
 
   startDrag(e: PointerEvent): void {
     if (this.state$_.peek() === "disabled") return;
-    this.startX_ = e.clientX;
-    this.startY_ = e.clientY;
+    this.x_ = e.clientX;
+    this.y_ = e.clientY;
     this.active_ = true;
-    this.props_.onStart?.(this.buildEvent_(e));
+    this.opts_.onStart?.(this.event_(e));
   }
 
   moveDrag(e: PointerEvent): void {
     if (!this.active_) return;
-    this.props_.onChange(this.buildEvent_(e));
+    this.opts_.onChange(this.event_(e));
   }
 
   endDrag(): void {
     if (!this.active_) return;
     this.active_ = false;
-    this.props_.onEnd?.();
+    this.opts_.onEnd?.();
   }
 
   setHover(hovered: boolean): void {
-    this.hoverTimer_.flush();
+    this.timer_.flush();
     this.hovered$_.set(hovered);
   }
 
@@ -262,24 +263,24 @@ class SashImpl implements Sash, SashDragForwarder {
     this.scope_.dispose();
   }
 
-  buildEvent_(e: PointerEvent): SashDragEvent {
+  event_(e: PointerEvent): SashDragEvent {
     return {
-      startX: this.startX_,
-      startY: this.startY_,
+      startX: this.x_,
+      startY: this.y_,
       currentX: e.clientX,
       currentY: e.clientY,
-      deltaX: e.clientX - this.startX_,
-      deltaY: e.clientY - this.startY_,
+      deltaX: e.clientX - this.x_,
+      deltaY: e.clientY - this.y_,
       altKey: e.altKey,
     };
   }
 
-  scheduleHover_(hovered: boolean): void {
-    this.hoverTimer_.flush();
-    if (!hovered || this.hoverDelay_ <= 0) {
+  hover_(hovered: boolean): void {
+    this.timer_.flush();
+    if (!hovered || this.delay_ <= 0) {
       this.hovered$_.set(hovered);
     } else {
-      this.hoverTimer_.use(timeout(() => this.hovered$_.set(true), this.hoverDelay_));
+      this.timer_.use(timeout(() => this.hovered$_.set(true), this.delay_));
     }
   }
 }

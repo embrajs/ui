@@ -46,23 +46,23 @@ export interface TemplatePool<TData> extends IDisposable {
 }
 
 interface PoolEntry<TData> {
-  readonly templateId: string;
-  readonly template: PooledTemplate<TData>;
+  readonly id_: string;
+  readonly item_: PooledTemplate<TData>;
 }
 
 class TemplatePoolImpl<TData> implements TemplatePool<TData> {
   readonly create_: (templateId: string) => PooledTemplate<TData>;
-  readonly maxIdle_: number;
+  readonly max_: number;
   readonly idle_ = new Map<string, PoolEntry<TData>[]>();
   readonly active_ = new Set<PoolEntry<TData>>();
-  readonly entryByHandle_ = new Map<TemplatePoolHandle<TData>, PoolEntry<TData>>();
-  readonly pendingRemoval_ = new Set<PoolEntry<TData>>();
-  inTransaction_ = false;
+  readonly handles_ = new Map<TemplatePoolHandle<TData>, PoolEntry<TData>>();
+  readonly pending_ = new Set<PoolEntry<TData>>();
+  inTx_ = false;
   disposed_ = false;
 
   constructor(options: TemplatePoolOptions<TData>) {
     this.create_ = options.create;
-    this.maxIdle_ = options.maxIdle ?? 16;
+    this.max_ = options.maxIdle ?? 16;
   }
 
   get activeCount(): number {
@@ -88,61 +88,61 @@ class TemplatePoolImpl<TData> implements TemplatePool<TData> {
 
     if (entry) {
       reused = true;
-      connected = this.pendingRemoval_.delete(entry);
+      connected = this.pending_.delete(entry);
     } else {
-      entry = { templateId, template: this.create_(templateId) };
+      entry = { id_: templateId, item_: this.create_(templateId) };
     }
 
     this.active_.add(entry);
     const handle: TemplatePoolHandle<TData> = {
       templateId,
-      el: entry.template.el,
-      data: entry.template.data,
+      el: entry.item_.el,
+      data: entry.item_.data,
       reused,
       connected,
     };
-    this.entryByHandle_.set(handle, entry);
+    this.handles_.set(handle, entry);
     return handle;
   }
 
   release(handle: TemplatePoolHandle<TData>): void {
-    const entry = this.entryByHandle_.get(handle);
+    const entry = this.handles_.get(handle);
     if (!entry) {
       if (__DEV__) {
         throw new Error("TemplatePool: handle is not active");
       }
       return;
     }
-    this.entryByHandle_.delete(handle);
+    this.handles_.delete(handle);
     this.active_.delete(entry);
 
-    if (this.inTransaction_) {
-      this.pendingRemoval_.add(entry);
+    if (this.inTx_) {
+      this.pending_.add(entry);
       this.pushIdle_(entry);
       return;
     }
 
-    entry.template.el.remove();
-    if (this.getIdleSize_(entry.templateId) >= this.maxIdle_) {
-      entry.template.dispose();
+    entry.item_.el.remove();
+    if ((this.idle_.get(entry.id_)?.length ?? 0) >= this.max_) {
+      entry.item_.dispose();
     } else {
       this.pushIdle_(entry);
     }
   }
 
   transact(fn: () => void): void {
-    if (__DEV__ && this.inTransaction_) {
+    if (__DEV__ && this.inTx_) {
       throw new Error("TemplatePool: nested transact() is not allowed");
     }
-    this.inTransaction_ = true;
+    this.inTx_ = true;
     try {
       fn();
     } finally {
-      this.inTransaction_ = false;
-      for (const entry of this.pendingRemoval_) {
-        entry.template.el.remove();
+      this.inTx_ = false;
+      for (const entry of this.pending_) {
+        entry.item_.el.remove();
       }
-      this.pendingRemoval_.clear();
+      this.pending_.clear();
       this.trimIdle_();
     }
   }
@@ -151,41 +151,37 @@ class TemplatePoolImpl<TData> implements TemplatePool<TData> {
     if (this.disposed_) return;
     this.disposed_ = true;
     for (const entry of this.active_) {
-      entry.template.el.remove();
-      entry.template.dispose();
+      entry.item_.el.remove();
+      entry.item_.dispose();
     }
     this.active_.clear();
-    this.entryByHandle_.clear();
+    this.handles_.clear();
     for (const bucket of this.idle_.values()) {
       for (let i = 0; i < bucket.length; i++) {
-        bucket[i].template.el.remove();
-        bucket[i].template.dispose();
+        bucket[i].item_.el.remove();
+        bucket[i].item_.dispose();
       }
     }
     this.idle_.clear();
-    this.pendingRemoval_.clear();
-  }
-
-  getIdleSize_(templateId: string): number {
-    return this.idle_.get(templateId)?.length ?? 0;
+    this.pending_.clear();
   }
 
   pushIdle_(entry: PoolEntry<TData>): void {
-    let bucket = this.idle_.get(entry.templateId);
+    let bucket = this.idle_.get(entry.id_);
     if (!bucket) {
       bucket = [];
-      this.idle_.set(entry.templateId, bucket);
+      this.idle_.set(entry.id_, bucket);
     }
     bucket.push(entry);
   }
 
   trimIdle_(): void {
     for (const bucket of this.idle_.values()) {
-      if (bucket.length > this.maxIdle_) {
-        const excess = bucket.splice(0, bucket.length - this.maxIdle_);
+      if (bucket.length > this.max_) {
+        const excess = bucket.splice(0, bucket.length - this.max_);
         for (let i = 0; i < excess.length; i++) {
-          excess[i].template.el.remove();
-          excess[i].template.dispose();
+          excess[i].item_.el.remove();
+          excess[i].item_.dispose();
         }
       }
     }

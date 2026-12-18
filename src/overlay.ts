@@ -11,7 +11,16 @@ import {
   type Rect,
   type Size,
 } from "@embra/ui/primitives";
-import { getElementRect, getElementSize, getMaybeReadable, getViewportRect, rectEqual, sizeEqual } from "./shared";
+import {
+  boolStr,
+  cx,
+  getElementRect,
+  getElementSize,
+  getMaybeReadable,
+  getViewportRect,
+  rectEqual,
+  sizeEqual,
+} from "./shared";
 
 /** Reason passed to {@link OverlayOptions.onClose}. */
 export type OverlayCloseReason = "escape" | "outside-click";
@@ -77,11 +86,11 @@ export interface Overlay extends IDisposable {
 
 interface OpenSession {
   readonly scope_: OwnedScope<ViewScope>;
-  readonly surface_: HTMLDivElement;
+  readonly el_: HTMLDivElement;
   readonly viewport$_: Owned<Writable<Rect>>;
-  readonly surfaceSize$_: Owned<Writable<Size>>;
-  readonly anchorRect$_: Readable<Rect | null>;
-  readonly writableAnchor$_?: Owned<Writable<Rect | null>>;
+  readonly size$_: Owned<Writable<Size>>;
+  readonly anchor$_: Readable<Rect | null>;
+  readonly anchorW$_?: Owned<Writable<Rect | null>>;
 }
 
 function resolveAnchorRect(anchor: HTMLElement | (() => Rect | null)): Rect | null {
@@ -130,11 +139,11 @@ function hideTopLayer(node: HTMLElement): void {
 function createPlacementApplier(surface: HTMLDivElement): (result: Layout2DResult | null) => void {
   const style = surface.style;
   let prevHidden = false;
-  let prevTop = Number.NaN;
-  let prevLeft = Number.NaN;
-  let prevMaxW = Number.NaN;
-  let prevMaxH = Number.NaN;
-  let prevArrow = Number.NaN;
+  let prevTop = NaN;
+  let prevLeft = NaN;
+  let prevMaxW = NaN;
+  let prevMaxH = NaN;
+  let prevArrow = NaN;
   let prevSide = "";
   let prevAlign = "";
   let prevFlipped = "";
@@ -161,7 +170,7 @@ function createPlacementApplier(surface: HTMLDivElement): (result: Layout2DResul
     if (arrow !== prevArrow) style.setProperty("--embra-arrow-offset", `${(prevArrow = arrow)}px`);
     if (result.side !== prevSide) surface.setAttribute("data-side", (prevSide = result.side));
     if (result.align !== prevAlign) surface.setAttribute("data-align", (prevAlign = result.align));
-    const flipped = result.flipped ? "true" : "false";
+    const flipped = boolStr(result.flipped);
     if (flipped !== prevFlipped) surface.setAttribute("data-flipped", (prevFlipped = flipped));
   };
 }
@@ -181,9 +190,9 @@ class OverlayImpl implements Overlay {
         () => {
           const session = this.session$_.value;
           if (!session) return null;
-          const anchorRect = session.anchorRect$_.value;
+          const anchorRect = session.anchor$_.value;
           if (!anchorRect) return null;
-          return layout2d(session.viewport$_.value, session.surfaceSize$_.value, anchorRect, {
+          return layout2d(session.viewport$_.value, session.size$_.value, anchorRect, {
             side: getMaybeReadable(this.opts_.side) ?? "bottom",
             align: getMaybeReadable(this.opts_.align) ?? "start",
             offset: getMaybeReadable(this.opts_.offset) ?? 6,
@@ -217,17 +226,17 @@ class OverlayImpl implements Overlay {
   }
 
   get el(): HTMLDivElement | null {
-    return this.session$_.peek()?.surface_ ?? null;
+    return this.session$_.peek()?.el_ ?? null;
   }
 
   reposition(): void {
     const session = this.session$_.peek();
-    if (!session || !session.surface_.isConnected) return;
+    if (!session || !session.el_.isConnected) return;
     batch(() => {
-      session.viewport$_.set(getViewportRect(session.surface_.ownerDocument));
-      session.surfaceSize$_.set(getElementSize(session.surface_));
-      if (session.writableAnchor$_) {
-        session.writableAnchor$_.set(resolveAnchorRect(this.opts_.anchor as HTMLElement | (() => Rect | null)));
+      session.viewport$_.set(getViewportRect(session.el_.ownerDocument));
+      session.size$_.set(getElementSize(session.el_));
+      if (session.anchorW$_) {
+        session.anchorW$_.set(resolveAnchorRect(this.opts_.anchor as HTMLElement | (() => Rect | null)));
       }
     });
   }
@@ -244,7 +253,7 @@ class OverlayImpl implements Overlay {
     try {
       const surface = el("div", {
         id: opts.id,
-        className: opts.className ? `embra-overlay ${opts.className}` : "embra-overlay",
+        className: cx("embra-overlay", opts.className),
         attrs: {
           role: opts.role,
           "aria-label": opts.ariaLabel,
@@ -281,11 +290,11 @@ class OverlayImpl implements Overlay {
 
       const session: OpenSession = {
         scope_: openScope,
-        surface_: surface,
+        el_: surface,
         viewport$_: viewport$,
-        surfaceSize$_: surfaceSize$,
-        anchorRect$_: readableAnchor ? opts.anchor : (writableAnchor$ as Owned<Writable<Rect | null>>),
-        writableAnchor$_: writableAnchor$,
+        size$_: surfaceSize$,
+        anchor$_: readableAnchor ? opts.anchor : (writableAnchor$ as Owned<Writable<Rect | null>>),
+        anchorW$_: writableAnchor$,
       };
 
       this.session$_.set(session);
@@ -426,7 +435,7 @@ class PopoverImpl implements Popover {
       this.scope_.use(
         this.open$.subscribe(
           (isOpen) => {
-            trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+            trigger.setAttribute("aria-expanded", boolStr(isOpen));
           },
           { sync: true },
         ),

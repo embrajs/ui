@@ -1,4 +1,5 @@
-import { isReadable, type Readable, writable } from "@embra/reactivity";
+import type { ViewScope } from "@embra/dom";
+import { derived, isReadable, type Readable, writable } from "@embra/reactivity";
 import type { Rect, ScrollbarVisibility, Size } from "@embra/ui/primitives";
 
 export function getMaybeReadable<T>(value: T | Readable<T>): T {
@@ -7,6 +8,37 @@ export function getMaybeReadable<T>(value: T | Readable<T>): T {
 
 export function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(v, max));
+}
+
+export function boolStr(value: boolean): "true" | "false" {
+  return value ? "true" : "false";
+}
+
+export function boolAttr(source$: Readable<boolean>): Readable<"true" | "false"> {
+  return derived(source$, boolStr);
+}
+
+export function cx(base: string, extra?: string): string {
+  return extra ? `${base} ${extra}` : base;
+}
+
+export function scrollShadow(s: ViewScope, edge: "top" | "left", visible$: Readable<boolean>): HTMLDivElement {
+  return s.h("div", {
+    className: `embra-scroll-shadow embra-scroll-shadow-${edge}`,
+    attrs: {
+      "aria-hidden": "true",
+      "data-embra-scroll-shadow": edge,
+      "data-visible": boolAttr(visible$),
+    },
+    style: {
+      position: "absolute",
+      top: "0",
+      left: "0",
+      right: edge === "top" ? "0" : undefined,
+      bottom: edge === "left" ? "0" : undefined,
+      pointerEvents: "none",
+    },
+  });
 }
 
 export function sizeEqual(a: Size, b: Size): boolean {

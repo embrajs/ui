@@ -2,7 +2,7 @@ import { type ScopeOne, scopeOne, timeout } from "@embra/disposable";
 import { type HChild, listen, trackSize, type View, viewScope } from "@embra/dom";
 import { batch, derived, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 import { Scrollbar, type ScrollbarVisibility } from "@embra/ui/primitives";
-import { SCROLLBAR_VISIBILITY } from "./shared";
+import { boolAttr, cx, SCROLLBAR_VISIBILITY, scrollShadow } from "./shared";
 
 /** Props for {@link ScrollArea}. */
 export interface ScrollAreaProps {
@@ -42,14 +42,14 @@ class ScrollAreaImpl implements ScrollArea {
   readonly scrollTop$: Owned<Writable<number>>;
   readonly scrollLeft$: Owned<Writable<number>>;
 
-  readonly scope_ = viewScope({ name: "ScrollArea" });
+  readonly scope_ = viewScope();
   readonly width$_: Owned<Writable<number>>;
   readonly height$_: Owned<Writable<number>>;
   readonly scrollWidth$_: Owned<Writable<number>>;
   readonly scrollHeight$_: Owned<Writable<number>>;
   readonly scrolling$_: Owned<Writable<boolean>>;
-  readonly hideTimer_: ScopeOne;
-  readonly autoHideDelay_: number;
+  readonly timer_: ScopeOne;
+  readonly delay_: number;
 
   constructor(props: ScrollAreaProps, children: HChild[]) {
     const s = this.scope_;
@@ -57,7 +57,7 @@ class ScrollAreaImpl implements ScrollArea {
     const horizontalMode = props.horizontal ?? "hidden";
     const shadows = props.shadows ?? true;
     const scrollbarSize = props.scrollbarSize ?? 10;
-    this.autoHideDelay_ = props.autoHideDelay ?? 800;
+    this.delay_ = props.autoHideDelay ?? 800;
 
     this.width$_ = s.use(writable(0));
     this.height$_ = s.use(writable(0));
@@ -68,7 +68,7 @@ class ScrollAreaImpl implements ScrollArea {
 
     const hovered$ = s.use(writable(false));
     this.scrolling$_ = s.use(writable(false));
-    this.hideTimer_ = s.use(scopeOne());
+    this.timer_ = s.use(scopeOne());
 
     const vNeeded$ = derived([this.height$_, this.scrollHeight$_], (h, sh) => verticalMode !== "hidden" && sh > h);
     const hNeeded$ = derived([this.width$_, this.scrollWidth$_], (w, sw) => horizontalMode !== "hidden" && sw > w);
@@ -129,7 +129,7 @@ class ScrollAreaImpl implements ScrollArea {
                   this.scrollTop$.set(top);
                   this.scrollLeft$.set(left);
                 });
-                this.revealTemporarily_();
+                this.revealBar_();
                 props.onScroll?.({ scrollTop: top, scrollLeft: left });
               },
               { passive: true },
@@ -192,40 +192,19 @@ class ScrollAreaImpl implements ScrollArea {
           )
         : null;
 
-    const shadowTop = shadows
-      ? s.h("div", {
-          className: "embra-scroll-shadow embra-scroll-shadow-top",
-          attrs: {
-            "aria-hidden": "true",
-            "data-embra-scroll-shadow": "top",
-            "data-visible": derived(hasTopShadow$, (b) => (b ? "true" : "false")),
-          },
-          style: { position: "absolute", top: "0", left: "0", right: "0", pointerEvents: "none" },
-        })
-      : null;
-
-    const shadowLeft = shadows
-      ? s.h("div", {
-          className: "embra-scroll-shadow embra-scroll-shadow-left",
-          attrs: {
-            "aria-hidden": "true",
-            "data-embra-scroll-shadow": "left",
-            "data-visible": derived(hasLeftShadow$, (b) => (b ? "true" : "false")),
-          },
-          style: { position: "absolute", top: "0", bottom: "0", left: "0", pointerEvents: "none" },
-        })
-      : null;
+    const shadowTop = shadows ? scrollShadow(s, "top", hasTopShadow$) : null;
+    const shadowLeft = shadows ? scrollShadow(s, "left", hasLeftShadow$) : null;
 
     this.el = s.h(
       "div",
       {
-        className: props.className ? `embra-scroll-area ${props.className}` : "embra-scroll-area",
+        className: cx("embra-scroll-area", props.className),
         attrs: {
           "data-embra-scroll-area": "",
-          "data-shadow-top": shadows ? derived(hasTopShadow$, (b) => (b ? "true" : "false")) : undefined,
-          "data-shadow-bottom": shadows ? derived(hasBottomShadow$, (b) => (b ? "true" : "false")) : undefined,
-          "data-shadow-left": shadows ? derived(hasLeftShadow$, (b) => (b ? "true" : "false")) : undefined,
-          "data-shadow-right": shadows ? derived(hasRightShadow$, (b) => (b ? "true" : "false")) : undefined,
+          "data-shadow-top": shadows ? boolAttr(hasTopShadow$) : undefined,
+          "data-shadow-bottom": shadows ? boolAttr(hasBottomShadow$) : undefined,
+          "data-shadow-left": shadows ? boolAttr(hasLeftShadow$) : undefined,
+          "data-shadow-right": shadows ? boolAttr(hasRightShadow$) : undefined,
         },
         style: {
           position: "relative",
@@ -272,9 +251,9 @@ class ScrollAreaImpl implements ScrollArea {
     this.scope_.dispose();
   }
 
-  revealTemporarily_(): void {
+  revealBar_(): void {
     this.scrolling$_.set(true);
-    this.hideTimer_.use(timeout(() => this.scrolling$_.set(false), this.autoHideDelay_));
+    this.timer_.use(timeout(() => this.scrolling$_.set(false), this.delay_));
   }
 }
 
