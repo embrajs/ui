@@ -16,6 +16,7 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    include: ["src/**/*.test.ts"],
     coverage: {
       include: ["src/**"],
       exclude: ["src/**/*.test.ts", "src/env.d.ts", "src/**/*.css"],
