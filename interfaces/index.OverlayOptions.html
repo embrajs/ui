@@ -1,0 +1,1074 @@
+<!doctype html>
+<html class="default" lang="en" data-base="../">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="IE=edge">
+    <title>OverlayOptions | @embra/ui - v0.1.0-rc.0</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <meta name="description" content="Documentation for @embra/ui">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="../assets/style.css">
+    <link rel="stylesheet" href="../assets/highlight.css">
+    <link rel="stylesheet" href="../assets/custom.css">
+    <script defer src="../assets/main.js"></script>
+    <script async src="../assets/icons.js" id="tsd-icons-script"></script>
+    <script async src="../assets/search.js" id="tsd-search-script"></script>
+    <script async src="../assets/navigation.js" id="tsd-nav-script"></script>
+    <script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script>
+  </head>
+  <body>
+    <script>
+    document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";
+    document.body.style.display = "none";
+    setTimeout(() => (window.app ? app.showPage() : document.body.style.removeProperty("display")), 500);
+    </script>
+    <header class="tsd-page-toolbar">
+      <div class="tsd-toolbar-contents container">
+        <a href="../index.html" class="title">@embra/ui - v0.1.0-rc.0</a>
+        <div id="tsd-toolbar-links"><a href="https://embrajs.github.io/ui/stages/">Stages</a></div>
+        <button id="tsd-search-trigger" class="tsd-widget" aria-label="Search">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <use href="../assets/icons.svg#icon-search"></use>
+          </svg>
+        </button>
+        <dialog id="tsd-search" aria-label="Search">
+          <input
+            role="combobox"
+            id="tsd-search-input"
+            aria-controls="tsd-search-results"
+            aria-autocomplete="list"
+            aria-expanded="true"
+            autocapitalize="off"
+            autocomplete="off"
+            placeholder="Search the docs"
+            maxlength="100"
+          >
+          <ul role="listbox" id="tsd-search-results"></ul>
+          <div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+            <div>Preparing search index...</div>
+          </div>
+        </dialog>
+        <a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"
+          ><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <use href="../assets/icons.svg#icon-menu"></use>
+          </svg></a
+        >
+      </div>
+    </header>
+    <div class="container container-main">
+      <div class="col-content">
+        <div class="tsd-page-title">
+          <ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+            <li><a href="../modules/index.html">index</a></li>
+            <li><a href="" aria-current="page">OverlayOptions</a></li>
+          </ul>
+          <h1>Interface OverlayOptions</h1>
+        </div>
+        <section class="tsd-panel tsd-comment">
+          <div class="tsd-comment tsd-typography">
+            <p>Options for <a href="../functions/index.Overlay.html" class="tsd-kind-function">Overlay</a>.</p>
+          </div>
+        </section>
+        <div class="tsd-signature">
+          <span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">OverlayOptions</span>
+          <span class="tsd-signature-symbol">{</span><br>    <a class="tsd-kind-property" href="#align">align</a
+          ><span class="tsd-signature-symbol">?:</span>
+          <a href="../types/primitives.PlacementAlign.html" class="tsd-signature-type tsd-kind-type-alias"
+            >PlacementAlign</a
+          >
+          <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">Readable</span
+          ><span class="tsd-signature-symbol">&lt;</span
+          ><a href="../types/primitives.PlacementAlign.html" class="tsd-signature-type tsd-kind-type-alias"
+            >PlacementAlign</a
+          ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br>    <a
+            class="tsd-kind-property"
+            href="#anchor"
+            >anchor</a
+          ><span class="tsd-signature-symbol">:</span>
+          <a href="../types/index.OverlayAnchor.html" class="tsd-signature-type tsd-kind-type-alias"
+            >OverlayAnchor</a
+          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-property" href="#arialabel"
+            >ariaLabel</a
+          ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span
+          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-property" href="#classname"
+            >className</a
+          ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span
+          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-property" href="#closeonescape"
+            >closeOnEscape</a
+          ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span
+          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-property" href="#closeonoutsideclick"
+            >closeOnOutsideClick</a
+          ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span
+          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-property" href="#flip">flip</a
+          ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span>
+          <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">Readable</span
+          ><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">boolean</span
+          ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br>    <a
+            class="tsd-kind-property"
+            href="#host"
+            >host</a
+          ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Element</span>
+          <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">ShadowRoot</span
+          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-property" href="#id">id</a
+          ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span
+          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-property" href="#offset">offset</a
+          ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span>
+          <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">Readable</span
+          ><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">number</span
+          ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br>    <a
+            class="tsd-kind-property"
+            href="#onclose"
+            >onClose</a
+          ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">(</span
+          ><span class="tsd-kind-parameter">reason</span><span class="tsd-signature-symbol">:</span>
+          <a href="../types/index.OverlayCloseReason.html" class="tsd-signature-type tsd-kind-type-alias"
+            >OverlayCloseReason</a
+          ><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span>
+          <span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">;</span><br>    <a
+            class="tsd-kind-property"
+            href="#open"
+            >open$</a
+          ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Readable</span
+          ><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">boolean</span
+          ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br>    <a
+            class="tsd-kind-property"
+            href="#padding"
+            >padding</a
+          ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span>
+          <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">Readable</span
+          ><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">number</span
+          ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br>    <a
+            class="tsd-kind-property"
+            href="#pointerevents"
+            >pointerEvents</a
+          ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">&quot;none&quot;</span>
+          <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">&quot;auto&quot;</span
+          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-property" href="#render">render</a
+          ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">(</span
+          ><span class="tsd-kind-parameter">s</span><span class="tsd-signature-symbol">:</span>
+          <a
+            href="https://embrajs.github.io/dom/interfaces/ViewScope.html"
+            class="tsd-signature-type external"
+            target="_blank"
+            >ViewScope</a
+          ><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">surface</span
+          ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">HTMLDivElement</span
+          ><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span>
+          <span class="tsd-signature-type">MountTarget</span><span class="tsd-signature-symbol">;</span><br>    <a
+            class="tsd-kind-property"
+            href="#restorefocus"
+            >restoreFocus</a
+          ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span
+          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-property" href="#role">role</a
+          ><span class="tsd-signature-symbol">?:</span>
+          <a href="../types/primitives.AriaRole.html" class="tsd-signature-type tsd-kind-type-alias">AriaRole</a><span
+            class="tsd-signature-symbol"
+            >;</span
+          ><br>    <a class="tsd-kind-property" href="#shift">shift</a><span class="tsd-signature-symbol">?:</span>
+          <span class="tsd-signature-type">boolean</span> <span class="tsd-signature-symbol">|</span>
+          <span class="tsd-signature-type">Readable</span><span class="tsd-signature-symbol">&lt;</span
+          ><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">&gt;</span
+          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-property" href="#side">side</a
+          ><span class="tsd-signature-symbol">?:</span>
+          <a href="../types/primitives.PlacementSide.html" class="tsd-signature-type tsd-kind-type-alias"
+            >PlacementSide</a
+          >
+          <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">Readable</span
+          ><span class="tsd-signature-symbol">&lt;</span
+          ><a href="../types/primitives.PlacementSide.html" class="tsd-signature-type tsd-kind-type-alias"
+            >PlacementSide</a
+          ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br>    <a
+            class="tsd-kind-property"
+            href="#trapfocus"
+            >trapFocus</a
+          ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span
+          ><span class="tsd-signature-symbol">;</span><br><span class="tsd-signature-symbol">}</span>
+        </div>
+        <aside class="tsd-sources">
+          <ul>
+            <li>
+              Defined in
+              <a href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L32"
+                >src/overlay.ts:32</a
+              >
+            </li>
+          </ul>
+        </aside>
+        <section class="tsd-panel-group tsd-index-group">
+          <section class="tsd-panel tsd-index-panel">
+            <details class="tsd-index-content tsd-accordion" open>
+              <summary class="tsd-accordion-summary tsd-index-summary">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <use href="../assets/icons.svg#icon-chevronDown"></use>
+                </svg>
+                <h5 class="tsd-index-heading uppercase">Index</h5>
+              </summary>
+              <div class="tsd-accordion-details">
+                <section class="tsd-index-section">
+                  <h3 class="tsd-index-heading tsd-anchor-link" id="properties">
+                    Properties<a href="#properties" aria-label="Permalink" class="tsd-anchor-icon"
+                      ><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="../assets/icons.svg#icon-anchor"></use>
+                      </svg></a
+                    >
+                  </h3>
+                  <div class="tsd-index-list">
+                    <a href="#align" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>align?</span></a
+                    >
+                    <a href="#anchor" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>anchor</span></a
+                    >
+                    <a href="#arialabel" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>aria<wbr>Label?</span></a
+                    >
+                    <a href="#classname" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>class<wbr>Name?</span></a
+                    >
+                    <a href="#closeonescape" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>close<wbr>On<wbr>Escape?</span></a
+                    >
+                    <a href="#closeonoutsideclick" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>close<wbr>On<wbr>Outside<wbr>Click?</span></a
+                    >
+                    <a href="#flip" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>flip?</span></a
+                    >
+                    <a href="#host" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>host?</span></a
+                    >
+                    <a href="#id" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>id?</span></a
+                    >
+                    <a href="#offset" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>offset?</span></a
+                    >
+                    <a href="#onclose" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>on<wbr>Close?</span></a
+                    >
+                    <a href="#open" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>open$</span></a
+                    >
+                    <a href="#padding" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>padding?</span></a
+                    >
+                    <a href="#pointerevents" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>pointer<wbr>Events?</span></a
+                    >
+                    <a href="#render" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>render</span></a
+                    >
+                    <a href="#restorefocus" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>restore<wbr>Focus?</span></a
+                    >
+                    <a href="#role" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>role?</span></a
+                    >
+                    <a href="#shift" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>shift?</span></a
+                    >
+                    <a href="#side" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>side?</span></a
+                    >
+                    <a href="#trapfocus" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>trap<wbr>Focus?</span></a
+                    >
+                  </div>
+                </section>
+              </div>
+            </details>
+          </section>
+        </section>
+        <details class="tsd-panel-group tsd-member-group tsd-accordion" open>
+          <summary class="tsd-accordion-summary" data-key="section-Properties">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <use href="../assets/icons.svg#icon-chevronDown"></use>
+            </svg>
+            <h2 class="tsd-anchor-link" id="properties-1">
+              Properties<a href="#properties-1" aria-label="Permalink" class="tsd-anchor-icon"
+                ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a
+              >
+            </h2>
+          </summary>
+          <section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="align">
+                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>align</span
+                ><a href="#align" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">align</span><span class="tsd-signature-symbol">?:</span>
+                <a href="../types/primitives.PlacementAlign.html" class="tsd-signature-type tsd-kind-type-alias"
+                  >PlacementAlign</a
+                >
+                <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">Readable</span
+                ><span class="tsd-signature-symbol">&lt;</span
+                ><a href="../types/primitives.PlacementAlign.html" class="tsd-signature-type tsd-kind-type-alias"
+                  >PlacementAlign</a
+                ><span class="tsd-signature-symbol">&gt;</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Cross-axis alignment. Defaults to <code>&quot;start&quot;</code>.</p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L40"
+                      >src/overlay.ts:40</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="anchor">
+                <code class="tsd-tag">Readonly</code><span>anchor</span
+                ><a href="#anchor" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">anchor</span><span class="tsd-signature-symbol">:</span>
+                <a href="../types/index.OverlayAnchor.html" class="tsd-signature-type tsd-kind-type-alias"
+                  >OverlayAnchor</a
+                >
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Target element, reactive rect signal, or callback supplying the anchor bounding rect.</p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L34"
+                      >src/overlay.ts:34</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="arialabel">
+                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>aria<wbr>Label</span
+                ><a href="#arialabel" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">ariaLabel</span><span class="tsd-signature-symbol">?:</span>
+                <span class="tsd-signature-type">string</span>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L62"
+                      >src/overlay.ts:62</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="classname">
+                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>class<wbr>Name</span
+                ><a href="#classname" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">className</span><span class="tsd-signature-symbol">?:</span>
+                <span class="tsd-signature-type">string</span>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L63"
+                      >src/overlay.ts:63</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="closeonescape">
+                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code
+                ><span>close<wbr>On<wbr>Escape</span
+                ><a href="#closeonescape" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">closeOnEscape</span><span class="tsd-signature-symbol">?:</span>
+                <span class="tsd-signature-type">boolean</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Dismiss on Escape key. Defaults to <code>true</code>.</p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L50"
+                      >src/overlay.ts:50</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="closeonoutsideclick">
+                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code
+                ><span>close<wbr>On<wbr>Outside<wbr>Click</span
+                ><a href="#closeonoutsideclick" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">closeOnOutsideClick</span><span class="tsd-signature-symbol">?:</span>
+                <span class="tsd-signature-type">boolean</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Dismiss on pointerdown outside overlay and anchor. Defaults to <code>true</code>.</p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L52"
+                      >src/overlay.ts:52</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="flip">
+                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>flip</span
+                ><a href="#flip" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">flip</span><span class="tsd-signature-symbol">?:</span>
+                <span class="tsd-signature-type">boolean</span> <span class="tsd-signature-symbol">|</span>
+                <span class="tsd-signature-type">Readable</span><span class="tsd-signature-symbol">&lt;</span
+                ><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">&gt;</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Flip to opposite side when overflowing viewport. Defaults to <code>true</code>.</p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L46"
+                      >src/overlay.ts:46</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="host">
+                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>host</span
+                ><a href="#host" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">host</span><span class="tsd-signature-symbol">?:</span>
+                <span class="tsd-signature-type">Element</span> <span class="tsd-signature-symbol">|</span>
+                <span class="tsd-signature-type">ShadowRoot</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>
+                  Host element or ShadowRoot receiving the Top Layer node. Defaults to the anchor's ShadowRoot or
+                  <code>document.body</code>.
+                </p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L58"
+                      >src/overlay.ts:58</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="id">
+                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>id</span
+                ><a href="#id" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">id</span><span class="tsd-signature-symbol">?:</span>
+                <span class="tsd-signature-type">string</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Optional <code>id</code> on the overlay surface element.</p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L60"
+                      >src/overlay.ts:60</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="offset">
+                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>offset</span
+                ><a href="#offset" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">offset</span><span class="tsd-signature-symbol">?:</span>
+                <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span>
+                <span class="tsd-signature-type">Readable</span><span class="tsd-signature-symbol">&lt;</span
+                ><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">&gt;</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Gap in pixels between anchor and overlay. Defaults to <code>6</code>.</p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L42"
+                      >src/overlay.ts:42</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="onclose">
+                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>on<wbr>Close</span
+                ><a href="#onclose" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">onClose</span><span class="tsd-signature-symbol">?:</span>
+                <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">reason</span
+                ><span class="tsd-signature-symbol">:</span>
+                <a href="../types/index.OverlayCloseReason.html" class="tsd-signature-type tsd-kind-type-alias"
+                  >OverlayCloseReason</a
+                ><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span>
+                <span class="tsd-signature-type">void</span>
+              </div>
+              <div class="tsd-comment tsd-typography"><p>Callback invoked when the user requests dismissal.</p></div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L67"
+                      >src/overlay.ts:67</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="open">
+                <code class="tsd-tag">Readonly</code><span>open$</span
+                ><a href="#open" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">open$</span><span class="tsd-signature-symbol">:</span>
+                <span class="tsd-signature-type">Readable</span><span class="tsd-signature-symbol">&lt;</span
+                ><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">&gt;</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Reactive open state controlling Top Layer mounting and content lifetime.</p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L36"
+                      >src/overlay.ts:36</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="padding">
+                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>padding</span
+                ><a href="#padding" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">padding</span><span class="tsd-signature-symbol">?:</span>
+                <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">|</span>
+                <span class="tsd-signature-type">Readable</span><span class="tsd-signature-symbol">&lt;</span
+                ><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">&gt;</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Viewport edge padding in pixels. Defaults to <code>8</code>.</p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L44"
+                      >src/overlay.ts:44</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="pointerevents">
+                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code
+                ><span>pointer<wbr>Events</span
+                ><a href="#pointerevents" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">pointerEvents</span><span class="tsd-signature-symbol">?:</span>
+                <span class="tsd-signature-type">&quot;none&quot;</span> <span class="tsd-signature-symbol">|</span>
+                <span class="tsd-signature-type">&quot;auto&quot;</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Non-interactive overlays (e.g. simple tooltips) disable pointer events on the surface.</p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L65"
+                      >src/overlay.ts:65</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="render">
+                <code class="tsd-tag">Readonly</code><span>render</span
+                ><a href="#render" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">render</span><span class="tsd-signature-symbol">:</span>
+                <span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">s</span
+                ><span class="tsd-signature-symbol">:</span>
+                <a
+                  href="https://embrajs.github.io/dom/interfaces/ViewScope.html"
+                  class="tsd-signature-type external"
+                  target="_blank"
+                  >ViewScope</a
+                ><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">surface</span
+                ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">HTMLDivElement</span
+                ><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span>
+                <span class="tsd-signature-type">MountTarget</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Lazy renderer invoked only while open; its scope disposes immediately on close.</p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L69"
+                      >src/overlay.ts:69</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="restorefocus">
+                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>restore<wbr>Focus</span
+                ><a href="#restorefocus" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">restoreFocus</span><span class="tsd-signature-symbol">?:</span>
+                <span class="tsd-signature-type">boolean</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Restore focus to previously focused element when closed. Defaults to <code>false</code>.</p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L56"
+                      >src/overlay.ts:56</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="role">
+                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>role</span
+                ><a href="#role" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">role</span><span class="tsd-signature-symbol">?:</span>
+                <a href="../types/primitives.AriaRole.html" class="tsd-signature-type tsd-kind-type-alias">AriaRole</a>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L61"
+                      >src/overlay.ts:61</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="shift">
+                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>shift</span
+                ><a href="#shift" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">shift</span><span class="tsd-signature-symbol">?:</span>
+                <span class="tsd-signature-type">boolean</span> <span class="tsd-signature-symbol">|</span>
+                <span class="tsd-signature-type">Readable</span><span class="tsd-signature-symbol">&lt;</span
+                ><span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">&gt;</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Shift along cross axis to stay inside viewport. Defaults to <code>true</code>.</p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L48"
+                      >src/overlay.ts:48</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="side">
+                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>side</span
+                ><a href="#side" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">side</span><span class="tsd-signature-symbol">?:</span>
+                <a href="../types/primitives.PlacementSide.html" class="tsd-signature-type tsd-kind-type-alias"
+                  >PlacementSide</a
+                >
+                <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">Readable</span
+                ><span class="tsd-signature-symbol">&lt;</span
+                ><a href="../types/primitives.PlacementSide.html" class="tsd-signature-type tsd-kind-type-alias"
+                  >PlacementSide</a
+                ><span class="tsd-signature-symbol">&gt;</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Preferred placement side. Defaults to <code>&quot;bottom&quot;</code>.</p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L38"
+                      >src/overlay.ts:38</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="trapfocus">
+                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>trap<wbr>Focus</span
+                ><a href="#trapfocus" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">trapFocus</span><span class="tsd-signature-symbol">?:</span>
+                <span class="tsd-signature-type">boolean</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Trap Tab focus inside overlay while open. Defaults to <code>false</code>.</p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/bc9cf6be84954377d7a077ac9e742c14ac233888/src/overlay.ts#L54"
+                      >src/overlay.ts:54</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+          </section>
+        </details>
+      </div>
+      <div class="col-sidebar">
+        <div class="page-menu">
+          <div class="tsd-navigation settings">
+            <details class="tsd-accordion">
+              <summary class="tsd-accordion-summary">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <use href="../assets/icons.svg#icon-chevronDown"></use>
+                </svg>
+                <h3>Settings</h3>
+              </summary>
+              <div class="tsd-accordion-details">
+                <div class="tsd-theme-toggle">
+                  <label class="settings-label" for="tsd-theme">Theme</label
+                  ><select id="tsd-theme">
+                    <option value="os">OS</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                  </select>
+                </div>
+              </div>
+            </details>
+          </div>
+          <details open class="tsd-accordion tsd-page-navigation">
+            <summary class="tsd-accordion-summary">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <use href="../assets/icons.svg#icon-chevronDown"></use>
+              </svg>
+              <h3>On This Page</h3>
+            </summary>
+            <div class="tsd-accordion-details">
+              <details open class="tsd-accordion tsd-page-navigation-section">
+                <summary class="tsd-accordion-summary" data-key="section-Properties">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-chevronDown"></use>
+                  </svg
+                  >Properties
+                </summary>
+                <div>
+                  <a href="#align"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>align</span></a
+                  ><a href="#anchor"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>anchor</span></a
+                  ><a href="#arialabel"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>aria<wbr>Label</span></a
+                  ><a href="#classname"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>class<wbr>Name</span></a
+                  ><a href="#closeonescape"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>close<wbr>On<wbr>Escape</span></a
+                  ><a href="#closeonoutsideclick"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>close<wbr>On<wbr>Outside<wbr>Click</span></a
+                  ><a href="#flip"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>flip</span></a
+                  ><a href="#host"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>host</span></a
+                  ><a href="#id"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>id</span></a
+                  ><a href="#offset"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>offset</span></a
+                  ><a href="#onclose"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>on<wbr>Close</span></a
+                  ><a href="#open"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>open$</span></a
+                  ><a href="#padding"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>padding</span></a
+                  ><a href="#pointerevents"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>pointer<wbr>Events</span></a
+                  ><a href="#render"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>render</span></a
+                  ><a href="#restorefocus"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>restore<wbr>Focus</span></a
+                  ><a href="#role"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>role</span></a
+                  ><a href="#shift"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>shift</span></a
+                  ><a href="#side"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>side</span></a
+                  ><a href="#trapfocus"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>trap<wbr>Focus</span></a
+                  >
+                </div>
+              </details>
+            </div>
+          </details>
+        </div>
+        <div class="site-menu">
+          <nav id="tsd-sidebar-links" class="tsd-navigation">
+            <a href="https://embrajs.github.io/ui/stages/" class="tsd-nav-link">Stages</a>
+          </nav>
+          <nav class="tsd-navigation">
+            <a href="../modules.html">@embra/ui - v0.1.0-rc.0</a>
+            <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+              <li>Loading...</li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+    <footer></footer>
+    <div class="overlay"></div>
+  </body>
+</html>
