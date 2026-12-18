@@ -17,7 +17,7 @@ import {
   type TemplatePoolHandle,
   templatePool,
 } from "@embra/ui/primitives";
-import { boolAttr, cx, SCROLLBAR_VISIBILITY, type ScrollReveal, scrollReveal, scrollShadow } from "./shared";
+import { boolAttr, cx, SCROLLBAR_VISIBILITY, type ScrollReveal, scrollReveal } from "./shared";
 
 /** Stable identity key for a {@link VirtualList} item. */
 export type VirtualListKey = string | number;
@@ -30,9 +30,13 @@ export type RevealAlign = "auto" | "top" | "center" | "bottom";
 
 /** Reactive signals bound to a pooled row template slot. */
 export interface VirtualRowContext<T> {
+  /** Reactive item currently assigned to this pooled row slot. */
   readonly item$: Readable<T>;
+  /** Reactive zero-based index of the item currently assigned to this slot. */
   readonly index$: Readable<number>;
+  /** Reactive focus state matching `index$ === focusedIndex$`. */
   readonly focused$: Readable<boolean>;
+  /** Reactive selection state matching `selectedKeys$.has(key)`. */
   readonly selected$: Readable<boolean>;
 }
 
@@ -76,13 +80,13 @@ export type VirtualListProps<T> = {
   readonly scrollbarSize?: number;
   /** Delay in milliseconds before auto-hiding the scrollbar after scrolling stops. Defaults to `800`. */
   readonly autoHideDelay?: number;
-  /** Render top scroll shadow when scrolled down. Defaults to `true`. */
-  readonly shadows?: boolean;
   /** ARIA role for the list container. Defaults to `"listbox"`. */
   readonly role?: AriaRole;
   /** ARIA role for each row wrapper. Defaults to `"option"` for `"listbox"`, `"listitem"` otherwise. */
   readonly rowRole?: AriaRole;
+  /** Accessible label (`aria-label`) applied to the list container. */
   readonly ariaLabel?: string;
+  /** Extra CSS class name(s) appended to `.embra-list` on the root element. */
   readonly className?: string;
   /** Optional extra ARIA/data attributes applied to each row wrapper when item/index/total changes. */
   readonly getRowAttrs?: (item: T, index: number, total: number) => Readonly<Record<string, string | undefined>>;
@@ -107,13 +111,26 @@ export type VirtualListProps<T> = {
     }
 );
 
-/** Virtualized list view and imperative controller. */
+/**
+ * Virtualized list view and imperative controller.
+ *
+ * Root `el` exposes `data-embra-list`, `data-compressed`, `data-overflow-top`, and
+ * `data-overflow-bottom` (`"true" | "false"`), plus WAI-ARIA `role`, `aria-activedescendant`,
+ * and `aria-multiselectable`. Each pooled row wrapper exposes `data-embra-list-row`, `data-index`,
+ * `data-focused`, `data-selected`, `aria-selected`, `aria-posinset`, and `aria-setsize`.
+ */
 export interface VirtualList extends View<HTMLDivElement> {
+  /** Scroll viewport element (`data-embra-list-viewport`). */
   readonly viewport: HTMLDivElement;
+  /** Reactive logical vertical scroll offset in pixels. */
   readonly scrollTop$: Readable<number>;
+  /** Reactive total logical content height in pixels (including `paddingTop` and `paddingBottom`). */
   readonly logicalHeight$: Readable<number>;
+  /** `true` when `logicalHeight$` exceeds `maxPhysicalHeight` and compressed scrolling is active. */
   readonly compressed$: Readable<boolean>;
+  /** Reactive focused row index (`-1` when unfocused). */
   readonly focusedIndex$: Readable<number>;
+  /** Reactive set of currently selected item keys. */
   readonly selectedKeys$: Readable<ReadonlySet<VirtualListKey>>;
   /** Scroll to an exact logical pixel offset. */
   scrollTo(scrollTop: number, smooth?: boolean): void;
@@ -209,7 +226,6 @@ class VirtualListImpl<T> implements VirtualList {
     const maxPhysicalHeight = props.maxPhysicalHeight ?? DEFAULT_MAX_PHYSICAL_SIZE;
     const scrollbarVisibility = props.scrollbarVisibility ?? "auto";
     const scrollbarSize = props.scrollbarSize ?? 10;
-    const shadows = props.shadows ?? true;
     const role = props.role ?? "listbox";
     const rowRole = props.rowRole ?? (role === "listbox" ? "option" : "listitem");
     this.getKey_ = props.getKey ?? defaultGetKey;
@@ -434,13 +450,11 @@ class VirtualListImpl<T> implements VirtualList {
       }),
     );
 
-    const topShadow = shadows
-      ? scrollShadow(
-          s,
-          "top",
-          derived(this.scrollTop$, (st) => st > 0),
-        )
-      : null;
+    const overflowTop$ = derived(this.scrollTop$, (st) => st > 0);
+    const overflowBottom$ = derived(
+      [this.scrollTop$, this.height$_, this.logicalHeight$],
+      (st, h, lh) => lh > h && st + h < lh - 1,
+    );
 
     s.use(
       this.scrollTop$.subscribe(
@@ -478,6 +492,8 @@ class VirtualListImpl<T> implements VirtualList {
           ),
           "data-embra-list": "",
           "data-compressed": boolAttr(this.compressed$),
+          "data-overflow-top": boolAttr(overflowTop$),
+          "data-overflow-bottom": boolAttr(overflowBottom$),
         },
         style: {
           position: "relative",
@@ -525,7 +541,6 @@ class VirtualListImpl<T> implements VirtualList {
         },
       },
       this.viewport,
-      topShadow,
       vBar,
     );
   }
@@ -893,6 +908,13 @@ class VirtualListImpl<T> implements VirtualList {
  * Uses native compositor 1:1 scrolling below `maxPhysicalHeight` and seamlessly engages
  * compressed single-canvas scrolling above it (supporting millions of rows), with keyed
  * DOM identity preservation and derived row focus/selection reactivity.
+ *
+ * DOM attributes: root `el` sets `data-embra-list`, `data-compressed`, `data-overflow-top`,
+ * `data-overflow-bottom` (`"true" | "false"`), `role` (default `"listbox"`), `aria-activedescendant`,
+ * and `aria-multiselectable` (when `selectionMode === "multiple"`). Inner containers carry
+ * `data-embra-list-viewport`, `data-embra-list-rows`, and `data-embra-list-spacer` (native mode).
+ * Each row wrapper carries `data-embra-list-row`, `data-index`, `data-focused`, `data-selected`,
+ * `aria-selected` (unless `selectionMode === "none"`), `aria-posinset`, and `aria-setsize`.
  */
 export function VirtualList<T>(props: VirtualListProps<T>): VirtualList {
   return new VirtualListImpl(props);

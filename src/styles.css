@@ -18,7 +18,6 @@
   --embra-scrollbar-thumb: rgba(32, 32, 32, 0.22);
   --embra-scrollbar-thumb-hover: rgba(32, 32, 32, 0.42);
   --embra-scrollbar-thumb-active: rgba(32, 32, 32, 0.56);
-  --embra-shadow-color: rgba(0, 0, 0, 0.12);
   --embra-elevated-shadow: 0 4px 16px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06);
   --embra-radius-sm: 6px;
   --embra-radius-md: 8px;
@@ -41,7 +40,6 @@
   --embra-scrollbar-thumb: rgba(238, 238, 238, 0.2);
   --embra-scrollbar-thumb-hover: rgba(238, 238, 238, 0.36);
   --embra-scrollbar-thumb-active: rgba(238, 238, 238, 0.52);
-  --embra-shadow-color: rgba(0, 0, 0, 0.48);
   --embra-elevated-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
@@ -69,27 +67,6 @@
 
 .embra-scrollbar[data-dragging="true"] .embra-scrollbar-thumb {
   background: var(--embra-scrollbar-thumb-active);
-}
-
-/* Edge Scroll Shadows */
-.embra-scroll-shadow {
-  opacity: 0;
-  transition: opacity 120ms ease;
-  z-index: 5;
-}
-
-.embra-scroll-shadow[data-visible="true"] {
-  opacity: 1;
-}
-
-.embra-scroll-shadow-top {
-  height: 6px;
-  background: linear-gradient(to bottom, var(--embra-shadow-color), transparent);
-}
-
-.embra-scroll-shadow-left {
-  width: 6px;
-  background: linear-gradient(to right, var(--embra-shadow-color), transparent);
 }
 
 /* VirtualList & VirtualTree */

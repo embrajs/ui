@@ -13,11 +13,17 @@ export type ScrollbarVisibility = "auto" | "visible" | "hidden";
 
 /** Props for {@link Scrollbar}. */
 export interface ScrollbarProps {
+  /** Axis rendered by this scrollbar (`"vertical"` along right edge, `"horizontal"` along bottom edge). */
   readonly orientation: "vertical" | "horizontal";
+  /** Reactive viewport size in pixels along this scrollbar's axis. */
   readonly visibleSize$: Readable<number>;
+  /** Reactive total scrollable content size in pixels along this scrollbar's axis. */
   readonly scrollSize$: Readable<number>;
+  /** Reactive current scroll offset in pixels along this scrollbar's axis. */
   readonly scrollPosition$: Readable<number>;
+  /** Reactive thickness reserved at the corner for a perpendicular scrollbar. Defaults to `0`. */
   readonly oppositeSize$?: Readable<number>;
+  /** Reactive visibility policy (`"auto" | "visible" | "hidden"`). Defaults to `"auto"`. */
   readonly visibility$?: Readable<ScrollbarVisibility>;
   /** External reveal flag (e.g. container hovered or recently scrolled) when visibility is `"auto"`. */
   readonly active$?: Readable<boolean>;
@@ -29,9 +35,13 @@ export interface ScrollbarProps {
   readonly pageJumpOnTrackClick?: boolean;
   /** Optional `aria-controls` target element ID. */
   readonly controlsId?: string;
+  /** Extra CSS class name(s) appended to `.embra-scrollbar` on the track element. */
   readonly className?: string;
+  /** Callback invoked when the user drags the thumb or clicks the track to seek. */
   readonly onScrollTo: (position: number, smooth?: boolean) => void;
+  /** Optional non-passive `wheel` handler attached to the scrollbar track. */
   readonly onWheel?: (event: WheelEvent) => void;
+  /** Optional callback fired when thumb dragging starts (`true`) or ends (`false`). */
   readonly onDragStateChange?: (dragging: boolean) => void;
 }
 
@@ -43,6 +53,12 @@ const FALSE$ = /* @__PURE__ */ writable(false);
  * Reusable overlay scrollbar primitive driven by reactive size/position signals.
  *
  * Works identically atop native scroll containers (`ScrollArea`) or virtual `Scrollable` models.
+ *
+ * DOM attributes: track `el` sets `role="scrollbar"`, `aria-orientation`, `aria-controls`,
+ * `aria-valuemin="0"`, `aria-valuemax`, `aria-valuenow`, `aria-hidden` (when not needed),
+ * `data-embra-scrollbar`, `data-orientation` (`"vertical" | "horizontal"`), `data-needed`,
+ * `data-visible`, and `data-dragging` (`"true" | "false"`). The draggable thumb element sets
+ * `data-embra-scrollbar-thumb`.
  */
 export function Scrollbar(props: ScrollbarProps): View<HTMLDivElement> {
   return view((s) => {

@@ -84,7 +84,7 @@ const _ancs = model.getAncestors("b");
 model.dispose();
 
 // Widgets type checks
-const sa = ScrollArea({ vertical: "auto", shadows: true });
+const sa = ScrollArea({ vertical: "auto" });
 sa.dispose();
 
 const items$ = writable([{ id: "1", name: "alpha" }]);

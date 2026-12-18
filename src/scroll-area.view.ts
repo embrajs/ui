@@ -1,7 +1,7 @@
 import { type HChild, listen, trackSize, type View, viewScope } from "@embra/dom";
 import { batch, derived, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 import { Scrollbar, type ScrollbarVisibility } from "@embra/ui/primitives";
-import { boolAttr, cx, SCROLLBAR_VISIBILITY, type ScrollReveal, scrollReveal, scrollShadow } from "./shared";
+import { boolAttr, cx, SCROLLBAR_VISIBILITY, type ScrollReveal, scrollReveal } from "./shared";
 
 /** Props for {@link ScrollArea}. */
 export interface ScrollAreaProps {
@@ -9,8 +9,6 @@ export interface ScrollAreaProps {
   readonly vertical?: ScrollbarVisibility;
   /** Horizontal scrollbar mode. Defaults to `"hidden"`. */
   readonly horizontal?: ScrollbarVisibility;
-  /** Render edge scroll shadows when content overflows. Defaults to `true`. */
-  readonly shadows?: boolean;
   /** Overlay scrollbar thickness in pixels. Defaults to `10`. */
   readonly scrollbarSize?: number;
   /** Minimum thumb length in pixels. Defaults to `20`. */
@@ -19,15 +17,24 @@ export interface ScrollAreaProps {
   readonly autoHideDelay?: number;
   /** Optional `id` applied to the scrollable viewport element (referenced by `aria-controls`). */
   readonly viewportId?: string;
+  /** Extra CSS class name(s) appended to `.embra-scroll-area` on the root element. */
   readonly className?: string;
+  /** Fired on native viewport scroll events with the latest offsets. */
   readonly onScroll?: (pos: { readonly scrollTop: number; readonly scrollLeft: number }) => void;
 }
 
-/** Native scroll container view with overlay scrollbars and edge shadows. */
+/**
+ * Native scroll container view with overlay scrollbars and edge overflow state.
+ *
+ * Root `el` exposes `data-embra-scroll-area` along with reactive `"true" | "false"` attributes
+ * `data-overflow-top`, `data-overflow-bottom`, `data-overflow-left`, and `data-overflow-right`.
+ */
 export interface ScrollArea extends View<HTMLDivElement> {
-  /** Native scrollable viewport element. */
+  /** Native scrollable viewport element (`data-embra-scroll-viewport`). */
   readonly viewport: HTMLDivElement;
+  /** Reactive vertical scroll offset in pixels. */
   readonly scrollTop$: Readable<number>;
+  /** Reactive horizontal scroll offset in pixels. */
   readonly scrollLeft$: Readable<number>;
   /** Programmatically scroll the viewport. */
   scrollTo(options: { top?: number; left?: number; smooth?: boolean }): void;
@@ -52,7 +59,6 @@ class ScrollAreaImpl implements ScrollArea {
     const s = this.scope_;
     const verticalMode = props.vertical ?? "auto";
     const horizontalMode = props.horizontal ?? "hidden";
-    const shadows = props.shadows ?? true;
     const scrollbarSize = props.scrollbarSize ?? 10;
 
     this.width$_ = s.use(writable(0));
@@ -71,13 +77,13 @@ class ScrollAreaImpl implements ScrollArea {
     const hOpposite$ = derived(vNeeded$, (needed) => (needed ? scrollbarSize : 0));
     const active$ = derived([hovered$, this.reveal_.active$], (h, sc) => h || sc);
 
-    const hasTopShadow$ = derived(this.scrollTop$, (top) => top > 0);
-    const hasBottomShadow$ = derived(
+    const overflowTop$ = derived(this.scrollTop$, (top) => top > 0);
+    const overflowBottom$ = derived(
       [this.scrollTop$, this.height$_, this.scrollHeight$_],
       (t, h, sh) => sh > h && t + h < sh - 1,
     );
-    const hasLeftShadow$ = derived(this.scrollLeft$, (left) => left > 0);
-    const hasRightShadow$ = derived(
+    const overflowLeft$ = derived(this.scrollLeft$, (left) => left > 0);
+    const overflowRight$ = derived(
       [this.scrollLeft$, this.width$_, this.scrollWidth$_],
       (l, w, sw) => sw > w && l + w < sw - 1,
     );
@@ -173,19 +179,16 @@ class ScrollAreaImpl implements ScrollArea {
           )
         : null;
 
-    const shadowTop = shadows ? scrollShadow(s, "top", hasTopShadow$) : null;
-    const shadowLeft = shadows ? scrollShadow(s, "left", hasLeftShadow$) : null;
-
     this.el = s.h(
       "div",
       {
         className: cx("embra-scroll-area", props.className),
         attrs: {
           "data-embra-scroll-area": "",
-          "data-shadow-top": shadows ? boolAttr(hasTopShadow$) : undefined,
-          "data-shadow-bottom": shadows ? boolAttr(hasBottomShadow$) : undefined,
-          "data-shadow-left": shadows ? boolAttr(hasLeftShadow$) : undefined,
-          "data-shadow-right": shadows ? boolAttr(hasRightShadow$) : undefined,
+          "data-overflow-top": boolAttr(overflowTop$),
+          "data-overflow-bottom": boolAttr(overflowBottom$),
+          "data-overflow-left": boolAttr(overflowLeft$),
+          "data-overflow-right": boolAttr(overflowRight$),
         },
         style: {
           position: "relative",
@@ -199,8 +202,6 @@ class ScrollAreaImpl implements ScrollArea {
         },
       },
       this.viewport,
-      shadowTop,
-      shadowLeft,
       vBar,
       hBar,
     );
@@ -249,10 +250,14 @@ class ScrollAreaImpl implements ScrollArea {
 }
 
 /**
- * Lightweight native scroll container enhanced with overlay {@link Scrollbar}s and edge scroll shadows.
+ * Lightweight native scroll container enhanced with overlay {@link Scrollbar}s and edge overflow state.
  *
  * Preserves 100% native trackpad inertia, touch scrolling, zoom, and accessibility while replacing
  * inconsistent OS scrollbars with uniform overlay thumbs.
+ *
+ * DOM attributes: `data-embra-scroll-area`, `data-overflow-top`, `data-overflow-bottom`,
+ * `data-overflow-left`, and `data-overflow-right` (`"true" | "false"`) on root `el` (usable for
+ * custom edge shadows or fade masks), plus `data-embra-scroll-viewport` and `data-embra-scroll-content`.
  */
 export function ScrollArea(props: ScrollAreaProps, ...children: HChild[]): ScrollArea {
   return new ScrollAreaImpl(props, children);

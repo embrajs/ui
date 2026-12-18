@@ -20,9 +20,13 @@ import {
 
 /** Reactive row context passed to {@link VirtualTree} row renderers. */
 export interface VirtualTreeRowContext<T> {
+  /** Reactive projected {@link FlatTreeNode} currently assigned to this pooled row slot. */
   readonly node$: Readable<FlatTreeNode<T>>;
+  /** Reactive zero-based flat row index among currently visible nodes. */
   readonly index$: Readable<number>;
+  /** Reactive focus state for this row. */
   readonly focused$: Readable<boolean>;
+  /** Reactive selection state for this row. */
   readonly selected$: Readable<boolean>;
   /**
    * Active ancestor depth (`0..node.depth - 1`) when this row lies inside {@link VirtualTree.activeScopeKey$},
@@ -48,19 +52,31 @@ export type VirtualTreeProps<T> = {
   readonly filter$?: Readable<TreeFilter<T> | null>;
   /** Selection mode. Defaults to `"single"`. */
   readonly selectionMode?: "none" | "single" | "multiple";
+  /** Number of extra rows rendered above and below the viewport. Defaults to `4`. */
   readonly overscan?: number;
+  /** Leading padding inside the scroll space in pixels. Defaults to `0`. */
   readonly paddingTop?: number;
+  /** Trailing padding inside the scroll space in pixels. Defaults to `0`. */
   readonly paddingBottom?: number;
+  /** Scrolling engine strategy forwarded to the underlying {@link VirtualList}. Defaults to `"native"`. */
   readonly scrollMode?: VirtualScrollMode;
+  /** Smooth scroll duration (ms) used by virtual/compressed scrolling. Defaults to `0`. */
   readonly smoothScrollDuration?: number;
+  /** Maximum physical DOM spacer height in pixels before compression engages. Defaults to `1_000_000`. */
   readonly maxPhysicalHeight?: number;
+  /** Maximum idle pooled rows retained per template ID. Defaults to `16`. */
   readonly maxIdleTemplates?: number;
+  /** Initial viewport height before `ResizeObserver` reports (useful in SSR/jsdom). Defaults to `0`. */
   readonly initialHeight?: number;
+  /** Overlay scrollbar visibility mode. Defaults to `"auto"`. */
   readonly scrollbarVisibility?: ScrollbarVisibility;
+  /** Overlay scrollbar thickness in pixels. Defaults to `10`. */
   readonly scrollbarSize?: number;
+  /** Delay in milliseconds before auto-hiding the scrollbar after scrolling stops. Defaults to `800`. */
   readonly autoHideDelay?: number;
-  readonly shadows?: boolean;
+  /** Accessible label (`aria-label`) applied to the `[role="tree"]` container. */
   readonly ariaLabel?: string;
+  /** Extra CSS class name(s) appended to `.embra-list.embra-tree` on the root element. */
   readonly className?: string;
   /** Optional extra ARIA/data attributes merged onto each `[role="treeitem"]` wrapper. */
   readonly getRowAttrs?: (
@@ -91,12 +107,24 @@ export type VirtualTreeProps<T> = {
     }
 );
 
-/** Headless virtualized tree view and controller. */
+/**
+ * Headless virtualized tree view and controller.
+ *
+ * Root `el` exposes `role="tree"`, `data-embra-tree`, plus {@link VirtualList}'s `data-embra-list`,
+ * `data-compressed`, `data-overflow-top`, and `data-overflow-bottom`. Each `[role="treeitem"]`
+ * row wrapper exposes `aria-level`, `aria-expanded` (collapsible nodes), sibling `aria-posinset` /
+ * `aria-setsize`, `data-depth`, `data-collapsible`, and `data-collapsed` alongside list row state.
+ */
 export interface VirtualTree<T> extends View<HTMLDivElement> {
+  /** Underlying reactive {@link TreeModel} projecting visible flat rows. */
   readonly model: TreeModel<T>;
+  /** Underlying {@link VirtualList} managing virtualization, scroll, focus, and selection. */
   readonly list: VirtualList;
+  /** Reactive focused flat row index (`-1` when unfocused). */
   readonly focusedIndex$: Readable<number>;
+  /** Reactive key of the currently focused visible node, or `null` when unfocused. */
   readonly focusedKey$: Readable<TreeKey | null>;
+  /** Reactive set of currently selected node keys. */
   readonly selectedKeys$: Readable<ReadonlySet<VirtualListKey>>;
   /**
    * Key of the currently active container scope (the focused node itself when expanded with
@@ -108,15 +136,21 @@ export interface VirtualTree<T> extends View<HTMLDivElement> {
    * Zero runtime cost when unread.
    */
   readonly stickyNodes$: Readable<readonly FlatTreeNode<T>[]>;
+  /** Toggle collapsed state for `key` (optionally recursively). Returns `true` if state changed. */
   toggle(key: TreeKey, recursive?: boolean): boolean;
+  /** Expand `key` (optionally recursively). Returns `true` if state changed. */
   expand(key: TreeKey, recursive?: boolean): boolean;
+  /** Collapse `key` (optionally recursively). Returns `true` if state changed. */
   collapse(key: TreeKey, recursive?: boolean): boolean;
+  /** Expand all collapsible nodes in the tree. */
   expandAll(): void;
+  /** Collapse all collapsible nodes in the tree. */
   collapseAll(): void;
   /** Move keyboard focus to `key` (`null` or hidden key clears focus). */
   setFocusedKey(key: TreeKey | null): void;
   /** Expand all ancestors of `key`, scroll it into view, and focus it. */
   reveal(key: TreeKey, align?: RevealAlign): boolean;
+  /** Set or clear the tree visibility filter directly on {@link model}. */
   setFilter(filter: TreeFilter<T> | null): void;
 }
 
@@ -238,7 +272,6 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
           scrollbarVisibility: props.scrollbarVisibility,
           scrollbarSize: props.scrollbarSize,
           autoHideDelay: props.autoHideDelay,
-          shadows: props.shadows,
           role: "tree",
           rowRole: "treeitem",
           ariaLabel: props.ariaLabel,
@@ -430,9 +463,15 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
  * Headless virtualized tree view composing {@link TreeModel} with {@link VirtualList}.
  *
  * Implements WAI-ARIA TreeView semantics (`role="tree"`, `role="treeitem"`, `aria-level`,
- * `aria-expanded`, sibling `aria-posinset` / `aria-setsize`), VS Code-style keyboard navigation,
- * key-based focus preservation across collapse/expand/filter, active scope tracking, and
- * lazy sticky ancestor paths — without imposing any row layout or visual chrome.
+ * `aria-expanded`, sibling `aria-posinset` / `aria-setsize`), VS Code-style keyboard navigation
+ * (`ArrowRight`/`ArrowLeft` with `Alt` recursive toggle, `Space`, `*`), key-based focus
+ * preservation across collapse/expand/filter, active scope tracking, and lazy sticky ancestor
+ * paths — without imposing any row layout or visual chrome.
+ *
+ * DOM attributes: root `el` sets `data-embra-tree` alongside {@link VirtualList}'s `data-embra-list`,
+ * `data-compressed`, `data-overflow-top`, and `data-overflow-bottom`. Each row wrapper sets
+ * `data-depth`, `data-collapsible`, and `data-collapsed` (when collapsible) plus `VirtualList`'s
+ * `data-index`, `data-focused`, `data-selected`, and `aria-selected`.
  */
 export function VirtualTree<T>(props: VirtualTreeProps<T>): VirtualTree<T> {
   return new VirtualTreeImpl(props);

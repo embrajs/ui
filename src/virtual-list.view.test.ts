@@ -319,7 +319,6 @@ describe("VirtualList", () => {
           ),
       },
       selectionMode: "none",
-      shadows: false,
       role: "list",
       scrollMode: "virtual",
       smoothScrollDuration: 100,

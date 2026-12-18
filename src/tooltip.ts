@@ -23,7 +23,9 @@ export interface HoverGroupOptions {
  * so moving between adjacent triggers skips `openDelay` while warm.
  */
 export interface HoverGroup extends IDisposable {
+  /** Configured open delay in milliseconds for tooltips joining this group. */
   readonly openDelay: number;
+  /** Configured close delay in milliseconds for tooltips joining this group. */
   readonly closeDelay: number;
   /** Close any active tooltip in the group immediately. */
   hideAll(): void;
@@ -120,7 +122,9 @@ export interface TooltipOptions {
   readonly openOnFocus?: boolean;
   /** Optional shared {@link HoverGroup} for instant warm handoff between sibling triggers. */
   readonly group?: HoverGroup;
+  /** Extra CSS class name(s) appended to `.embra-overlay.embra-tooltip` on the surface element. */
   readonly className?: string;
+  /** Host element or ShadowRoot receiving the Top Layer node. Defaults to `target`'s ShadowRoot or `document.body`. */
   readonly host?: Element | ShadowRoot;
 }
 
@@ -128,9 +132,13 @@ export interface TooltipOptions {
  * Top Layer tooltip / interactive hover card attached to a native DOM element.
  */
 export interface Tooltip extends IDisposable {
+  /** Reactive open state of the tooltip. */
   readonly open$: Readable<boolean>;
+  /** Underlying {@link Overlay} surface controller (`role="tooltip"`). */
   readonly overlay: Overlay;
+  /** Open the tooltip immediately, canceling any pending delay timer. */
   open(): void;
+  /** Close the tooltip immediately, canceling any pending delay timer or safe-triangle corridor. */
   close(): void;
 }
 
@@ -380,7 +388,12 @@ class TooltipImpl implements Tooltip {
  *
  * Allocates zero DOM nodes or global `window` listeners while closed; supports warm
  * {@link HoverGroup} handoff, {@link safeTriangle} diagonal hover corridors, keyboard focus
- * & Escape dismissal, and automatic `aria-describedby` wiring.
+ * & Escape dismissal, and automatic `aria-describedby` wiring on `target`.
+ *
+ * DOM attributes on the mounted surface: `role="tooltip"`, `data-embra-overlay`, `data-side`,
+ * `data-align`, `data-flipped`, `--embra-arrow-offset`, `--embra-overlay-max-width`,
+ * `--embra-overlay-max-height`, plus inner `data-embra-tooltip-body` and optional
+ * `data-embra-tooltip-arrow` elements.
  */
 export function Tooltip(target: HTMLElement, input: TooltipContent | TooltipOptions): Tooltip {
   return new TooltipImpl(target, input);

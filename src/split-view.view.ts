@@ -27,6 +27,7 @@ export interface SplitPaneConfig {
   readonly visible?: boolean;
   /** Participate in proportional container resize. Defaults to `true`. */
   readonly proportional?: boolean;
+  /** Extra CSS class name(s) appended to `.embra-split-pane` on this pane wrapper. */
   readonly className?: string;
   /** Called whenever this pane's size or offset changes. */
   readonly onLayout?: (size: number, offset: number) => void;
@@ -46,6 +47,7 @@ export interface SplitViewProps {
   readonly sashHoverDelay?: number;
   /** Initial container size in pixels before `ResizeObserver` reports. Defaults to `0`. */
   readonly initialSize?: number;
+  /** Extra CSS class name(s) appended to `.embra-split-view` on the root container. */
   readonly className?: string;
   /** Fired whenever pane sizes change. */
   readonly onResize?: (sizes: readonly number[]) => void;
@@ -55,11 +57,17 @@ export interface SplitViewProps {
 
 /** Multi-pane resizable layout view and controller. */
 export interface SplitView extends View<HTMLDivElement> {
+  /** Reactive snapshot of rounded pane sizes in pixels along the main axis. */
   readonly sizes$: Readable<readonly number[]>;
+  /** Lay out panes for a new main-axis container size in pixels. */
   layout(containerSize: number): void;
+  /** Programmatically resize the pane at `index` to `size` pixels and redistribute remaining space. */
   resizePane(index: number, size: number): void;
+  /** Show or hide the pane at `index`, caching/restoring its last visible size. */
   setPaneVisible(index: number, visible: boolean): void;
+  /** Return whether the pane at `index` is currently visible. */
   isPaneVisible(index: number): boolean;
+  /** Distribute available flexible space evenly across all flexible visible panes. */
   distribute(): void;
 }
 
@@ -676,6 +684,10 @@ class SplitViewImpl implements SplitView {
  *
  * Supports min/max constraints, layout priority, proportional container resizing,
  * snap-to-collapse/restore, Alt-key symmetric resize, live sash limit cursors, and double-click distribute.
+ *
+ * DOM attributes: `data-embra-split-view` and `data-orientation` (`"horizontal" | "vertical"`) on root `el`,
+ * `data-embra-split-pane` and `data-visible` (`"true" | "false"`) on each pane wrapper, plus
+ * interactive {@link Sash} dividers (`data-embra-sash`) between adjacent panes.
  */
 export function SplitView(props: SplitViewProps): SplitView {
   return new SplitViewImpl(props);

@@ -5,40 +5,61 @@ import { clamp, cx } from "./shared";
 
 /** Enabled resizable edges for {@link Resizable}. */
 export interface ResizableEdges {
+  /** Enable interactive resize sash on the top edge. */
   readonly north?: boolean;
+  /** Enable interactive resize sash on the right edge. */
   readonly east?: boolean;
+  /** Enable interactive resize sash on the bottom edge. */
   readonly south?: boolean;
+  /** Enable interactive resize sash on the left edge. */
   readonly west?: boolean;
 }
 
 /** Resize payload emitted by {@link ResizableProps.onResize}. */
 export interface ResizableChangeEvent extends Size {
+  /** `false` during live pointer drag; `true` on drag end, keyboard step, or reset. */
   readonly done: boolean;
+  /** Axis reset via double-click or Enter when `preferredWidth` / `preferredHeight` is configured. */
   readonly reset?: "width" | "height";
 }
 
 /** Props for {@link Resizable}. */
 export interface ResizableProps {
+  /** Initial width in pixels (clamped to `[minWidth, maxWidth]`). */
   readonly width: number;
+  /** Initial height in pixels (clamped to `[minHeight, maxHeight]`). */
   readonly height: number;
+  /** Minimum width in pixels. Defaults to `0`. */
   readonly minWidth?: number;
+  /** Minimum height in pixels. Defaults to `0`. */
   readonly minHeight?: number;
+  /** Maximum width in pixels. Defaults to `Infinity`. */
   readonly maxWidth?: number;
+  /** Maximum height in pixels. Defaults to `Infinity`. */
   readonly maxHeight?: number;
+  /** Width restored when a vertical edge sash is double-clicked or reset via Enter. */
   readonly preferredWidth?: number;
+  /** Height restored when a horizontal edge sash is double-clicked or reset via Enter. */
   readonly preferredHeight?: number;
   /** Edges exposing interactive resize sashes. Defaults to `{ east: true, south: true }`. */
   readonly edges?: ResizableEdges;
+  /** Interactive sash thickness in pixels. Defaults to `4`. */
   readonly sashSize?: number;
+  /** Hover highlight delay for edge sashes in milliseconds. Defaults to `300`. */
   readonly sashHoverDelay?: number;
+  /** Extra CSS class name(s) appended to `.embra-resizable` on the root element. */
   readonly className?: string;
+  /** Callback fired on live drag frames (`done: false`) and completion/step/reset (`done: true`). */
   readonly onResize?: (event: ResizableChangeEvent) => void;
 }
 
 /** Resizable container view and controller. */
 export interface Resizable extends View<HTMLDivElement> {
+  /** Reactive `{ width, height }` size in pixels. */
   readonly size$: Readable<Size>;
+  /** Programmatically set width and height (clamped to configured min/max bounds). */
   setSize(width: number, height: number): void;
+  /** Update which edges expose active resize sashes. */
   setEdges(edges: ResizableEdges): void;
 }
 
@@ -253,8 +274,11 @@ class ResizableImpl implements Resizable {
 }
 
 /**
- * Resizable container with configurable edge sashes and orthogonal corner drag handles,
+ * Resizable container with configurable edge {@link Sash}es and orthogonal corner drag handles,
  * inspired by VS Code's `ResizableHTMLElement`.
+ *
+ * DOM attributes: `data-embra-resizable` on root `el`, plus four edge `Sash` children carrying
+ * `data-embra-sash` and corner handles (`data-embra-sash-corner`).
  */
 export function Resizable(props: ResizableProps, ...children: HChild[]): Resizable {
   return new ResizableImpl(props, children);

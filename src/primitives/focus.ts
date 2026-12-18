@@ -145,7 +145,7 @@ export interface RovingFocusOptions {
   readonly loop?: boolean;
   /** Initial active item index. Defaults to `0`. */
   readonly initialIndex?: number;
-  /** Optional CSS selector or getter returning navigable items inside `container`. */
+  /** Custom getter returning navigable items inside `container` (defaults to visible, non-inert, non-disabled direct children). */
   readonly getItems?: () => readonly HTMLElement[];
   /** Explicit RTL flag or callback. Auto-detects `dir="rtl"` when omitted. */
   readonly rtl?: boolean | (() => boolean);
@@ -285,7 +285,7 @@ class RovingFocusImpl implements RovingFocus {
 }
 
 /**
- * Manage WAI-ARIA roving `tabIndex` keyboard navigation within `container`.
+ * Manage WAI-ARIA roving `tabIndex` keyboard navigation (`Arrow*`, `Home`, `End`) within `container`.
  */
 export function rovingFocus(container: HTMLElement, options?: RovingFocusOptions): RovingFocus {
   return new RovingFocusImpl(container, options);

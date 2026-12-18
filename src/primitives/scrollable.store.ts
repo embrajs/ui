@@ -3,20 +3,27 @@ import { derived, type Owned, type Readable, type Writable, writable } from "@em
 
 /** Viewport and content dimensions for {@link Scrollable}. */
 export interface ScrollDimensions {
+  /** Viewport width in pixels. */
   readonly width: number;
+  /** Viewport height in pixels. */
   readonly height: number;
+  /** Total scrollable content width in pixels. */
   readonly scrollWidth: number;
+  /** Total scrollable content height in pixels. */
   readonly scrollHeight: number;
 }
 
 /** Scroll offsets along both axes. */
 export interface ScrollPosition {
+  /** Horizontal scroll offset in pixels. */
   readonly scrollLeft: number;
+  /** Vertical scroll offset in pixels. */
   readonly scrollTop: number;
 }
 
 /** Immutable snapshot exposed by {@link Scrollable.state$}. */
 export interface ScrollState extends ScrollDimensions, ScrollPosition {
+  /** `true` while a smooth scroll animation is actively ticking. */
   readonly inSmoothScrolling: boolean;
 }
 
@@ -34,17 +41,27 @@ export interface ScrollableOptions {
 
 /** Reactive scroll model inspired by VS Code's `Scrollable`. */
 export interface Scrollable extends IDisposable {
+  /** Reactive immutable snapshot of dimensions, scroll offsets, and animation status. */
   readonly state$: Readable<ScrollState>;
+  /** Reactive vertical scroll offset derived from `state$`. */
   readonly scrollTop$: Readable<number>;
+  /** Reactive horizontal scroll offset derived from `state$`. */
   readonly scrollLeft$: Readable<number>;
+  /** Read current viewport and scrollable content dimensions. */
   getDimensions(): ScrollDimensions;
+  /** Read current clamped `{ scrollLeft, scrollTop }` offsets. */
   getPosition(): ScrollPosition;
   /** Target position of an active smooth animation, or current position when idle. */
   getFuturePosition(): ScrollPosition;
+  /** Return `true` when a smooth scroll animation frame is currently scheduled. */
   hasPendingAnimation(): boolean;
+  /** Update the smooth scroll animation duration in milliseconds (`0` disables smooth scrolling). */
   setSmoothScrollDuration(durationMs: number): void;
+  /** Update viewport/content dimensions and re-clamp current scroll offsets. */
   setDimensions(dimensions: Partial<ScrollDimensions>): void;
+  /** Set absolute scroll position immediately or animate smoothly toward it. */
   setPosition(position: Partial<ScrollPosition>, options?: { smooth?: boolean; reuseAnimation?: boolean }): void;
+  /** Adjust scroll position by a relative delta (chaining smoothly onto any active animation). */
   scrollBy(delta: Partial<ScrollPosition>, options?: { smooth?: boolean }): void;
 }
 

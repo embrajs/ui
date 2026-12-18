@@ -118,18 +118,18 @@ async function runDevSuite(browser: Browser, baseUrl: string): Promise<void> {
     await page.keyboard.press("Enter");
     assert.equal(await page.locator("[data-sidebar-active]").textContent(), "Active: scene:VirtualList/Playground");
 
-    // 4. ScrollArea: native scroll + top shadow + overlay scrollbar thumb drag
+    // 4. ScrollArea: native scroll + overflow edge attributes + overlay scrollbar thumb drag
     await page.goto(`${baseUrl}?canvas=1&stage=scroll-area&scene=Playground&g.theme=light`, {
       waitUntil: "domcontentloaded",
     });
     const sa = page.locator("[data-embra-scroll-area]");
     await sa.waitFor({ state: "visible" });
-    assert.equal(await sa.getAttribute("data-shadow-top"), "false");
+    assert.equal(await sa.getAttribute("data-overflow-top"), "false");
     await page.getByRole("button", { name: "Jump" }).click();
     await page.waitForFunction(
-      () => document.querySelector("[data-embra-scroll-area]")?.getAttribute("data-shadow-top") === "true",
+      () => document.querySelector("[data-embra-scroll-area]")?.getAttribute("data-overflow-top") === "true",
     );
-    assert.equal(await sa.getAttribute("data-shadow-top"), "true");
+    assert.equal(await sa.getAttribute("data-overflow-top"), "true");
 
     // 5. Tooltip: Top Layer :popover-open, warm HoverGroup, and interactive SafeTriangle hover card
     await page.goto(`${baseUrl}?canvas=1&stage=tooltip&scene=Overview&g.theme=light`, {

@@ -30,7 +30,7 @@ function setScrollDims(
 }
 
 describe("ScrollArea", () => {
-  it("syncs native scrolling, overlay scrollbars, scroll shadows, and auto-hide with zero leaks", () => {
+  it("syncs native scrolling, overlay scrollbars, overflow attributes, and auto-hide with zero leaks", () => {
     vi.useFakeTimers();
     const report = trackLeaks(() => {
       const onScroll = vi.fn();
@@ -38,7 +38,6 @@ describe("ScrollArea", () => {
         {
           vertical: "auto",
           horizontal: "auto",
-          shadows: true,
           autoHideDelay: 200,
           viewportId: "sa-vp",
           className: "my-sa",
@@ -52,12 +51,12 @@ describe("ScrollArea", () => {
       MockResizeObserver.triggerAll(area.viewport, 200, 150);
       flush();
 
-      expect(area.el.getAttribute("data-shadow-top")).toBe("false");
-      expect(area.el.getAttribute("data-shadow-bottom")).toBe("true");
-      expect(area.el.getAttribute("data-shadow-left")).toBe("false");
-      expect(area.el.getAttribute("data-shadow-right")).toBe("true");
+      expect(area.el.getAttribute("data-overflow-top")).toBe("false");
+      expect(area.el.getAttribute("data-overflow-bottom")).toBe("true");
+      expect(area.el.getAttribute("data-overflow-left")).toBe("false");
+      expect(area.el.getAttribute("data-overflow-right")).toBe("true");
 
-      // Native scroll updates signals, shadows, and reveals scrollbars temporarily
+      // Native scroll updates signals, overflow attributes, and reveals scrollbars temporarily
       area.viewport.scrollTop = 100;
       area.viewport.scrollLeft = 50;
       area.viewport.dispatchEvent(new Event("scroll"));
@@ -65,8 +64,8 @@ describe("ScrollArea", () => {
 
       expect(area.scrollTop$.value).toBe(100);
       expect(area.scrollLeft$.value).toBe(50);
-      expect(area.el.getAttribute("data-shadow-top")).toBe("true");
-      expect(area.el.getAttribute("data-shadow-left")).toBe("true");
+      expect(area.el.getAttribute("data-overflow-top")).toBe("true");
+      expect(area.el.getAttribute("data-overflow-left")).toBe("true");
       expect(onScroll).toHaveBeenCalledWith({ scrollTop: 100, scrollLeft: 50 });
 
       const vBar = area.el.querySelector('[data-orientation="vertical"]') as HTMLElement;
@@ -153,18 +152,17 @@ describe("ScrollArea", () => {
     expect(report.total).toBe(0);
   });
 
-  it("supports defaults, hidden scrollbars, and shadows=false", () => {
+  it("supports defaults and hidden scrollbars", () => {
     const defArea = ScrollArea({}, el("p", "default"));
     const uDef = mount(document.body, defArea);
     flush();
     uDef();
 
-    const area = ScrollArea({ vertical: "hidden", horizontal: "hidden", shadows: false }, el("p", "plain"));
+    const area = ScrollArea({ vertical: "hidden", horizontal: "hidden" }, el("p", "plain"));
     const unmount = mount(document.body, area);
     flush();
 
     expect(area.el.querySelectorAll("[data-embra-scrollbar]").length).toBe(0);
-    expect(area.el.querySelectorAll("[data-embra-scroll-shadow]").length).toBe(0);
 
     area.scrollTo({});
     unmount();

@@ -58,8 +58,11 @@ export interface OverlayOptions {
   readonly host?: Element | ShadowRoot;
   /** Optional `id` on the overlay surface element. */
   readonly id?: string;
+  /** WAI-ARIA role applied to the overlay surface element. */
   readonly role?: AriaRole;
+  /** Accessible label (`aria-label`) applied to the overlay surface element. */
   readonly ariaLabel?: string;
+  /** Extra CSS class name(s) appended to `.embra-overlay` on the surface element. */
   readonly className?: string;
   /** Non-interactive overlays (e.g. simple tooltips) disable pointer events on the surface. */
   readonly pointerEvents?: "auto" | "none";
@@ -71,6 +74,11 @@ export interface OverlayOptions {
 
 /**
  * Top Layer (`popover="manual"`) collision-aware floating surface controller.
+ *
+ * While open, the surface `el` carries `data-embra-overlay`, `data-state="open"`,
+ * `data-side` (`"top" | "bottom" | "left" | "right"`), `data-align` (`"start" | "center" | "end"`),
+ * `data-flipped` (`"true" | "false"`), and CSS custom properties `--embra-overlay-max-width`,
+ * `--embra-overlay-max-height`, and `--embra-arrow-offset`.
  */
 export interface Overlay extends IDisposable {
   /** Mounted Top Layer surface element while open, or `null` while closed. */
@@ -459,6 +467,10 @@ class OverlayImpl implements Overlay {
  * Allocates zero DOM nodes, observers, or global listeners while closed; constructs and mounts
  * its surface lazily only while `open$` is `true`, derives `placement$` reactively from geometry
  * and layout signals, and tears down deterministically on close.
+ *
+ * DOM attributes & CSS vars on the mounted surface (`el`): `data-embra-overlay`, `data-state="open"`,
+ * `data-side`, `data-align`, `data-flipped`, `--embra-overlay-max-width`, `--embra-overlay-max-height`,
+ * and `--embra-arrow-offset`.
  */
 export function Overlay(options: OverlayOptions): Overlay {
   return new OverlayImpl(options);
@@ -481,10 +493,15 @@ export interface PopoverOptions extends Omit<OverlayOptions, "anchor" | "open$" 
  * (`aria-expanded`, `aria-controls`) and click toggle.
  */
 export interface Popover extends IDisposable {
+  /** Reactive open state synchronized with `trigger[aria-expanded]` and `overlay`. */
   readonly open$: Readable<boolean>;
+  /** Underlying {@link Overlay} surface controller (defaults to `role="dialog"`). */
   readonly overlay: Overlay;
+  /** Open the popover if currently closed. */
   open(): void;
+  /** Close the popover if currently open. */
   close(): void;
+  /** Toggle between open and closed states. */
   toggle(): void;
 }
 
@@ -568,7 +585,7 @@ class PopoverImpl implements Popover {
 
 /**
  * Create a stateful trigger-bound popover controller wrapping {@link Overlay} with ARIA trigger wiring
- * (`aria-expanded`, `aria-controls`) and click toggle.
+ * (`aria-expanded`, `aria-controls`), default surface `role="dialog"`, and click toggle.
  */
 export function Popover(options: PopoverOptions): Popover {
   return new PopoverImpl(options);

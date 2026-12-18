@@ -6,10 +6,15 @@ export type TreeKey = string | number;
 
 /** Hierarchical input node for {@link TreeModel}. */
 export interface TreeItem<T> {
+  /** Globally unique key identifying this node across updates. */
   readonly key: TreeKey;
+  /** Consumer payload for this node. */
   readonly data: T;
+  /** Optional nested child items. */
   readonly children?: readonly TreeItem<T>[];
+  /** Override whether this node can expand/collapse (defaults to `children.length > 0`). */
   readonly collapsible?: boolean;
+  /** Initial collapsed state used when the node is first seen (before persisted state takes over). */
   readonly collapsed?: boolean;
 }
 
@@ -26,12 +31,17 @@ export type TreeFilter<T> = (data: T, key: TreeKey) => TreeFilterResult;
 
 /** Projected visible row produced by {@link TreeModel}. */
 export interface FlatTreeNode<T> {
+  /** Globally unique node key matching {@link TreeItem.key}. */
   readonly key: TreeKey;
+  /** Consumer payload matching {@link TreeItem.data}. */
   readonly data: T;
   /** Zero-based nesting depth (`aria-level = depth + 1`). */
   readonly depth: number;
+  /** Key of the immediate parent node, or `null` for root-level nodes. */
   readonly parentKey: TreeKey | null;
+  /** Whether this node is currently collapsible (accounts for active filter visibility). */
   readonly collapsible: boolean;
+  /** Current effective collapsed state of this node. */
   readonly collapsed: boolean;
   /** Zero-based index among visible siblings (`aria-posinset = visibleChildIndex + 1`). */
   readonly visibleChildIndex: number;
@@ -43,8 +53,11 @@ export interface FlatTreeNode<T> {
 
 /** Options for {@link treeModel}. */
 export interface TreeModelOptions<T> {
+  /** Initial hierarchical items to populate the model. */
   readonly items?: readonly TreeItem<T>[];
+  /** Default collapsed state for newly discovered collapsible nodes. Defaults to `false`. */
   readonly collapseByDefault?: boolean;
+  /** Optional initial visibility filter predicate. */
   readonly filter?: TreeFilter<T> | null;
 }
 

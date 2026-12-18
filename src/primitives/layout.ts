@@ -1,12 +1,16 @@
 /** Two-dimensional size in CSS pixels. */
 export interface Size {
+  /** Width in CSS pixels. */
   readonly width: number;
+  /** Height in CSS pixels. */
   readonly height: number;
 }
 
 /** Axis-aligned rectangle in viewport coordinates. */
 export interface Rect extends Size {
+  /** Top edge coordinate in viewport pixels. */
   readonly top: number;
+  /** Left edge coordinate in viewport pixels. */
   readonly left: number;
 }
 
@@ -27,7 +31,9 @@ export interface Layout1DAnchor {
 
 /** Result of {@link layout1d}. */
 export interface Layout1DResult {
+  /** Computed start offset in pixels along the axis. */
   readonly position: number;
+  /** Placement outcome: preferred side fit (`"ok"`), flipped opposite (`"flipped"`), or clamped (`"overlap"`). */
   readonly result: "ok" | "flipped" | "overlap";
 }
 
@@ -82,10 +88,15 @@ export interface Layout2DOptions {
 
 /** Computed placement returned by {@link layout2d}. */
 export interface Layout2DResult {
+  /** Final top coordinate in viewport pixels. */
   readonly top: number;
+  /** Final left coordinate in viewport pixels. */
   readonly left: number;
+  /** Resolved side after optional flip. */
   readonly side: PlacementSide;
+  /** Applied cross-axis alignment. */
   readonly align: PlacementAlign;
+  /** `true` when flipped to the opposite side due to overflow. */
   readonly flipped: boolean;
   /** Available width on the chosen side within viewport padding. */
   readonly maxWidth: number;

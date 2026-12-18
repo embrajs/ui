@@ -8,20 +8,31 @@ export type SashState = "enabled" | "disabled" | "min" | "max";
 
 /** Payload emitted during {@link Sash} pointer drag. */
 export interface SashDragEvent {
+  /** Pointer `clientX` at drag start. */
   readonly startX: number;
+  /** Pointer `clientY` at drag start. */
   readonly startY: number;
+  /** Current pointer `clientX`. */
   readonly currentX: number;
+  /** Current pointer `clientY`. */
   readonly currentY: number;
+  /** Horizontal pointer displacement (`currentX - startX`). */
   readonly deltaX: number;
+  /** Vertical pointer displacement (`currentY - startY`). */
   readonly deltaY: number;
+  /** Whether the `Alt` / `Option` modifier key is pressed. */
   readonly altKey: boolean;
 }
 
 /** Handle allowing corner sashes to forward pointer drag along an orthogonal axis. */
 export interface SashDragForwarder {
+  /** Begin a forwarded pointer drag on this sash. */
   startDrag(e: PointerEvent): void;
+  /** Forward a pointer move event during an active corner drag. */
   moveDrag(e: PointerEvent): void;
+  /** End a forwarded pointer drag on this sash. */
   endDrag(): void;
+  /** Synchronize corner hover feedback on this sash. */
   setHover(hovered: boolean): void;
 }
 
@@ -41,6 +52,7 @@ export interface SashProps {
   readonly state$?: Readable<SashState>;
   /** Accessible label for `role="separator"`. */
   readonly ariaLabel?: string;
+  /** Extra CSS class name(s) appended to `.embra-sash` on the divider element. */
   readonly className?: string;
   /** Optional orthogonal sash meeting at the start corner (top for vertical, left for horizontal). */
   readonly orthogonalStart?: SashDragForwarder;
@@ -48,15 +60,21 @@ export interface SashProps {
   readonly orthogonalEnd?: SashDragForwarder;
   /** Corner hit-zone length in pixels when orthogonal sashes are attached. Defaults to `12`. */
   readonly cornerSize?: number;
+  /** Callback fired once when pointer drag starts. */
   readonly onStart?: (event: SashDragEvent) => void;
+  /** Callback fired on each pointer move during an active drag. */
   readonly onChange: (event: SashDragEvent) => void;
+  /** Callback fired when pointer drag finishes or is cancelled. */
   readonly onEnd?: () => void;
+  /** Callback fired on double-click or `Enter` key press. */
   readonly onReset?: () => void;
+  /** Callback fired on arrow-key resize with signed pixel delta (Shift multiplies `keyboardStep` by 5). */
   readonly onStep?: (delta: number) => void;
 }
 
 /** Resizable divider handle view with forwarding hooks for corner coordination. */
 export interface Sash extends View<HTMLDivElement> {
+  /** Forwarding handle passed to perpendicular sashes' `orthogonalStart` / `orthogonalEnd`. */
   readonly forwarder: SashDragForwarder;
 }
 
@@ -288,6 +306,11 @@ class SashImpl implements Sash, SashDragForwarder {
 /**
  * Resizable divider handle primitive inspired by VS Code's `Sash`.
  * Supports pointer capture drag, hover delay, double-click reset, keyboard resizing, and orthogonal corners.
+ *
+ * DOM attributes: root `el` sets `role="separator"`, `aria-orientation`, `aria-label`, `aria-disabled`
+ * (when `"disabled"`), `data-embra-sash`, `data-orientation` (`"vertical" | "horizontal"`),
+ * `data-state` (`"enabled" | "disabled" | "min" | "max"`), `data-hover`, and `data-dragging`
+ * (`"true" | "false"`). Attached corner zones carry `data-embra-sash-corner="start" | "end"`.
  */
 export function Sash(props: SashProps): Sash {
   return new SashImpl(props);

@@ -2,14 +2,19 @@ import type { IDisposable } from "@embra/disposable";
 
 /** Concrete template instance produced by a {@link TemplatePool} factory. */
 export interface PooledTemplate<TData> extends IDisposable {
+  /** Root DOM element of the pooled template instance. */
   readonly el: HTMLElement;
+  /** Consumer-owned reactive bindings or metadata associated with `el`. */
   readonly data: TData;
 }
 
 /** Checked-out handle returned by {@link TemplatePool.acquire}. */
 export interface TemplatePoolHandle<TData> {
+  /** Template bucket identifier under which this handle is pooled. */
   readonly templateId: string;
+  /** Root DOM element of the checked-out template instance. */
   readonly el: HTMLElement;
+  /** Consumer-owned reactive bindings or metadata associated with `el`. */
   readonly data: TData;
   /** `true` when recycled from the idle cache instead of freshly created. */
   readonly reused: boolean;

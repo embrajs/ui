@@ -1,6 +1,8 @@
 /** Inclusive-start, exclusive-end index range. */
 export interface IndexRange {
+  /** Inclusive starting item index. */
   readonly start: number;
+  /** Exclusive ending item index. */
   readonly end: number;
 }
 

@@ -171,6 +171,9 @@ class AriaLiveImpl implements AriaLive {
  *
  * Alternates between twin nodes per channel so repeated identical messages are
  * still announced by screen readers, with inline visually-hidden geometry so no CSS is required.
+ *
+ * DOM attributes: root `el` sets `data-embra-aria-live`; internal channel nodes carry
+ * `role="alert"` / `role="status"`, `aria-live="polite"`, and `aria-atomic="true"`.
  */
 export function ariaLive(options?: AriaLiveOptions): AriaLive {
   return new AriaLiveImpl(options);

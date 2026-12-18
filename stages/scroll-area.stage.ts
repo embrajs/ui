@@ -17,13 +17,11 @@ export default defineStage({
             ),
           );
 
-        const vertical = s.use(
-          ScrollArea({ vertical: "auto", shadows: true, viewportId: "sa-v" }, s.h("div", makeItems(30))),
-        );
+        const vertical = s.use(ScrollArea({ vertical: "auto", viewportId: "sa-v" }, s.h("div", makeItems(30))));
 
         const both = s.use(
           ScrollArea(
-            { vertical: "visible", horizontal: "visible", shadows: true, viewportId: "sa-both" },
+            { vertical: "visible", horizontal: "visible", viewportId: "sa-both" },
             s.h("div", { style: { width: "680px" } }, makeItems(30)),
           ),
         );
@@ -40,16 +38,14 @@ export default defineStage({
       controls: {
         vertical: ctrl.select(["auto", "visible", "hidden"] as const, "auto"),
         horizontal: ctrl.select(["hidden", "auto", "visible"] as const, "auto"),
-        shadows: ctrl.bool(true),
       },
-      render: ({ vertical, horizontal, shadows }) =>
+      render: ({ vertical, horizontal }) =>
         view((s) => {
           const area = s.use(
             ScrollArea(
               {
                 vertical: vertical.peek(),
                 horizontal: horizontal.peek(),
-                shadows: shadows.peek(),
               },
               s.h(
                 "div",
