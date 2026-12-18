@@ -229,48 +229,54 @@
 /* Tooltip */
 .embra-tooltip {
   padding: 5px 8px;
-  max-width: 300px;
+  max-width: min(300px, var(--embra-overlay-max-width, 300px));
   font-size: 12px;
 }
 
 .embra-tooltip-body {
   position: relative;
+  z-index: 1;
 }
 
 .embra-tooltip-arrow {
   position: absolute;
+  box-sizing: border-box;
   width: 8px;
   height: 8px;
   background: var(--embra-surface-elevated);
   border: 1px solid var(--embra-border);
-  transform: rotate(45deg);
   pointer-events: none;
+  z-index: 0;
 }
 
 .embra-overlay[data-side="top"] .embra-tooltip-arrow {
-  bottom: -10px;
-  left: calc(var(--embra-arrow-offset, 50%) - 12px);
+  bottom: -1px;
+  left: clamp(min(11px, 50%), calc(var(--embra-arrow-offset, 50%) - 1px), max(50%, calc(100% - 11px)));
+  transform: translate(-50%, 50%) rotate(45deg);
   border-top: none;
   border-left: none;
 }
 
 .embra-overlay[data-side="bottom"] .embra-tooltip-arrow {
-  top: -10px;
-  left: calc(var(--embra-arrow-offset, 50%) - 12px);
+  top: -1px;
+  left: clamp(min(11px, 50%), calc(var(--embra-arrow-offset, 50%) - 1px), max(50%, calc(100% - 11px)));
+  transform: translate(-50%, -50%) rotate(45deg);
   border-bottom: none;
   border-right: none;
 }
 
 .embra-overlay[data-side="left"] .embra-tooltip-arrow {
-  right: -14px;
-  top: calc(var(--embra-arrow-offset, 50%) - 9px);
+  right: -1px;
+  top: clamp(min(11px, 50%), calc(var(--embra-arrow-offset, 50%) - 1px), max(50%, calc(100% - 11px)));
+  transform: translate(50%, -50%) rotate(45deg);
   border-bottom: none;
   border-left: none;
 }
 
 .embra-overlay[data-side="right"] .embra-tooltip-arrow {
-  left: -14px;
-  top: calc(var(--embra-arrow-offset, 50%) - 9px);
+  left: -1px;
+  top: clamp(min(11px, 50%), calc(var(--embra-arrow-offset, 50%) - 1px), max(50%, calc(100% - 11px)));
+  transform: translate(-50%, -50%) rotate(45deg);
   border-top: none;
   border-right: none;
 }

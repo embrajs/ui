@@ -81,12 +81,109 @@ export default defineStage({
         );
       }),
 
+    Edges: {
+      layout: "fullscreen",
+      render: () =>
+        view((s) => {
+          const group = s.use(createHoverGroup({ openDelay: 120, closeDelay: 80, warmupTimeout: 400 }));
+
+          const makeEdgeBtn = (
+            id: string,
+            label: string,
+            tip: string,
+            side: "top" | "bottom" | "left" | "right",
+            compact = false,
+          ) =>
+            s.h(
+              "button",
+              {
+                type: "button",
+                attrs: { "data-edge-trigger": id },
+                style: compact
+                  ? {
+                      width: "28px",
+                      height: "28px",
+                      padding: "0",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }
+                  : { padding: "4px 10px" },
+                setup: (node, owner) => {
+                  owner.use(attachTooltip(node, { content: tip, side, group }));
+                },
+              },
+              label,
+            );
+
+          return s.h(
+            "div",
+            {
+              style: {
+                height: "100vh",
+                boxSizing: "border-box",
+                padding: "8px",
+                display: "grid",
+                gridTemplateRows: "auto 1fr auto",
+              },
+            },
+            s.h(
+              "div",
+              { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
+              s.h(
+                "div",
+                { style: { display: "flex", gap: "4px" } },
+                makeEdgeBtn("top-left-flip", "☰", "Toggle Primary Side Bar (⌘B)", "top", true),
+                makeEdgeBtn("top-left-bottom", "Explorer", "Show Explorer Panel (⇧⌘E)", "bottom"),
+              ),
+              s.h(
+                "div",
+                { style: { display: "flex", gap: "4px" } },
+                makeEdgeBtn("top-right-flip", "◫", "Split Editor Right (⌘\\)", "top", true),
+                makeEdgeBtn("top-right-more", "⋯", "More Actions...", "bottom", true),
+              ),
+            ),
+            s.h(
+              "div",
+              { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
+              s.h(
+                "div",
+                { style: { display: "flex", flexDirection: "column", gap: "6px", alignItems: "flex-start" } },
+                makeEdgeBtn("mid-left-flip", "←", "Flipped from left to right edge", "left", true),
+                makeEdgeBtn("mid-left-top", "↑", "Shifted right from left viewport edge", "top", true),
+              ),
+              s.h(
+                "div",
+                { style: { display: "flex", flexDirection: "column", gap: "6px", alignItems: "flex-end" } },
+                makeEdgeBtn("mid-right-flip", "→", "Flipped from right to left edge", "right", true),
+                makeEdgeBtn("mid-right-top", "↑", "Shifted left from right viewport edge", "top", true),
+              ),
+            ),
+            s.h(
+              "div",
+              { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
+              s.h(
+                "div",
+                { style: { display: "flex", gap: "4px" } },
+                makeEdgeBtn("bottom-left-flip", "⚠ 0", "Problems, Output, Debug Console", "bottom"),
+              ),
+              s.h(
+                "div",
+                { style: { display: "flex", gap: "4px" } },
+                makeEdgeBtn("bottom-right-flip", "Spaces: 2", "Select Indentation: Spaces: 2", "bottom"),
+                makeEdgeBtn("bottom-right-top", "🔔", "Notifications — No new notifications", "top", true),
+              ),
+            ),
+          );
+        }),
+    },
+
     Playground: {
       controls: {
         text: ctrl.text("Save document (Cmd+S)"),
         side: ctrl.select(["top", "bottom", "left", "right"] as const, "top"),
         align: ctrl.select(["start", "center", "end"] as const, "center"),
-        offset: ctrl.number(6, { min: 0, max: 24, step: 2 }),
+        offset: ctrl.number(8, { min: 0, max: 24, step: 2 }),
         showArrow: ctrl.bool(true),
       },
       render: ({ text, side, align, offset, showArrow }) =>

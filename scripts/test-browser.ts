@@ -133,6 +133,41 @@ async function runDevSuite(browser: Browser, baseUrl: string): Promise<void> {
     await actionBtn.click();
     assert.equal(await page.locator("[data-hover-clicks]").textContent(), "1");
 
+    // 5b. Tooltip EdgeCollision: VS Code style viewport edge shift + flip + arrow alignment
+    await page.goto(`${baseUrl}?canvas=1&stage=tooltip&scene=Edges&g.theme=dark`, {
+      waitUntil: "domcontentloaded",
+    });
+    const moreBtn = page.locator('[data-edge-trigger="top-right-more"]');
+    await moreBtn.waitFor({ state: "visible" });
+    await moreBtn.focus();
+    const moreTip = page.locator('.embra-tooltip:popover-open[data-side="bottom"]');
+    await moreTip.waitFor({ state: "visible" });
+    const moreBtnBox = await moreBtn.boundingBox();
+    const moreTipBox = await moreTip.boundingBox();
+    const moreArrowBox = await moreTip.locator("[data-embra-tooltip-arrow]").boundingBox();
+    assert(moreBtnBox && moreTipBox && moreArrowBox, "Missing top-right tooltip boxes");
+    assert(moreTipBox.x + moreTipBox.width <= 1280 - 4, "Top-right tooltip overflowed right viewport edge");
+    assert(
+      moreTipBox.x + moreTipBox.width / 2 < moreBtnBox.x + moreBtnBox.width / 2,
+      "Top-right tooltip did not shift left from edge",
+    );
+    const arrowCenterX = moreArrowBox.x + moreArrowBox.width / 2;
+    const btnCenterX = moreBtnBox.x + moreBtnBox.width / 2;
+    assert(
+      Math.abs(arrowCenterX - btnCenterX) <= 3,
+      `Expected arrow center (${arrowCenterX}) near trigger center (${btnCenterX})`,
+    );
+
+    const bottomRightBtn = page.locator('[data-edge-trigger="bottom-right-flip"]');
+    await bottomRightBtn.focus();
+    const flippedTip = page.locator('.embra-tooltip:popover-open[data-side="top"][data-flipped="true"]');
+    await flippedTip.waitFor({ state: "visible" });
+    const flippedTipBox = await flippedTip.boundingBox();
+    assert(
+      flippedTipBox && flippedTipBox.x + flippedTipBox.width <= 1280 - 4,
+      "Bottom-right flipped tooltip overflowed",
+    );
+
     // 6. Popover: real Top Layer escapes overflow:hidden container + focusTrap + Escape
     await page.goto(`${baseUrl}?canvas=1&stage=overlay&scene=Playground&g.theme=light`, {
       waitUntil: "domcontentloaded",

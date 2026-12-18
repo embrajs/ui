@@ -95,7 +95,7 @@ export interface TooltipOptions {
   readonly side?: PlacementSide;
   /** Cross-axis alignment. Defaults to `"center"`. */
   readonly align?: PlacementAlign;
-  /** Gap in pixels between trigger and tooltip. Defaults to `6`. */
+  /** Gap in pixels between trigger and tooltip. Defaults to `8` when `showArrow` is true, `6` otherwise. */
   readonly offset?: number;
   /** Viewport edge margin in pixels. Defaults to `8`. */
   readonly padding?: number;
@@ -222,7 +222,7 @@ export function attachTooltip(target: HTMLElement, input: TooltipContent | Toolt
       open$,
       side: opts.side ?? "top",
       align: opts.align ?? "center",
-      offset: opts.offset ?? 6,
+      offset: opts.offset ?? (showArrow ? 8 : 6),
       padding: opts.padding ?? 8,
       role: "tooltip",
       className: opts.className ? `embra-tooltip ${opts.className}` : "embra-tooltip",
@@ -273,15 +273,18 @@ export function attachTooltip(target: HTMLElement, input: TooltipContent | Toolt
           );
         }
 
-        return contentScope.h(
+        const bodyEl = contentScope.h(
           "div",
           {
             className: "embra-tooltip-body",
             attrs: { "data-embra-tooltip-body": "" },
           },
           body,
-          arrow,
         );
+        if (!arrow) return bodyEl;
+        const frag = target.ownerDocument.createDocumentFragment();
+        frag.append(arrow, bodyEl);
+        return frag;
       },
     }),
   );
