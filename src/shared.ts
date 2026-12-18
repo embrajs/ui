@@ -1,5 +1,5 @@
-import { isReadable, type Readable } from "@embra/reactivity";
-import type { Rect, Size } from "@embra/ui/primitives";
+import { isReadable, type Readable, writable } from "@embra/reactivity";
+import type { Rect, ScrollbarVisibility, Size } from "@embra/ui/primitives";
 
 export function getMaybeReadable<T>(value: T | Readable<T>): T {
   return isReadable<T>(value) ? value.value : value;
@@ -38,3 +38,9 @@ export function getViewportRect(doc: Document): Rect {
     height: win.innerHeight,
   };
 }
+
+export const SCROLLBAR_VISIBILITY: Readonly<Record<ScrollbarVisibility, Readable<ScrollbarVisibility> | undefined>> = {
+  auto: undefined,
+  visible: /* @__PURE__ */ writable<ScrollbarVisibility>("visible"),
+  hidden: /* @__PURE__ */ writable<ScrollbarVisibility>("hidden"),
+};

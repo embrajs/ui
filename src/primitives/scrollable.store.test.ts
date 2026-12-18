@@ -1,7 +1,7 @@
 import { trackLeaks } from "@embra/disposable/debug";
 import { flush } from "@embra/reactivity";
 import { describe, expect, it, vi } from "vitest";
-import { createScrollable } from "./scrollable.store";
+import { scrollable as createScrollable } from "./scrollable.store";
 
 describe("createScrollable", () => {
   it("clamps dimensions, handles instant positions, and exposes reactive signals", () => {

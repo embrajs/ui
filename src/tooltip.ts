@@ -1,7 +1,7 @@
 import { type IDisposable, type ScopeOne, scope, scopeOne, timeout } from "@embra/disposable";
 import { el, listen, type MountTarget, mount, type ViewScope, when } from "@embra/dom";
 import { derived, isReadable, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
-import { type PlacementAlign, type PlacementSide, SafeTriangle } from "@embra/ui/primitives";
+import { type PlacementAlign, type PlacementSide, safeTriangle } from "@embra/ui/primitives";
 import { Overlay } from "./overlay";
 import { getElementRect } from "./shared";
 
@@ -112,7 +112,7 @@ export interface TooltipOptions {
   readonly openDelay?: number;
   /** Close delay in milliseconds (defaults to group's `closeDelay` or `120`). */
   readonly closeDelay?: number;
-  /** Allow hovering/focusing inside the tooltip using a {@link SafeTriangle} pointer corridor. Defaults to `false`. */
+  /** Allow hovering/focusing inside the tooltip using a {@link safeTriangle} pointer corridor. Defaults to `false`. */
   readonly interactive?: boolean;
   /** Render a directional pointer arrow inside the tooltip. Defaults to `true`. */
   readonly showArrow?: boolean | Readable<boolean>;
@@ -287,7 +287,7 @@ class TooltipImpl implements Tooltip {
       return;
     }
 
-    const tri = new SafeTriangle(e.clientX, e.clientY, getElementRect(this.overlay.el as HTMLDivElement), 6);
+    const tri = safeTriangle(e.clientX, e.clientY, getElementRect(this.overlay.el as HTMLDivElement), 6);
     const win = this.target_.ownerDocument.defaultView as Window;
     const corridor = scope([
       listen(win, "pointermove", (moveEvent) => {
@@ -367,7 +367,7 @@ class TooltipImpl implements Tooltip {
  * Attach a Top Layer tooltip / interactive hover card to a native DOM element.
  *
  * Allocates zero DOM nodes or global `window` listeners while closed; supports warm
- * {@link HoverGroup} handoff, {@link SafeTriangle} diagonal hover corridors, keyboard focus
+ * {@link HoverGroup} handoff, {@link safeTriangle} diagonal hover corridors, keyboard focus
  * & Escape dismissal, and automatic `aria-describedby` wiring.
  */
 export function Tooltip(target: HTMLElement, input: TooltipContent | TooltipOptions): Tooltip {

@@ -1,6 +1,6 @@
-import { type Disposer, scope } from "@embra/disposable";
+import { type Disposer, type IDisposable, scope } from "@embra/disposable";
 import { listen } from "@embra/dom";
-import { type Readable, writable } from "@embra/reactivity";
+import { type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 
 const FOCUSABLE_SELECTOR = [
   "a[href]",
@@ -154,15 +154,13 @@ export interface RovingFocusOptions {
 }
 
 /** Controller returned by {@link rovingFocus}. */
-export interface RovingFocusController {
+export interface RovingFocus extends IDisposable {
   /** Reactive active item index (`-1` when empty). */
   readonly activeIndex$: Readable<number>;
   /** Move roving tabIndex and DOM focus to `index`. */
   focus(index: number): void;
   /** Re-synchronize `tabIndex` attributes after DOM items change. */
   sync(): void;
-  /** Remove listeners and dispose reactive state. */
-  readonly dispose: Disposer;
 }
 
 function isRtl(container: HTMLElement, option?: boolean | (() => boolean)): boolean {
@@ -182,104 +180,114 @@ function defaultGetItems(container: HTMLElement): HTMLElement[] {
   return result;
 }
 
-/**
- * Manage WAI-ARIA roving `tabIndex` keyboard navigation within `container`.
- */
-export function rovingFocus(container: HTMLElement, options?: RovingFocusOptions): RovingFocusController {
-  const s = scope({ name: "rovingFocus" });
-  const orientation = options?.orientation ?? "vertical";
-  const loop = options?.loop ?? true;
-  const getItems = options?.getItems ?? (() => defaultGetItems(container));
-  const activeIndex$ = s.use(writable(options?.initialIndex ?? 0));
+class RovingFocusImpl implements RovingFocus {
+  readonly activeIndex$: Owned<Writable<number>>;
 
-  const applyTabIndices = (items: readonly HTMLElement[], targetIndex: number): number => {
+  readonly scope_ = scope({ name: "rovingFocus" });
+  readonly container_: HTMLElement;
+  readonly orientation_: RovingOrientation;
+  readonly loop_: boolean;
+  readonly getItems_: () => readonly HTMLElement[];
+  readonly rtl_: boolean | (() => boolean) | undefined;
+  readonly onActiveChange_: ((index: number, item: HTMLElement) => void) | undefined;
+
+  constructor(container: HTMLElement, options?: RovingFocusOptions) {
+    this.container_ = container;
+    this.orientation_ = options?.orientation ?? "vertical";
+    this.loop_ = options?.loop ?? true;
+    this.getItems_ = options?.getItems ?? (() => defaultGetItems(container));
+    this.rtl_ = options?.rtl;
+    this.onActiveChange_ = options?.onActiveChange;
+    this.activeIndex$ = this.scope_.use(writable(options?.initialIndex ?? 0));
+
+    this.applyTabIndices_(this.getItems_(), options?.initialIndex ?? 0);
+
+    this.scope_.use(listen(container, "focusin", this.onFocusIn_));
+    this.scope_.use(listen(container, "keydown", this.onKeyDown_));
+  }
+
+  focus(index: number): void {
+    const items = this.getItems_();
     if (items.length === 0) {
-      activeIndex$.set(-1);
+      this.activeIndex$.set(-1);
+      return;
+    }
+    const idx = this.loop_
+      ? ((index % items.length) + items.length) % items.length
+      : Math.max(0, Math.min(index, items.length - 1));
+    const prev = this.activeIndex$.peek();
+    const applied = this.applyTabIndices_(items, idx);
+    items[applied].focus();
+    if (applied !== prev) {
+      this.onActiveChange_?.(applied, items[applied]);
+    }
+  }
+
+  sync(): void {
+    const cur = this.activeIndex$.peek();
+    this.applyTabIndices_(this.getItems_(), Math.max(cur, 0));
+  }
+
+  dispose(): void {
+    this.scope_.dispose();
+  }
+
+  applyTabIndices_(items: readonly HTMLElement[], targetIndex: number): number {
+    if (items.length === 0) {
+      this.activeIndex$.set(-1);
       return -1;
     }
     const clamped = Math.max(0, Math.min(targetIndex, items.length - 1));
     for (let i = 0; i < items.length; i++) {
       items[i].tabIndex = i === clamped ? 0 : -1;
     }
-    activeIndex$.set(clamped);
+    this.activeIndex$.set(clamped);
     return clamped;
-  };
+  }
 
-  const focusIndex = (nextIndex: number, notify: boolean): void => {
-    const items = getItems();
-    if (items.length === 0) {
-      activeIndex$.set(-1);
-      return;
-    }
-    let idx = nextIndex;
-    if (loop) {
-      idx = ((idx % items.length) + items.length) % items.length;
-    } else {
-      idx = Math.max(0, Math.min(idx, items.length - 1));
-    }
-    const prev = activeIndex$.peek();
-    const applied = applyTabIndices(items, idx);
-    items[applied].focus();
-    if (notify && applied !== prev) {
-      options?.onActiveChange?.(applied, items[applied]);
+  readonly onFocusIn_ = (e: FocusEvent): void => {
+    const items = this.getItems_();
+    const idx = items.indexOf(e.target as HTMLElement);
+    if (idx !== -1 && idx !== this.activeIndex$.peek()) {
+      this.applyTabIndices_(items, idx);
+      this.onActiveChange_?.(idx, items[idx]);
     }
   };
 
-  applyTabIndices(getItems(), options?.initialIndex ?? 0);
+  readonly onKeyDown_ = (e: KeyboardEvent): void => {
+    const items = this.getItems_();
+    if (items.length === 0) return;
 
-  s.use(
-    listen(container, "focusin", (e) => {
-      const items = getItems();
-      const idx = items.indexOf(e.target as HTMLElement);
-      if (idx !== -1 && idx !== activeIndex$.peek()) {
-        applyTabIndices(items, idx);
-        options?.onActiveChange?.(idx, items[idx]);
-      }
-    }),
-  );
+    const base = Math.max(this.activeIndex$.peek(), 0);
+    const allowV = this.orientation_ === "vertical" || this.orientation_ === "both";
+    const allowH = this.orientation_ === "horizontal" || this.orientation_ === "both";
+    const rtl = isRtl(this.container_, this.rtl_);
 
-  s.use(
-    listen(container, "keydown", (e) => {
-      const items = getItems();
-      if (items.length === 0) return;
+    let next: number | null = null;
+    if (e.key === "Home") {
+      next = 0;
+    } else if (e.key === "End") {
+      next = items.length - 1;
+    } else if (allowV && e.key === "ArrowDown") {
+      next = base + 1;
+    } else if (allowV && e.key === "ArrowUp") {
+      next = base - 1;
+    } else if (allowH && e.key === "ArrowRight") {
+      next = base + (rtl ? -1 : 1);
+    } else if (allowH && e.key === "ArrowLeft") {
+      next = base + (rtl ? 1 : -1);
+    }
 
-      const current = activeIndex$.peek();
-      const base = Math.max(current, 0);
-      const allowV = orientation === "vertical" || orientation === "both";
-      const allowH = orientation === "horizontal" || orientation === "both";
-      const rtl = isRtl(container, options?.rtl);
-
-      let next: number | null = null;
-      if (e.key === "Home") {
-        next = 0;
-      } else if (e.key === "End") {
-        next = items.length - 1;
-      } else if (allowV && e.key === "ArrowDown") {
-        next = base + 1;
-      } else if (allowV && e.key === "ArrowUp") {
-        next = base - 1;
-      } else if (allowH && e.key === "ArrowRight") {
-        next = base + (rtl ? -1 : 1);
-      } else if (allowH && e.key === "ArrowLeft") {
-        next = base + (rtl ? 1 : -1);
-      }
-
-      if (next !== null) {
-        e.preventDefault();
-        focusIndex(next, true);
-      }
-    }),
-  );
-
-  return {
-    activeIndex$,
-    focus(index: number) {
-      focusIndex(index, true);
-    },
-    sync() {
-      const cur = activeIndex$.peek();
-      applyTabIndices(getItems(), Math.max(cur, 0));
-    },
-    dispose: s.dispose,
+    if (next !== null) {
+      e.preventDefault();
+      this.focus(next);
+    }
   };
+}
+
+/**
+ * Manage WAI-ARIA roving `tabIndex` keyboard navigation within `container`.
+ */
+export function rovingFocus(container: HTMLElement, options?: RovingFocusOptions): RovingFocus {
+  return new RovingFocusImpl(container, options);
 }

@@ -1,10 +1,10 @@
-export { type AriaLiveOptions, type AriaLiveRegion, type AriaRole, createAriaLive } from "./aria";
+export { type AriaLive, type AriaLiveOptions, type AriaRole, ariaLive } from "./aria";
 export {
   type FocusTrapOptions,
   focusTrap,
   getDeepActiveElement,
   getFocusableElements,
-  type RovingFocusController,
+  type RovingFocus,
   type RovingFocusOptions,
   type RovingOrientation,
   rovingFocus,
@@ -22,15 +22,14 @@ export {
   type Rect,
   type Size,
 } from "./layout";
-export { type IndexRange, RangeMap } from "./range-map";
-export { isPointInTriangle, SafeTriangle } from "./safe-triangle";
+export { type IndexRange, type RangeMap, rangeMap } from "./range-map";
+export { isPointInTriangle, type SafeTriangle, safeTriangle } from "./safe-triangle";
 export {
   Sash,
   type SashDragEvent,
   type SashDragForwarder,
   type SashProps,
   type SashState,
-  type SashView,
 } from "./sash.view";
 export {
   computeScrollCompression,
@@ -40,12 +39,12 @@ export {
   type ScrollCompressionMetrics,
 } from "./scroll-compression";
 export {
-  createScrollable,
   type Scrollable,
   type ScrollableOptions,
   type ScrollDimensions,
   type ScrollPosition,
   type ScrollState,
+  scrollable,
 } from "./scrollable.store";
 export { Scrollbar, type ScrollbarProps, type ScrollbarVisibility } from "./scrollbar.view";
 export {
@@ -59,9 +58,10 @@ export {
 } from "./scrollbar-state";
 export {
   type PooledTemplate,
-  TemplatePool,
+  type TemplatePool,
   type TemplatePoolHandle,
   type TemplatePoolOptions,
+  templatePool,
 } from "./template-pool";
 export {
   type FlatTreeNode,
@@ -69,6 +69,7 @@ export {
   type TreeFilterResult,
   type TreeItem,
   type TreeKey,
-  TreeModel,
+  type TreeModel,
   type TreeModelOptions,
+  treeModel,
 } from "./tree-model";

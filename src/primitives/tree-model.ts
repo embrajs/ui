@@ -1,5 +1,5 @@
 import { type IDisposable, scope } from "@embra/disposable";
-import { type Readable, writable } from "@embra/reactivity";
+import { type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 
 /** Key identifying a tree node. */
 export type TreeKey = string | number;
@@ -40,11 +40,44 @@ export interface FlatTreeNode<T> {
   readonly hasChildren: boolean;
 }
 
-/** Options for {@link TreeModel}. */
+/** Options for {@link treeModel}. */
 export interface TreeModelOptions<T> {
   readonly items?: readonly TreeItem<T>[];
   readonly collapseByDefault?: boolean;
   readonly filter?: TreeFilter<T> | null;
+}
+
+/**
+ * Headless reactive tree model projecting nested {@link TreeItem} hierarchies into
+ * flat visible rows (`visibleNodes$`) with expand/collapse persistence and recursive filtering.
+ */
+export interface TreeModel<T> extends IDisposable {
+  /** Reactive list of currently visible, revealed tree rows in display order. */
+  readonly visibleNodes$: Readable<readonly FlatTreeNode<T>[]>;
+  /** Replace the tree items while preserving existing collapse states by key. */
+  setItems(items: readonly TreeItem<T>[]): void;
+  /** Update or clear the visibility filter and recompute visible rows. */
+  setFilter(filter: TreeFilter<T> | null): void;
+  /** Return whether the node for `key` is currently collapsed. */
+  isCollapsed(key: TreeKey): boolean;
+  /** Set collapsed state on `key` (optionally recursively). Returns `true` if any state changed. */
+  setCollapsed(key: TreeKey, collapsed: boolean, recursive?: boolean): boolean;
+  /** Toggle collapsed state on `key`. Returns `true` if state changed. */
+  toggle(key: TreeKey, recursive?: boolean): boolean;
+  /** Expand all collapsible nodes in the tree. */
+  expandAll(): void;
+  /** Collapse all collapsible nodes in the tree. */
+  collapseAll(): void;
+  /** Expand all collapsible siblings at the same level as `key` (WAI-ARIA `*` key). */
+  expandSiblings(key: TreeKey): boolean;
+  /** Expand all ancestors of `key` so it becomes visible. Returns `true` if node exists and is visible. */
+  reveal(key: TreeKey): boolean;
+  /** Return the parent key of `key`, or `null` for root/unknown keys. */
+  getParentKey(key: TreeKey): TreeKey | null;
+  /** Return the current flat row index of `key`, or `-1` if not currently revealed. */
+  getIndex(key: TreeKey): number;
+  /** Return the flat projected node for `key` if currently revealed. */
+  getNode(key: TreeKey): FlatTreeNode<T> | undefined;
 }
 
 interface InternalNode<T> {
@@ -64,37 +97,30 @@ function resolveFilterResult(result: TreeFilterResult): "visible" | "hidden" | "
   return result;
 }
 
-/**
- * Headless reactive tree model projecting nested {@link TreeItem} hierarchies into
- * flat visible rows (`visibleNodes$`) with expand/collapse persistence and recursive filtering.
- */
-export class TreeModel<T> implements IDisposable {
-  readonly #scope = scope({ name: "TreeModel" });
-  readonly #collapseByDefault: boolean;
-  readonly #collapsedState = new Map<TreeKey, boolean>();
-  readonly #nodeByKey = new Map<TreeKey, InternalNode<T>>();
-  readonly #flatIndexByKey = new Map<TreeKey, number>();
-  readonly #visibleNodes$ = this.#scope.use(writable<readonly FlatTreeNode<T>[]>([]));
+class TreeModelImpl<T> implements TreeModel<T> {
+  readonly visibleNodes$: Owned<Writable<readonly FlatTreeNode<T>[]>>;
 
-  #roots: InternalNode<T>[] = [];
-  #filter: TreeFilter<T> | null;
-
-  /** Reactive list of currently visible, revealed tree rows in display order. */
-  readonly visibleNodes$: Readable<readonly FlatTreeNode<T>[]> = this.#visibleNodes$;
+  readonly scope_ = scope({ name: "TreeModel" });
+  readonly collapseByDefault_: boolean;
+  readonly collapsedState_ = new Map<TreeKey, boolean>();
+  readonly nodeByKey_ = new Map<TreeKey, InternalNode<T>>();
+  readonly flatIndexByKey_ = new Map<TreeKey, number>();
+  roots_: InternalNode<T>[] = [];
+  filter_: TreeFilter<T> | null;
 
   constructor(options?: TreeModelOptions<T>) {
-    this.#collapseByDefault = options?.collapseByDefault ?? false;
-    this.#filter = options?.filter ?? null;
+    this.visibleNodes$ = this.scope_.use(writable<readonly FlatTreeNode<T>[]>([]));
+    this.collapseByDefault_ = options?.collapseByDefault ?? false;
+    this.filter_ = options?.filter ?? null;
     if (options?.items) {
       this.setItems(options.items);
     }
   }
 
-  /** Replace the tree items while preserving existing collapse states by key. */
   setItems(items: readonly TreeItem<T>[]): void {
-    const prevCollapsed = new Map(this.#collapsedState);
-    this.#collapsedState.clear();
-    this.#nodeByKey.clear();
+    const prevCollapsed = new Map(this.collapsedState_);
+    this.collapsedState_.clear();
+    this.nodeByKey_.clear();
 
     const build = (list: readonly TreeItem<T>[], parent: InternalNode<T> | null, depth: number): InternalNode<T>[] => {
       const nodes: InternalNode<T>[] = [];
@@ -103,7 +129,7 @@ export class TreeModel<T> implements IDisposable {
         const hasChildren = Boolean(item.children && item.children.length > 0);
         const collapsible = item.collapsible ?? hasChildren;
         const saved = prevCollapsed.get(item.key);
-        const collapsed = collapsible ? (saved ?? item.collapsed ?? this.#collapseByDefault) : false;
+        const collapsed = collapsible ? (saved ?? item.collapsed ?? this.collapseByDefault_) : false;
 
         const node: InternalNode<T> = {
           key: item.key,
@@ -117,9 +143,9 @@ export class TreeModel<T> implements IDisposable {
         };
 
         if (collapsible) {
-          this.#collapsedState.set(item.key, collapsed);
+          this.collapsedState_.set(item.key, collapsed);
         }
-        this.#nodeByKey.set(item.key, node);
+        this.nodeByKey_.set(item.key, node);
         if (item.children && item.children.length > 0) {
           node.children.push(...build(item.children, node, depth + 1));
         }
@@ -128,31 +154,28 @@ export class TreeModel<T> implements IDisposable {
       return nodes;
     };
 
-    this.#roots = build(items, null, 0);
-    this.#recompute();
+    this.roots_ = build(items, null, 0);
+    this.recompute_();
   }
 
-  /** Update or clear the visibility filter and recompute visible rows. */
   setFilter(filter: TreeFilter<T> | null): void {
-    this.#filter = filter;
-    this.#recompute();
+    this.filter_ = filter;
+    this.recompute_();
   }
 
-  /** Return whether the node for `key` is currently collapsed. */
   isCollapsed(key: TreeKey): boolean {
-    return this.#nodeByKey.get(key)?.collapsed ?? false;
+    return this.nodeByKey_.get(key)?.collapsed ?? false;
   }
 
-  /** Set collapsed state on `key` (optionally recursively). Returns `true` if any state changed. */
   setCollapsed(key: TreeKey, collapsed: boolean, recursive = false): boolean {
-    const node = this.#nodeByKey.get(key);
+    const node = this.nodeByKey_.get(key);
     if (!node || !node.collapsible) return false;
 
     let changed = false;
     const visit = (n: InternalNode<T>) => {
       if (n.collapsible && n.collapsed !== collapsed) {
         n.collapsed = collapsed;
-        this.#collapsedState.set(n.key, collapsed);
+        this.collapsedState_.set(n.key, collapsed);
         changed = true;
       }
       if (recursive) {
@@ -164,105 +187,96 @@ export class TreeModel<T> implements IDisposable {
 
     visit(node);
     if (changed) {
-      this.#recompute();
+      this.recompute_();
     }
     return changed;
   }
 
-  /** Toggle collapsed state on `key`. Returns `true` if state changed. */
   toggle(key: TreeKey, recursive = false): boolean {
-    const node = this.#nodeByKey.get(key);
+    const node = this.nodeByKey_.get(key);
     if (!node || !node.collapsible) return false;
     return this.setCollapsed(key, !node.collapsed, recursive);
   }
 
-  /** Expand all collapsible nodes in the tree. */
   expandAll(): void {
-    this.#setAllCollapsed(false);
+    this.setAllCollapsed_(false);
   }
 
-  /** Collapse all collapsible nodes in the tree. */
   collapseAll(): void {
-    this.#setAllCollapsed(true);
+    this.setAllCollapsed_(true);
   }
 
-  /** Expand all collapsible siblings at the same level as `key` (WAI-ARIA `*` key). */
   expandSiblings(key: TreeKey): boolean {
-    const node = this.#nodeByKey.get(key);
+    const node = this.nodeByKey_.get(key);
     if (!node) return false;
-    const siblings = node.parent ? node.parent.children : this.#roots;
+    const siblings = node.parent ? node.parent.children : this.roots_;
     let changed = false;
     for (let i = 0; i < siblings.length; i++) {
       const sibling = siblings[i];
       if (sibling.visible && sibling.collapsible && sibling.collapsed) {
         sibling.collapsed = false;
-        this.#collapsedState.set(sibling.key, false);
+        this.collapsedState_.set(sibling.key, false);
         changed = true;
       }
     }
     if (changed) {
-      this.#recompute();
+      this.recompute_();
     }
     return changed;
   }
 
-  /** Expand all ancestors of `key` so it becomes visible. Returns `true` if node exists and is visible. */
   reveal(key: TreeKey): boolean {
-    const node = this.#nodeByKey.get(key);
+    const node = this.nodeByKey_.get(key);
     if (!node || !node.visible) return false;
     let changed = false;
     let cur = node.parent;
     while (cur) {
       if (cur.collapsible && cur.collapsed) {
         cur.collapsed = false;
-        this.#collapsedState.set(cur.key, false);
+        this.collapsedState_.set(cur.key, false);
         changed = true;
       }
       cur = cur.parent;
     }
     if (changed) {
-      this.#recompute();
+      this.recompute_();
     }
     return true;
   }
 
-  /** Return the parent key of `key`, or `null` for root/unknown keys. */
   getParentKey(key: TreeKey): TreeKey | null {
-    return this.#nodeByKey.get(key)?.parent?.key ?? null;
+    return this.nodeByKey_.get(key)?.parent?.key ?? null;
   }
 
-  /** Return the current flat row index of `key`, or `-1` if not currently revealed. */
   getIndex(key: TreeKey): number {
-    return this.#flatIndexByKey.get(key) ?? -1;
+    return this.flatIndexByKey_.get(key) ?? -1;
   }
 
-  /** Return the flat projected node for `key` if currently revealed. */
   getNode(key: TreeKey): FlatTreeNode<T> | undefined {
-    const idx = this.#flatIndexByKey.get(key);
-    return idx === undefined ? undefined : this.#visibleNodes$.peek()[idx];
+    const idx = this.flatIndexByKey_.get(key);
+    return idx === undefined ? undefined : this.visibleNodes$.peek()[idx];
   }
 
-  /** Dispose internal reactive state. */
   dispose(): void {
-    this.#scope.dispose();
+    this.scope_.dispose();
   }
 
-  #setAllCollapsed(collapsed: boolean): void {
+  setAllCollapsed_(collapsed: boolean): void {
     let changed = false;
-    for (const node of this.#nodeByKey.values()) {
+    for (const node of this.nodeByKey_.values()) {
       if (node.collapsible && node.collapsed !== collapsed) {
         node.collapsed = collapsed;
-        this.#collapsedState.set(node.key, collapsed);
+        this.collapsedState_.set(node.key, collapsed);
         changed = true;
       }
     }
     if (changed) {
-      this.#recompute();
+      this.recompute_();
     }
   }
 
-  #recompute(): void {
-    const filter = this.#filter;
+  recompute_(): void {
+    const filter = this.filter_;
     const hideSubtree = (node: InternalNode<T>) => {
       node.visible = false;
       for (let i = 0; i < node.children.length; i++) {
@@ -295,10 +309,10 @@ export class TreeModel<T> implements IDisposable {
       return anyVisible;
     };
 
-    applyFilter(this.#roots);
+    applyFilter(this.roots_);
 
     const flat: FlatTreeNode<T>[] = [];
-    this.#flatIndexByKey.clear();
+    this.flatIndexByKey_.clear();
 
     const flatten = (nodes: InternalNode<T>[]) => {
       let siblingCount = 0;
@@ -310,7 +324,7 @@ export class TreeModel<T> implements IDisposable {
       for (let i = 0; i < nodes.length; i++) {
         const node = nodes[i];
         if (!node.visible) continue;
-        this.#flatIndexByKey.set(node.key, flat.length);
+        this.flatIndexByKey_.set(node.key, flat.length);
         flat.push({
           key: node.key,
           data: node.data,
@@ -328,7 +342,15 @@ export class TreeModel<T> implements IDisposable {
       }
     };
 
-    flatten(this.#roots);
-    this.#visibleNodes$.set(flat);
+    flatten(this.roots_);
+    this.visibleNodes$.set(flat);
   }
+}
+
+/**
+ * Create a headless reactive tree model projecting nested {@link TreeItem} hierarchies into
+ * flat visible rows (`visibleNodes$`) with expand/collapse persistence and recursive filtering.
+ */
+export function treeModel<T>(options?: TreeModelOptions<T>): TreeModel<T> {
+  return new TreeModelImpl(options);
 }

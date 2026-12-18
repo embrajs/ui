@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { layout1d, layout2d } from "./layout";
-import { isPointInTriangle, SafeTriangle } from "./safe-triangle";
+import { isPointInTriangle, safeTriangle } from "./safe-triangle";
 
 describe("layout1d", () => {
   it("lays out after anchor, flips before, or overlaps when viewport too small", () => {
@@ -123,7 +123,7 @@ describe("SafeTriangle", () => {
     expect(isPointInTriangle(9, 9, 0, 0, 10, 0, 0, 10)).toBe(false);
 
     const target = { left: 100, top: 50, width: 100, height: 100 };
-    const tri = new SafeTriangle(20, 100, target, 4);
+    const tri = safeTriangle(20, 100, target, 4);
 
     // Inside target
     expect(tri.contains(150, 100)).toBe(true);
@@ -139,7 +139,7 @@ describe("SafeTriangle", () => {
 
   it("works with default slop and origin above target", () => {
     const target = { left: 50, top: 100, width: 100, height: 40 };
-    const tri = new SafeTriangle(100, 40, target);
+    const tri = safeTriangle(100, 40, target);
     expect(tri.contains(100, 70)).toBe(true);
     expect(tri.contains(100, 200)).toBe(false);
   });

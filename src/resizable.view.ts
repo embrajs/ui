@@ -1,5 +1,5 @@
-import { type HChild, type View, view } from "@embra/dom";
-import { batch, derived, type Readable, writable } from "@embra/reactivity";
+import { type HChild, type View, viewScope } from "@embra/dom";
+import { batch, derived, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 import { Sash, type SashState, type Size } from "@embra/ui/primitives";
 import { clamp } from "./shared";
 
@@ -35,215 +35,226 @@ export interface ResizableProps {
   readonly onResize?: (event: ResizableChangeEvent) => void;
 }
 
-/** View and controller returned by {@link Resizable}. */
-export interface ResizableView extends View<HTMLDivElement> {
+/** Resizable container view and controller. */
+export interface Resizable extends View<HTMLDivElement> {
   readonly size$: Readable<Size>;
   setSize(width: number, height: number): void;
   setEdges(edges: ResizableEdges): void;
+}
+
+const ZERO$ = /* @__PURE__ */ writable(0);
+
+class ResizableImpl implements Resizable {
+  readonly el: HTMLDivElement;
+  readonly size$: Owned<Readable<Size>>;
+
+  readonly scope_ = viewScope({ name: "Resizable" });
+  readonly props_: ResizableProps;
+  readonly minW_: number;
+  readonly minH_: number;
+  readonly maxW_: number;
+  readonly maxH_: number;
+  readonly width$_: Owned<Writable<number>>;
+  readonly height$_: Owned<Writable<number>>;
+  readonly northState$_: Owned<Writable<SashState>>;
+  readonly eastState$_: Owned<Writable<SashState>>;
+  readonly southState$_: Owned<Writable<SashState>>;
+  readonly westState$_: Owned<Writable<SashState>>;
+  dragBase_: Size | null = null;
+  deltaX_ = 0;
+  deltaY_ = 0;
+
+  constructor(props: ResizableProps, children: HChild[]) {
+    const s = this.scope_;
+    this.props_ = props;
+    this.minW_ = props.minWidth ?? 0;
+    this.minH_ = props.minHeight ?? 0;
+    this.maxW_ = props.maxWidth ?? Number.POSITIVE_INFINITY;
+    this.maxH_ = props.maxHeight ?? Number.POSITIVE_INFINITY;
+
+    const sashSize = props.sashSize ?? 4;
+    const sashHoverDelay = props.sashHoverDelay ?? 300;
+    const initialEdges = props.edges ?? { east: true, south: true };
+
+    this.width$_ = s.use(writable(clamp(props.width, this.minW_, this.maxW_)));
+    this.height$_ = s.use(writable(clamp(props.height, this.minH_, this.maxH_)));
+    this.size$ = s.use(derived([this.width$_, this.height$_], (width, height) => ({ width, height })));
+
+    this.northState$_ = s.use(writable<SashState>(initialEdges.north ? "enabled" : "disabled"));
+    this.eastState$_ = s.use(writable<SashState>(initialEdges.east ? "enabled" : "disabled"));
+    this.southState$_ = s.use(writable<SashState>(initialEdges.south ? "enabled" : "disabled"));
+    this.westState$_ = s.use(writable<SashState>(initialEdges.west ? "enabled" : "disabled"));
+
+    const westSash = Sash({
+      orientation: "vertical",
+      position$: ZERO$,
+      state$: this.westState$_,
+      size: sashSize,
+      hoverDelay: sashHoverDelay,
+      ariaLabel: "Resize left edge",
+      onStart: this.onStart_,
+      onChange: (e) => {
+        this.deltaX_ = -e.deltaX;
+        this.commitDrag_();
+      },
+      onEnd: this.onEnd_,
+      onReset: this.resetWidth_,
+      onStep: (d) => {
+        const next = this.applySize_(this.width$_.peek() - d, this.height$_.peek());
+        props.onResize?.({ width: next.width, height: next.height, done: true });
+      },
+    });
+
+    const eastSash = Sash({
+      orientation: "vertical",
+      position$: this.width$_,
+      state$: this.eastState$_,
+      size: sashSize,
+      hoverDelay: sashHoverDelay,
+      ariaLabel: "Resize right edge",
+      onStart: this.onStart_,
+      onChange: (e) => {
+        this.deltaX_ = e.deltaX;
+        this.commitDrag_();
+      },
+      onEnd: this.onEnd_,
+      onReset: this.resetWidth_,
+      onStep: (d) => {
+        const next = this.applySize_(this.width$_.peek() + d, this.height$_.peek());
+        props.onResize?.({ width: next.width, height: next.height, done: true });
+      },
+    });
+
+    const northSash = Sash({
+      orientation: "horizontal",
+      position$: ZERO$,
+      state$: this.northState$_,
+      size: sashSize,
+      hoverDelay: sashHoverDelay,
+      ariaLabel: "Resize top edge",
+      orthogonalStart: westSash.forwarder,
+      orthogonalEnd: eastSash.forwarder,
+      onStart: this.onStart_,
+      onChange: (e) => {
+        this.deltaY_ = -e.deltaY;
+        this.commitDrag_();
+      },
+      onEnd: this.onEnd_,
+      onReset: this.resetHeight_,
+      onStep: (d) => {
+        const next = this.applySize_(this.width$_.peek(), this.height$_.peek() - d);
+        props.onResize?.({ width: next.width, height: next.height, done: true });
+      },
+    });
+
+    const southSash = Sash({
+      orientation: "horizontal",
+      position$: this.height$_,
+      state$: this.southState$_,
+      size: sashSize,
+      hoverDelay: sashHoverDelay,
+      ariaLabel: "Resize bottom edge",
+      orthogonalStart: westSash.forwarder,
+      orthogonalEnd: eastSash.forwarder,
+      onStart: this.onStart_,
+      onChange: (e) => {
+        this.deltaY_ = e.deltaY;
+        this.commitDrag_();
+      },
+      onEnd: this.onEnd_,
+      onReset: this.resetHeight_,
+      onStep: (d) => {
+        const next = this.applySize_(this.width$_.peek(), this.height$_.peek() + d);
+        props.onResize?.({ width: next.width, height: next.height, done: true });
+      },
+    });
+
+    this.el = s.h(
+      "div",
+      {
+        className: props.className ? `embra-resizable ${props.className}` : "embra-resizable",
+        attrs: { "data-embra-resizable": "" },
+        style: {
+          position: "relative",
+          width: derived(this.width$_, (w) => `${w}px`),
+          height: derived(this.height$_, (h) => `${h}px`),
+        },
+      },
+      children,
+      s.h(westSash),
+      s.h(eastSash),
+      s.h(northSash),
+      s.h(southSash),
+    );
+  }
+
+  setSize(width: number, height: number): void {
+    this.applySize_(width, height);
+  }
+
+  setEdges(edges: ResizableEdges): void {
+    batch(() => {
+      this.northState$_.set(edges.north ? "enabled" : "disabled");
+      this.eastState$_.set(edges.east ? "enabled" : "disabled");
+      this.southState$_.set(edges.south ? "enabled" : "disabled");
+      this.westState$_.set(edges.west ? "enabled" : "disabled");
+    });
+  }
+
+  dispose(): void {
+    this.scope_.dispose();
+  }
+
+  applySize_(w: number, h: number): Size {
+    const nextW = Math.round(clamp(w, this.minW_, this.maxW_));
+    const nextH = Math.round(clamp(h, this.minH_, this.maxH_));
+    batch(() => {
+      this.width$_.set(nextW);
+      this.height$_.set(nextH);
+    });
+    return { width: nextW, height: nextH };
+  }
+
+  commitDrag_(): void {
+    const base = this.dragBase_ as Size;
+    const next = this.applySize_(base.width + this.deltaX_, base.height + this.deltaY_);
+    this.props_.onResize?.({ width: next.width, height: next.height, done: false });
+  }
+
+  readonly onStart_ = (): void => {
+    if (!this.dragBase_) {
+      this.dragBase_ = { width: this.width$_.peek(), height: this.height$_.peek() };
+      this.deltaX_ = 0;
+      this.deltaY_ = 0;
+    }
+  };
+
+  readonly onEnd_ = (): void => {
+    if (this.dragBase_) {
+      this.dragBase_ = null;
+      this.deltaX_ = 0;
+      this.deltaY_ = 0;
+      this.props_.onResize?.({ width: this.width$_.peek(), height: this.height$_.peek(), done: true });
+    }
+  };
+
+  readonly resetWidth_ = (): void => {
+    if (this.props_.preferredWidth === undefined) return;
+    const next = this.applySize_(this.props_.preferredWidth, this.height$_.peek());
+    this.props_.onResize?.({ width: next.width, height: next.height, done: true, reset: "width" });
+  };
+
+  readonly resetHeight_ = (): void => {
+    if (this.props_.preferredHeight === undefined) return;
+    const next = this.applySize_(this.width$_.peek(), this.props_.preferredHeight);
+    this.props_.onResize?.({ width: next.width, height: next.height, done: true, reset: "height" });
+  };
 }
 
 /**
  * Resizable container with configurable edge sashes and orthogonal corner drag handles,
  * inspired by VS Code's `ResizableHTMLElement`.
  */
-export function Resizable(props: ResizableProps, ...children: HChild[]): ResizableView {
-  const minW = props.minWidth ?? 0;
-  const minH = props.minHeight ?? 0;
-  const maxW = props.maxWidth ?? Number.POSITIVE_INFINITY;
-  const maxH = props.maxHeight ?? Number.POSITIVE_INFINITY;
-  const sashSize = props.sashSize ?? 4;
-  const sashHoverDelay = props.sashHoverDelay ?? 300;
-  const initialEdges = props.edges ?? { east: true, south: true };
-
-  let sizeSignal!: Readable<Size>;
-  let setSizeFn!: (w: number, h: number) => void;
-  let setEdgesFn!: (edges: ResizableEdges) => void;
-
-  const v = view(
-    (s) => {
-      const width$ = s.use(writable(clamp(props.width, minW, maxW)));
-      const height$ = s.use(writable(clamp(props.height, minH, maxH)));
-      const size$ = derived([width$, height$], (width, height) => ({ width, height }));
-      sizeSignal = size$;
-
-      const northState$ = s.use(writable<SashState>(initialEdges.north ? "enabled" : "disabled"));
-      const eastState$ = s.use(writable<SashState>(initialEdges.east ? "enabled" : "disabled"));
-      const southState$ = s.use(writable<SashState>(initialEdges.south ? "enabled" : "disabled"));
-      const westState$ = s.use(writable<SashState>(initialEdges.west ? "enabled" : "disabled"));
-      const zeroPos$ = s.use(writable(0));
-
-      const applySize = (w: number, h: number): Size => {
-        const nextW = Math.round(clamp(w, minW, maxW));
-        const nextH = Math.round(clamp(h, minH, maxH));
-        batch(() => {
-          width$.set(nextW);
-          height$.set(nextH);
-        });
-        return { width: nextW, height: nextH };
-      };
-
-      setSizeFn = (w, h) => {
-        applySize(w, h);
-      };
-
-      setEdgesFn = (edges) => {
-        batch(() => {
-          northState$.set(edges.north ? "enabled" : "disabled");
-          eastState$.set(edges.east ? "enabled" : "disabled");
-          southState$.set(edges.south ? "enabled" : "disabled");
-          westState$.set(edges.west ? "enabled" : "disabled");
-        });
-      };
-
-      let dragBase: Size | null = null;
-      let deltaX = 0;
-      let deltaY = 0;
-
-      const onStart = () => {
-        if (!dragBase) {
-          dragBase = { width: width$.peek(), height: height$.peek() };
-          deltaX = 0;
-          deltaY = 0;
-        }
-      };
-
-      const onEnd = () => {
-        if (dragBase) {
-          dragBase = null;
-          deltaX = 0;
-          deltaY = 0;
-          props.onResize?.({ width: width$.peek(), height: height$.peek(), done: true });
-        }
-      };
-
-      const commitDrag = () => {
-        const base = dragBase as Size;
-        const next = applySize(base.width + deltaX, base.height + deltaY);
-        props.onResize?.({ width: next.width, height: next.height, done: false });
-      };
-
-      const resetWidth = () => {
-        if (props.preferredWidth === undefined) return;
-        const next = applySize(props.preferredWidth, height$.peek());
-        props.onResize?.({ width: next.width, height: next.height, done: true, reset: "width" });
-      };
-
-      const resetHeight = () => {
-        if (props.preferredHeight === undefined) return;
-        const next = applySize(width$.peek(), props.preferredHeight);
-        props.onResize?.({ width: next.width, height: next.height, done: true, reset: "height" });
-      };
-
-      const westSash = Sash({
-        orientation: "vertical",
-        position$: zeroPos$,
-        state$: westState$,
-        size: sashSize,
-        hoverDelay: sashHoverDelay,
-        ariaLabel: "Resize left edge",
-        onStart,
-        onChange: (e) => {
-          deltaX = -e.deltaX;
-          commitDrag();
-        },
-        onEnd,
-        onReset: resetWidth,
-        onStep: (d) => {
-          const next = applySize(width$.peek() - d, height$.peek());
-          props.onResize?.({ width: next.width, height: next.height, done: true });
-        },
-      });
-
-      const eastSash = Sash({
-        orientation: "vertical",
-        position$: width$,
-        state$: eastState$,
-        size: sashSize,
-        hoverDelay: sashHoverDelay,
-        ariaLabel: "Resize right edge",
-        onStart,
-        onChange: (e) => {
-          deltaX = e.deltaX;
-          commitDrag();
-        },
-        onEnd,
-        onReset: resetWidth,
-        onStep: (d) => {
-          const next = applySize(width$.peek() + d, height$.peek());
-          props.onResize?.({ width: next.width, height: next.height, done: true });
-        },
-      });
-
-      const northSash = Sash({
-        orientation: "horizontal",
-        position$: zeroPos$,
-        state$: northState$,
-        size: sashSize,
-        hoverDelay: sashHoverDelay,
-        ariaLabel: "Resize top edge",
-        orthogonalStart: westSash.forwarder,
-        orthogonalEnd: eastSash.forwarder,
-        onStart,
-        onChange: (e) => {
-          deltaY = -e.deltaY;
-          commitDrag();
-        },
-        onEnd,
-        onReset: resetHeight,
-        onStep: (d) => {
-          const next = applySize(width$.peek(), height$.peek() - d);
-          props.onResize?.({ width: next.width, height: next.height, done: true });
-        },
-      });
-
-      const southSash = Sash({
-        orientation: "horizontal",
-        position$: height$,
-        state$: southState$,
-        size: sashSize,
-        hoverDelay: sashHoverDelay,
-        ariaLabel: "Resize bottom edge",
-        orthogonalStart: westSash.forwarder,
-        orthogonalEnd: eastSash.forwarder,
-        onStart,
-        onChange: (e) => {
-          deltaY = e.deltaY;
-          commitDrag();
-        },
-        onEnd,
-        onReset: resetHeight,
-        onStep: (d) => {
-          const next = applySize(width$.peek(), height$.peek() + d);
-          props.onResize?.({ width: next.width, height: next.height, done: true });
-        },
-      });
-
-      return s.h(
-        "div",
-        {
-          className: props.className ? `embra-resizable ${props.className}` : "embra-resizable",
-          attrs: { "data-embra-resizable": "" },
-          style: {
-            position: "relative",
-            width: derived(width$, (w) => `${w}px`),
-            height: derived(height$, (h) => `${h}px`),
-          },
-        },
-        children,
-        s.h(westSash),
-        s.h(eastSash),
-        s.h(northSash),
-        s.h(southSash),
-      );
-    },
-    { name: "Resizable" },
-  );
-
-  return {
-    el: v.el,
-    size$: sizeSignal,
-    setSize: setSizeFn,
-    setEdges: setEdgesFn,
-    dispose: v.dispose,
-  };
+export function Resizable(props: ResizableProps, ...children: HChild[]): Resizable {
+  return new ResizableImpl(props, children);
 }

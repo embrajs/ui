@@ -1,7 +1,7 @@
 import { el } from "@embra/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setDevMode } from "../../test/setup";
-import { TemplatePool } from "./template-pool";
+import { templatePool } from "./template-pool";
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -14,7 +14,7 @@ describe("TemplatePool", () => {
     const host = el("div");
     document.body.append(host);
 
-    const pool = new TemplatePool<number>({
+    const pool = templatePool<number>({
       maxIdle: 1,
       create: (id) => {
         const num = ++created;
@@ -85,7 +85,7 @@ describe("TemplatePool", () => {
 
   it("enforces __DEV__ guards and degrades safely in production", () => {
     const create = vi.fn(() => ({ el: el("div"), data: null, dispose: () => {} }));
-    const pool = new TemplatePool<null>({ create });
+    const pool = templatePool<null>({ create });
 
     const h = pool.acquire("a");
     expect(() =>
@@ -101,7 +101,7 @@ describe("TemplatePool", () => {
     expect(() => pool.acquire("a")).toThrow(ReferenceError);
 
     setDevMode(false);
-    const prodPool = new TemplatePool<null>({ create });
+    const prodPool = templatePool<null>({ create });
     const p = prodPool.acquire("a");
     prodPool.release(p);
     // Double release in production is a safe no-op

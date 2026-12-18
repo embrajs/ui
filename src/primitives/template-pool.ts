@@ -17,7 +17,7 @@ export interface TemplatePoolHandle<TData> {
   readonly connected: boolean;
 }
 
-/** Options for {@link TemplatePool}. */
+/** Options for {@link templatePool}. */
 export interface TemplatePoolOptions<TData> {
   /** Factory creating a new template DOM subtree and associated data for `templateId`. */
   readonly create: (templateId: string) => PooledTemplate<TData>;
@@ -25,62 +25,75 @@ export interface TemplatePoolOptions<TData> {
   readonly maxIdle?: number;
 }
 
+/**
+ * Transactional DOM template pool combining same-frame connected reuse (`transact`)
+ * with bounded idle capacity (`maxIdle`) and deterministic disposal.
+ */
+export interface TemplatePool<TData> extends IDisposable {
+  /** Number of currently checked-out templates. */
+  readonly activeCount: number;
+  /** Total number of idle templates cached across all template IDs. */
+  readonly idleCount: number;
+  /** Acquire a template for `templateId`, reusing an idle instance when available. */
+  acquire(templateId: string): TemplatePoolHandle<TData>;
+  /** Release a previously acquired handle back to the pool. */
+  release(handle: TemplatePoolHandle<TData>): void;
+  /**
+   * Batch releases and acquisitions so templates released and immediately re-acquired
+   * in the same frame stay connected in DOM without remove/re-append thrash.
+   */
+  transact(fn: () => void): void;
+}
+
 interface PoolEntry<TData> {
   readonly templateId: string;
   readonly template: PooledTemplate<TData>;
 }
 
-/**
- * Transactional DOM template pool combining same-frame connected reuse (`transact`)
- * with bounded idle capacity (`maxIdle`) and deterministic disposal.
- */
-export class TemplatePool<TData> implements IDisposable {
-  readonly #create: (templateId: string) => PooledTemplate<TData>;
-  readonly #maxIdle: number;
-  readonly #idle = new Map<string, PoolEntry<TData>[]>();
-  readonly #active = new Set<PoolEntry<TData>>();
-  readonly #entryByHandle = new Map<TemplatePoolHandle<TData>, PoolEntry<TData>>();
-  readonly #pendingRemoval = new Set<PoolEntry<TData>>();
-  #inTransaction = false;
-  #disposed = false;
+class TemplatePoolImpl<TData> implements TemplatePool<TData> {
+  readonly create_: (templateId: string) => PooledTemplate<TData>;
+  readonly maxIdle_: number;
+  readonly idle_ = new Map<string, PoolEntry<TData>[]>();
+  readonly active_ = new Set<PoolEntry<TData>>();
+  readonly entryByHandle_ = new Map<TemplatePoolHandle<TData>, PoolEntry<TData>>();
+  readonly pendingRemoval_ = new Set<PoolEntry<TData>>();
+  inTransaction_ = false;
+  disposed_ = false;
 
   constructor(options: TemplatePoolOptions<TData>) {
-    this.#create = options.create;
-    this.#maxIdle = options.maxIdle ?? 16;
+    this.create_ = options.create;
+    this.maxIdle_ = options.maxIdle ?? 16;
   }
 
-  /** Number of currently checked-out templates. */
   get activeCount(): number {
-    return this.#active.size;
+    return this.active_.size;
   }
 
-  /** Total number of idle templates cached across all template IDs. */
   get idleCount(): number {
     let total = 0;
-    for (const bucket of this.#idle.values()) {
+    for (const bucket of this.idle_.values()) {
       total += bucket.length;
     }
     return total;
   }
 
-  /** Acquire a template for `templateId`, reusing an idle instance when available. */
   acquire(templateId: string): TemplatePoolHandle<TData> {
-    if (__DEV__ && this.#disposed) {
+    if (__DEV__ && this.disposed_) {
       throw new ReferenceError("TemplatePool: cannot acquire after dispose()");
     }
-    const bucket = this.#idle.get(templateId);
+    const bucket = this.idle_.get(templateId);
     let entry = bucket?.pop();
     let reused = false;
     let connected = false;
 
     if (entry) {
       reused = true;
-      connected = this.#pendingRemoval.delete(entry);
+      connected = this.pendingRemoval_.delete(entry);
     } else {
-      entry = { templateId, template: this.#create(templateId) };
+      entry = { templateId, template: this.create_(templateId) };
     }
 
-    this.#active.add(entry);
+    this.active_.add(entry);
     const handle: TemplatePoolHandle<TData> = {
       templateId,
       el: entry.template.el,
@@ -88,94 +101,88 @@ export class TemplatePool<TData> implements IDisposable {
       reused,
       connected,
     };
-    this.#entryByHandle.set(handle, entry);
+    this.entryByHandle_.set(handle, entry);
     return handle;
   }
 
-  /** Release a previously acquired handle back to the pool. */
   release(handle: TemplatePoolHandle<TData>): void {
-    const entry = this.#entryByHandle.get(handle);
+    const entry = this.entryByHandle_.get(handle);
     if (!entry) {
       if (__DEV__) {
         throw new Error("TemplatePool: handle is not active");
       }
       return;
     }
-    this.#entryByHandle.delete(handle);
-    this.#active.delete(entry);
+    this.entryByHandle_.delete(handle);
+    this.active_.delete(entry);
 
-    if (this.#inTransaction) {
-      this.#pendingRemoval.add(entry);
-      this.#pushIdle(entry);
+    if (this.inTransaction_) {
+      this.pendingRemoval_.add(entry);
+      this.pushIdle_(entry);
       return;
     }
 
     entry.template.el.remove();
-    if (this.#getIdleSize(entry.templateId) >= this.#maxIdle) {
+    if (this.getIdleSize_(entry.templateId) >= this.maxIdle_) {
       entry.template.dispose();
     } else {
-      this.#pushIdle(entry);
+      this.pushIdle_(entry);
     }
   }
 
-  /**
-   * Batch releases and acquisitions so templates released and immediately re-acquired
-   * in the same frame stay connected in DOM without remove/re-append thrash.
-   */
   transact(fn: () => void): void {
-    if (__DEV__ && this.#inTransaction) {
+    if (__DEV__ && this.inTransaction_) {
       throw new Error("TemplatePool: nested transact() is not allowed");
     }
-    this.#inTransaction = true;
+    this.inTransaction_ = true;
     try {
       fn();
     } finally {
-      this.#inTransaction = false;
-      for (const entry of this.#pendingRemoval) {
+      this.inTransaction_ = false;
+      for (const entry of this.pendingRemoval_) {
         entry.template.el.remove();
       }
-      this.#pendingRemoval.clear();
-      this.#trimIdle();
+      this.pendingRemoval_.clear();
+      this.trimIdle_();
     }
   }
 
-  /** Dispose all idle and active templates and remove their DOM nodes. */
   dispose(): void {
-    if (this.#disposed) return;
-    this.#disposed = true;
-    for (const entry of this.#active) {
+    if (this.disposed_) return;
+    this.disposed_ = true;
+    for (const entry of this.active_) {
       entry.template.el.remove();
       entry.template.dispose();
     }
-    this.#active.clear();
-    this.#entryByHandle.clear();
-    for (const bucket of this.#idle.values()) {
+    this.active_.clear();
+    this.entryByHandle_.clear();
+    for (const bucket of this.idle_.values()) {
       for (let i = 0; i < bucket.length; i++) {
         bucket[i].template.el.remove();
         bucket[i].template.dispose();
       }
     }
-    this.#idle.clear();
-    this.#pendingRemoval.clear();
+    this.idle_.clear();
+    this.pendingRemoval_.clear();
   }
 
-  #getIdleSize(templateId: string): number {
-    return this.#idle.get(templateId)?.length ?? 0;
+  getIdleSize_(templateId: string): number {
+    return this.idle_.get(templateId)?.length ?? 0;
   }
 
-  #pushIdle(entry: PoolEntry<TData>): void {
-    let bucket = this.#idle.get(entry.templateId);
+  pushIdle_(entry: PoolEntry<TData>): void {
+    let bucket = this.idle_.get(entry.templateId);
     if (!bucket) {
       bucket = [];
-      this.#idle.set(entry.templateId, bucket);
+      this.idle_.set(entry.templateId, bucket);
     }
     bucket.push(entry);
   }
 
-  #trimIdle(): void {
-    for (const bucket of this.#idle.values()) {
-      if (bucket.length > this.#maxIdle) {
-        const excess = bucket.splice(0, bucket.length - this.#maxIdle);
+  trimIdle_(): void {
+    for (const bucket of this.idle_.values()) {
+      if (bucket.length > this.maxIdle_) {
+        const excess = bucket.splice(0, bucket.length - this.maxIdle_);
         for (let i = 0; i < excess.length; i++) {
           excess[i].template.el.remove();
           excess[i].template.dispose();
@@ -183,4 +190,12 @@ export class TemplatePool<TData> implements IDisposable {
       }
     }
   }
+}
+
+/**
+ * Create a transactional DOM template pool combining same-frame connected reuse (`transact`)
+ * with bounded idle capacity (`maxIdle`) and deterministic disposal.
+ */
+export function templatePool<TData>(options: TemplatePoolOptions<TData>): TemplatePool<TData> {
+  return new TemplatePoolImpl(options);
 }

@@ -1,15 +1,15 @@
 import { trackLeaks } from "@embra/disposable/debug";
 import { afterEach, describe, expect, it } from "vitest";
-import { createAriaLive } from "./aria";
+import { ariaLive } from "./aria";
 
 afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("createAriaLive", () => {
+describe("ariaLive", () => {
   it("alternates twin alert and status containers and respects maxLength", () => {
     const report = trackLeaks(() => {
-      const live = createAriaLive({ host: document.body, maxLength: 5 });
+      const live = ariaLive({ host: document.body, maxLength: 5 });
       expect(document.body.contains(live.el)).toBe(true);
 
       const alerts = live.el.querySelectorAll('[role="alert"]');
@@ -55,7 +55,7 @@ describe("createAriaLive", () => {
   });
 
   it("works unmounted with default options", () => {
-    const live = createAriaLive();
+    const live = ariaLive();
     expect(live.el.isConnected).toBe(false);
     live.alert("a".repeat(25_000));
     expect(live.el.querySelector('[role="alert"]')?.textContent?.length).toBe(20_000);

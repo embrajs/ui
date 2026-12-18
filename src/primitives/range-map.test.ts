@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { RangeMap } from "./range-map";
+import { rangeMap } from "./range-map";
 
 describe("RangeMap", () => {
   it("handles empty state and paddingTop", () => {
-    const map = new RangeMap(10);
+    const map = rangeMap(10);
     expect(map.count).toBe(0);
     expect(map.totalSize).toBe(10);
     expect(map.paddingTop).toBe(10);
@@ -20,7 +20,7 @@ describe("RangeMap", () => {
   });
 
   it("supports O(1) uniform reset and queries", () => {
-    const map = new RangeMap(8);
+    const map = rangeMap(8);
     map.resetUniform(100_000, 28);
     expect(map.count).toBe(100_000);
     expect(map.totalSize).toBe(8 + 2_800_000);
@@ -44,7 +44,7 @@ describe("RangeMap", () => {
   });
 
   it("handles variable sizes, splice consolidation, setSize, and zero-size items", () => {
-    const map = new RangeMap();
+    const map = rangeMap();
     map.splice(0, 0, [20, 20, 40, 0, 30, 30]);
     expect(map.count).toBe(6);
     expect(map.totalSize).toBe(140);

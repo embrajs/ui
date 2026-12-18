@@ -11,25 +11,25 @@ import {
   VirtualTree,
 } from "../dist/index.mjs";
 import {
+  ariaLive,
   computeScrollbarMetrics,
   computeScrollCompression,
-  createAriaLive,
-  createScrollable,
   focusTrap,
   layout1d,
   layout2d,
-  RangeMap,
+  rangeMap,
   rovingFocus,
-  SafeTriangle,
   Sash,
   Scrollbar,
-  TemplatePool,
+  safeTriangle,
+  scrollable,
   type TreeItem,
-  TreeModel,
+  templatePool,
+  treeModel,
 } from "../dist/primitives.mjs";
 
 // Primitives type checks
-const live = createAriaLive();
+const live = ariaLive();
 live.alert("ok");
 live.status("ok");
 live.dispose();
@@ -47,22 +47,22 @@ const _l2 = layout2d(
   { width: 120, height: 40 },
   { top: 10, left: 10, width: 50, height: 24 },
 );
-const _tri = new SafeTriangle(0, 0, { top: 10, left: 10, width: 50, height: 24 });
+const _tri = safeTriangle(0, 0, { top: 10, left: 10, width: 50, height: 24 });
 const _inTri: boolean = _tri.contains(15, 15);
 
-const rm = new RangeMap();
+const rm = rangeMap();
 rm.resetUniform(100, 24);
 const _pos: number = rm.positionAt(10);
 
-const pool = new TemplatePool<string>({
+const pool = templatePool<string>({
   create: () => ({ el: document.createElement("div"), data: "x", dispose: () => {} }),
 });
 pool.dispose();
 
 const _comp = computeScrollCompression(2_000_000, 500);
 const _sbMetrics = computeScrollbarMetrics({ visibleSize: 200, scrollSize: 1000, scrollPosition: 0 });
-const scrollable = createScrollable({ smoothScrollDuration: 120 });
-scrollable.dispose();
+const scroller = scrollable({ smoothScrollDuration: 120 });
+scroller.dispose();
 
 const num$ = writable(0);
 const sb = Scrollbar({
@@ -77,8 +77,8 @@ sb.dispose();
 const sash = Sash({ orientation: "vertical", position$: num$, onChange: () => {} });
 sash.dispose();
 
-const treeModel = new TreeModel<string>();
-treeModel.dispose();
+const model = treeModel<string>();
+model.dispose();
 
 // Widgets type checks
 const sa = ScrollArea({ vertical: "auto", shadows: true });

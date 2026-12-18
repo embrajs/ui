@@ -14,53 +14,68 @@ export interface IndexRange {
 /**
  * Run-length-encoded variable-size offset map supporting O(1) uniform and O(log G) variable queries.
  */
-export class RangeMap {
-  #groups: RangeGroup[] = [];
-  #count = 0;
-  #paddingTop: number;
-  #totalSize: number;
+export interface RangeMap {
+  /** Total number of items. */
+  readonly count: number;
+  /** Total pixel size including `paddingTop`. */
+  readonly totalSize: number;
+  /** Leading offset in pixels before item `0`. */
+  paddingTop: number;
+  /** Replace `deleteCount` items starting at `index` with `sizes`. */
+  splice(index: number, deleteCount: number, sizes?: readonly number[]): void;
+  /** Reset the map to `count` items of uniform `size` in O(1) time and memory. */
+  resetUniform(count: number, size: number): void;
+  /** Update a single item's size. Returns `true` if the size actually changed. */
+  setSize(index: number, size: number): boolean;
+  /** Return the size of the item at `index`, or `-1` if out of bounds. */
+  sizeAt(index: number): number;
+  /** Return the start offset of the item at `index`, or `-1` if out of bounds. */
+  positionAt(index: number): number;
+  /**
+   * Return the index of the item covering `position`.
+   * Returns `-1` when `position < 0` or the map is empty, and `count` when `position >= totalSize`.
+   */
+  indexAt(position: number): number;
+  /** Return the exclusive end index after `position`, clamped to `count`. */
+  indexAfter(position: number): number;
+  /** Return the `[start, end)` range of items intersecting `[startPos, endPos)`. */
+  range(startPos: number, endPos: number): IndexRange;
+}
+
+class RangeMapImpl implements RangeMap {
+  count = 0;
+  totalSize: number;
+
+  groups_: RangeGroup[] = [];
+  paddingTop_: number;
 
   constructor(paddingTop = 0) {
-    this.#paddingTop = paddingTop;
-    this.#totalSize = paddingTop;
+    this.paddingTop_ = paddingTop;
+    this.totalSize = paddingTop;
   }
 
-  /** Total number of items. */
-  get count(): number {
-    return this.#count;
-  }
-
-  /** Total pixel size including `paddingTop`. */
-  get totalSize(): number {
-    return this.#totalSize;
-  }
-
-  /** Leading offset in pixels before item `0`. */
   get paddingTop(): number {
-    return this.#paddingTop;
+    return this.paddingTop_;
   }
 
   set paddingTop(value: number) {
-    const delta = value - this.#paddingTop;
+    const delta = value - this.paddingTop_;
     if (delta === 0) return;
-    this.#paddingTop = value;
-    this.#totalSize += delta;
-    for (let i = 0; i < this.#groups.length; i++) {
-      this.#groups[i].offset += delta;
+    this.paddingTop_ = value;
+    this.totalSize += delta;
+    for (let i = 0; i < this.groups_.length; i++) {
+      this.groups_[i].offset += delta;
     }
   }
 
-  /**
-   * Replace `deleteCount` items starting at `index` with `sizes`.
-   */
   splice(index: number, deleteCount: number, sizes: readonly number[] = []): void {
-    const clampedIndex = index < 0 ? 0 : Math.min(index, this.#count);
-    const clampedDelete = deleteCount < 0 ? 0 : Math.min(deleteCount, this.#count - clampedIndex);
+    const clampedIndex = index < 0 ? 0 : Math.min(index, this.count);
+    const clampedDelete = deleteCount < 0 ? 0 : Math.min(deleteCount, this.count - clampedIndex);
     const deleteEnd = clampedIndex + clampedDelete;
     const delta = sizes.length - clampedDelete;
 
     const next: RangeGroup[] = [];
-    let cursorOffset = this.#paddingTop;
+    let cursorOffset = this.paddingTop_;
 
     const pushGroup = (start: number, end: number, size: number) => {
       const last = next[next.length - 1];
@@ -73,8 +88,8 @@ export class RangeMap {
     };
 
     // 1. Groups strictly before `clampedIndex` (and clipped prefix)
-    for (let i = 0; i < this.#groups.length; i++) {
-      const g = this.#groups[i];
+    for (let i = 0; i < this.groups_.length; i++) {
+      const g = this.groups_[i];
       if (g.start >= clampedIndex) break;
       const end = Math.min(g.end, clampedIndex);
       pushGroup(g.start, end, g.size);
@@ -86,68 +101,58 @@ export class RangeMap {
     }
 
     // 3. Groups strictly after `deleteEnd` (and clipped suffix) shifted by `delta`
-    for (let i = 0; i < this.#groups.length; i++) {
-      const g = this.#groups[i];
+    for (let i = 0; i < this.groups_.length; i++) {
+      const g = this.groups_[i];
       if (g.end <= deleteEnd) continue;
       const start = Math.max(g.start, deleteEnd);
       pushGroup(start + delta, g.end + delta, g.size);
     }
 
-    this.#groups = next;
-    this.#count += delta;
-    this.#totalSize = cursorOffset;
+    this.groups_ = next;
+    this.count += delta;
+    this.totalSize = cursorOffset;
   }
 
-  /**
-   * Reset the map to `count` items of uniform `size` in O(1) time and memory.
-   */
   resetUniform(count: number, size: number): void {
     if (count <= 0) {
-      this.#groups = [];
-      this.#count = 0;
-      this.#totalSize = this.#paddingTop;
+      this.groups_ = [];
+      this.count = 0;
+      this.totalSize = this.paddingTop_;
       return;
     }
-    this.#groups = [{ start: 0, end: count, size, offset: this.#paddingTop }];
-    this.#count = count;
-    this.#totalSize = this.#paddingTop + count * size;
+    this.groups_ = [{ start: 0, end: count, size, offset: this.paddingTop_ }];
+    this.count = count;
+    this.totalSize = this.paddingTop_ + count * size;
   }
 
-  /** Update a single item's size. Returns `true` if the size actually changed. */
   setSize(index: number, size: number): boolean {
-    if (index < 0 || index >= this.#count) return false;
+    if (index < 0 || index >= this.count) return false;
     if (this.sizeAt(index) === size) return false;
     this.splice(index, 1, [size]);
     return true;
   }
 
-  /** Return the size of the item at `index`, or `-1` if out of bounds. */
   sizeAt(index: number): number {
-    const g = this.#groupAtIndex(index);
+    const g = this.groupAtIndex_(index);
     return g ? g.size : -1;
   }
 
-  /** Return the start offset of the item at `index`, or `-1` if out of bounds. */
   positionAt(index: number): number {
-    const g = this.#groupAtIndex(index);
+    const g = this.groupAtIndex_(index);
     return g ? g.offset + (index - g.start) * g.size : -1;
   }
 
-  /**
-   * Return the index of the item covering `position`.
-   * Returns `-1` when `position < 0` or the map is empty, and `count` when `position >= totalSize`.
-   */
   indexAt(position: number): number {
-    if (position < 0 || this.#count === 0) return -1;
-    if (position < this.#paddingTop) return 0;
-    if (position >= this.#totalSize) return this.#count;
+    if (position < 0 || this.count === 0) return -1;
+    if (position < this.paddingTop_) return 0;
+    if (position >= this.totalSize) return this.count;
 
     // Binary search for the first group whose end offset > position.
     let lo = 0;
-    let hi = this.#groups.length - 1;
+    let hi = this.groups_.length - 1;
     while (lo < hi) {
       const mid = (lo + hi) >>> 1;
-      const g = this.#groups[mid];
+      const g = this.groups_[mid];
       const endOffset = g.offset + (g.end - g.start) * g.size;
       if (endOffset <= position) {
         lo = mid + 1;
@@ -156,39 +161,44 @@ export class RangeMap {
       }
     }
 
-    const group = this.#groups[lo];
+    const group = this.groups_[lo];
     return group.start + Math.floor((position - group.offset) / group.size);
   }
 
-  /** Return the exclusive end index after `position`, clamped to `count`. */
   indexAfter(position: number): number {
     const idx = this.indexAt(position);
-    return idx < 0 ? 0 : Math.min(idx + 1, this.#count);
+    return idx < 0 ? 0 : Math.min(idx + 1, this.count);
   }
 
-  /** Return the `[start, end)` range of items intersecting `[startPos, endPos)`. */
   range(startPos: number, endPos: number): IndexRange {
-    if (this.#count === 0 || endPos <= startPos || endPos <= this.#paddingTop || startPos >= this.#totalSize) {
+    if (this.count === 0 || endPos <= startPos || endPos <= this.paddingTop_ || startPos >= this.totalSize) {
       return { start: 0, end: 0 };
     }
     const clampedStart = Math.max(startPos, 0);
-    const start = Math.min(this.indexAt(clampedStart), this.#count);
+    const start = Math.min(this.indexAt(clampedStart), this.count);
     const end = this.indexAfter(Math.max(0, endPos - 1e-6));
     return { start, end: Math.max(end, start) };
   }
 
-  #groupAtIndex(index: number): RangeGroup | undefined {
-    if (index < 0 || index >= this.#count) return undefined;
+  groupAtIndex_(index: number): RangeGroup | undefined {
+    if (index < 0 || index >= this.count) return undefined;
     let lo = 0;
-    let hi = this.#groups.length - 1;
+    let hi = this.groups_.length - 1;
     while (lo < hi) {
       const mid = (lo + hi) >>> 1;
-      if (index >= this.#groups[mid].end) {
+      if (index >= this.groups_[mid].end) {
         lo = mid + 1;
       } else {
         hi = mid;
       }
     }
-    return this.#groups[lo];
+    return this.groups_[lo];
   }
+}
+
+/**
+ * Create a run-length-encoded variable-size offset map supporting O(1) uniform and O(log G) variable queries.
+ */
+export function rangeMap(paddingTop = 0): RangeMap {
+  return new RangeMapImpl(paddingTop);
 }

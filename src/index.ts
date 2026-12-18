@@ -11,14 +11,12 @@ export {
   type ResizableChangeEvent,
   type ResizableEdges,
   type ResizableProps,
-  type ResizableView,
 } from "./resizable.view";
-export { ScrollArea, type ScrollAreaProps, type ScrollAreaView } from "./scroll-area.view";
+export { ScrollArea, type ScrollAreaProps } from "./scroll-area.view";
 export {
   type SplitPaneConfig,
   type SplitPriority,
   SplitView,
-  type SplitViewHandle,
   type SplitViewProps,
 } from "./split-view.view";
 export {
@@ -33,7 +31,6 @@ export {
   VirtualList,
   type VirtualListKey,
   type VirtualListProps,
-  type VirtualListView,
   type VirtualRowContext,
   type VirtualRowRenderer,
   type VirtualScrollMode,
@@ -42,5 +39,4 @@ export {
   VirtualTree,
   type VirtualTreeProps,
   type VirtualTreeRowContext,
-  type VirtualTreeView,
 } from "./virtual-tree.view";

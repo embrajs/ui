@@ -55,7 +55,7 @@ export type AriaRole =
   | "treeitem"
   | (string & {});
 
-/** Options for {@link createAriaLive}. */
+/** Options for {@link ariaLive}. */
 export interface AriaLiveOptions {
   /** Optional host node to append the live region into automatically. */
   readonly host?: Node;
@@ -64,7 +64,7 @@ export interface AriaLiveOptions {
 }
 
 /** Dual-container ARIA live announcer implementing {@link View}. */
-export interface AriaLiveRegion extends View<HTMLDivElement> {
+export interface AriaLive extends View<HTMLDivElement> {
   /** Announce an assertive message (`role="alert"`). */
   alert(message: string): void;
   /** Announce a polite status update (`aria-live="polite"`). */
@@ -104,66 +104,72 @@ function announcePair(primary: HTMLElement, secondary: HTMLElement, message: str
   }
 }
 
+class AriaLiveImpl implements AriaLive {
+  readonly el: HTMLDivElement;
+
+  readonly scope_ = scope({ name: "AriaLive" });
+  readonly maxLength_: number;
+  readonly alertA_: HTMLDivElement;
+  readonly alertB_: HTMLDivElement;
+  readonly statusA_: HTMLDivElement;
+  readonly statusB_: HTMLDivElement;
+
+  constructor(options?: AriaLiveOptions) {
+    this.maxLength_ = options?.maxLength ?? DEFAULT_MAX_MESSAGE_LENGTH;
+    this.alertA_ = el("div", { attrs: { role: "alert", "aria-atomic": "true" } });
+    this.alertB_ = el("div", { attrs: { role: "alert", "aria-atomic": "true" } });
+    this.statusA_ = el("div", { attrs: { role: "status", "aria-live": "polite", "aria-atomic": "true" } });
+    this.statusB_ = el("div", { attrs: { role: "status", "aria-live": "polite", "aria-atomic": "true" } });
+
+    this.el = el(
+      "div",
+      {
+        style: SR_ONLY_STYLE,
+        attrs: { "data-embra-aria-live": "" },
+      },
+      this.alertA_,
+      this.alertB_,
+      this.statusA_,
+      this.statusB_,
+    );
+
+    if (options?.host) {
+      options.host.appendChild(this.el);
+    }
+
+    this.scope_.use(() => {
+      this.el.remove();
+    });
+  }
+
+  alert(message: string): void {
+    if (this.scope_.disposed) return;
+    announcePair(this.alertA_, this.alertB_, message, this.maxLength_);
+  }
+
+  status(message: string): void {
+    if (this.scope_.disposed) return;
+    announcePair(this.statusA_, this.statusB_, message, this.maxLength_);
+  }
+
+  clear(): void {
+    this.alertA_.textContent = "";
+    this.alertB_.textContent = "";
+    this.statusA_.textContent = "";
+    this.statusB_.textContent = "";
+  }
+
+  dispose(): void {
+    this.scope_.dispose();
+  }
+}
+
 /**
  * Create a disposable dual-container ARIA live region (`alert` and polite `status`).
  *
  * Alternates between twin nodes per channel so repeated identical messages are
  * still announced by screen readers, with inline visually-hidden geometry so no CSS is required.
  */
-export function createAriaLive(options?: AriaLiveOptions): AriaLiveRegion {
-  const maxLength = options?.maxLength ?? DEFAULT_MAX_MESSAGE_LENGTH;
-  const s = scope({ name: "AriaLive" });
-
-  const createAlert = () =>
-    el("div", {
-      attrs: { role: "alert", "aria-atomic": "true" },
-    });
-  const createStatus = () =>
-    el("div", {
-      attrs: { role: "status", "aria-live": "polite", "aria-atomic": "true" },
-    });
-
-  const alertA = createAlert();
-  const alertB = createAlert();
-  const statusA = createStatus();
-  const statusB = createStatus();
-
-  const root = el(
-    "div",
-    {
-      style: SR_ONLY_STYLE,
-      attrs: { "data-embra-aria-live": "" },
-    },
-    alertA,
-    alertB,
-    statusA,
-    statusB,
-  );
-
-  if (options?.host) {
-    options.host.appendChild(root);
-  }
-
-  s.use(() => {
-    root.remove();
-  });
-
-  return {
-    el: root,
-    alert(message: string) {
-      if (s.disposed) return;
-      announcePair(alertA, alertB, message, maxLength);
-    },
-    status(message: string) {
-      if (s.disposed) return;
-      announcePair(statusA, statusB, message, maxLength);
-    },
-    clear() {
-      alertA.textContent = "";
-      alertB.textContent = "";
-      statusA.textContent = "";
-      statusB.textContent = "";
-    },
-    dispose: s.dispose,
-  };
+export function ariaLive(options?: AriaLiveOptions): AriaLive {
+  return new AriaLiveImpl(options);
 }

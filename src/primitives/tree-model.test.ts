@@ -1,7 +1,7 @@
 import { trackLeaks } from "@embra/disposable/debug";
 import { flush } from "@embra/reactivity";
 import { describe, expect, it } from "vitest";
-import { type TreeItem, TreeModel } from "./tree-model";
+import { type TreeItem, treeModel } from "./tree-model";
 
 const SAMPLE: TreeItem<string>[] = [
   {
@@ -35,7 +35,7 @@ const SAMPLE: TreeItem<string>[] = [
 describe("TreeModel", () => {
   it("projects nested trees, toggles/collapses/expands, and preserves state on setItems", () => {
     const report = trackLeaks(() => {
-      const model = new TreeModel<string>({ items: SAMPLE });
+      const model = treeModel<string>({ items: SAMPLE });
       flush();
       expect(
         model.visibleNodes$.value.map((n) => [n.key, n.depth, n.visibleChildIndex, n.visibleSiblingCount]),
@@ -106,7 +106,7 @@ describe("TreeModel", () => {
   });
 
   it("supports VS Code visible/hidden/recurse filter semantics and collapseByDefault", () => {
-    const model = new TreeModel<string>({ collapseByDefault: true });
+    const model = treeModel<string>({ collapseByDefault: true });
     expect(model.visibleNodes$.peek()).toEqual([]);
 
     model.setItems(SAMPLE);

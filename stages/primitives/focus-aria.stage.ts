@@ -1,14 +1,14 @@
 import { view } from "@embra/dom";
 import { derived, writable } from "@embra/reactivity";
 import { defineStage } from "@embra/stage";
-import { createAriaLive, focusTrap, rovingFocus } from "@embra/ui/primitives";
+import { ariaLive, focusTrap, rovingFocus } from "@embra/ui/primitives";
 
 export default defineStage({
   title: "Primitives/FocusAndAria",
   scenes: {
     Overview: () =>
       view((s) => {
-        const live = s.use(createAriaLive());
+        const live = s.use(ariaLive());
         const lastMsg$ = s.use(writable("Ready"));
         const activeIdx$ = s.use(writable(0));
         const trapped$ = s.use(writable(false));

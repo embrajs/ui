@@ -1,20 +1,24 @@
-import { scopeOne, timeout } from "@embra/disposable";
-import { listen, trackSize, type View, type ViewScope, view, viewScope } from "@embra/dom";
-import { batch, derived, type Readable, type Writable, writable } from "@embra/reactivity";
+import { type ScopeOne, scopeOne, timeout } from "@embra/disposable";
+import { isView, listen, trackSize, type View, type ViewScope, viewScope } from "@embra/dom";
+import { batch, derived, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 import {
   type AriaRole,
   computeScrollCompression,
-  createScrollable,
   DEFAULT_MAX_PHYSICAL_SIZE,
   logicalToPhysical,
   physicalToLogical,
-  RangeMap,
+  type RangeMap,
+  rangeMap,
+  type Scrollable,
   Scrollbar,
   type ScrollbarVisibility,
   type ScrollCompressionMetrics,
-  TemplatePool,
+  scrollable,
+  type TemplatePool,
   type TemplatePoolHandle,
+  templatePool,
 } from "@embra/ui/primitives";
+import { SCROLLBAR_VISIBILITY } from "./shared";
 
 /** Stable identity key for a {@link VirtualList} item. */
 export type VirtualListKey = string | number;
@@ -22,7 +26,7 @@ export type VirtualListKey = string | number;
 /** Scrolling engine strategy for {@link VirtualList}. */
 export type VirtualScrollMode = "auto" | "native" | "virtual";
 
-/** Reveal alignment for {@link VirtualListView.reveal}. */
+/** Reveal alignment for {@link VirtualList.reveal}. */
 export type RevealAlign = "auto" | "top" | "center" | "bottom";
 
 /** Reactive signals bound to a pooled row template slot. */
@@ -93,8 +97,8 @@ export interface VirtualListProps<T> {
   readonly onKeyDown?: (event: KeyboardEvent, focusedIndex: number) => boolean | undefined;
 }
 
-/** View and imperative controller returned by {@link VirtualList}. */
-export interface VirtualListView extends View<HTMLDivElement> {
+/** Virtualized list view and imperative controller. */
+export interface VirtualList extends View<HTMLDivElement> {
   readonly viewport: HTMLDivElement;
   readonly scrollTop$: Readable<number>;
   readonly logicalHeight$: Readable<number>;
@@ -128,637 +132,627 @@ const EMPTY_SET: ReadonlySet<VirtualListKey> = new Set();
 
 let listIdSeq = 0;
 
+function defaultGetKey(_item: unknown, index: number): VirtualListKey {
+  return index;
+}
+
+function defaultGetTemplateId(): string {
+  return DEFAULT_TEMPLATE_ID;
+}
+
+class VirtualListImpl<T> implements VirtualList {
+  readonly el: HTMLDivElement;
+  readonly viewport: HTMLDivElement;
+  readonly scrollTop$: Readable<number>;
+  readonly logicalHeight$: Owned<Writable<number>>;
+  readonly compressed$: Owned<Readable<boolean>>;
+  readonly focusedIndex$: Owned<Writable<number>>;
+  readonly selectedKeys$: Owned<Writable<ReadonlySet<VirtualListKey>>>;
+
+  readonly scope_ = viewScope({ name: "VirtualList" });
+  readonly props_: VirtualListProps<T>;
+  readonly listDomId_: string;
+  readonly selectionMode_: "none" | "single" | "multiple";
+  readonly overscan_: number;
+  readonly paddingBottom_: number;
+  readonly scrollMode_: VirtualScrollMode;
+  readonly smoothScrollDuration_: number;
+  readonly getKey_: (item: T, index: number) => VirtualListKey;
+  readonly getTemplateId_: (item: T, index: number) => string;
+  readonly rangeMap_: RangeMap;
+  readonly viewportHeight$_: Owned<Writable<number>>;
+  readonly scrolling$_: Owned<Writable<boolean>>;
+  readonly hideTimer_: ScopeOne;
+  readonly scrollable_: Scrollable;
+  readonly compression$_: Owned<Readable<ScrollCompressionMetrics>>;
+  readonly pool_: TemplatePool<RowSlotData<T>>;
+  readonly rowsLayer_: HTMLDivElement;
+  readonly rendered_ = new Map<number, TemplatePoolHandle<RowSlotData<T>>>();
+  items_: readonly T[] = [];
+  anchorIndex_ = -1;
+  lastSyncedPhysicalTop_ = 0;
+  pendingItem_!: T;
+  pendingIndex_ = 0;
+
+  constructor(props: VirtualListProps<T>) {
+    const s = this.scope_;
+    this.props_ = props;
+    this.listDomId_ = `embra-vl-${++listIdSeq}`;
+    this.selectionMode_ = props.selectionMode ?? "single";
+    this.overscan_ = props.overscan ?? 4;
+    const paddingTop = props.paddingTop ?? 0;
+    this.paddingBottom_ = props.paddingBottom ?? 0;
+    this.scrollMode_ = props.scrollMode ?? "auto";
+    this.smoothScrollDuration_ = props.smoothScrollDuration ?? 0;
+    const maxPhysicalHeight = props.maxPhysicalHeight ?? DEFAULT_MAX_PHYSICAL_SIZE;
+    const scrollbarVisibility = props.scrollbarVisibility ?? "auto";
+    const scrollbarSize = props.scrollbarSize ?? 10;
+    const shadows = props.shadows ?? true;
+    const role = props.role ?? "listbox";
+    const rowRole = props.rowRole ?? (role === "listbox" ? "option" : "listitem");
+    this.getKey_ = props.getKey ?? defaultGetKey;
+    this.getTemplateId_ = props.getTemplateId ?? defaultGetTemplateId;
+
+    this.rangeMap_ = rangeMap(paddingTop);
+    this.viewportHeight$_ = s.use(writable(props.initialHeight ?? 0));
+    this.logicalHeight$ = s.use(writable(paddingTop + this.paddingBottom_));
+    this.focusedIndex$ = s.use(writable(-1));
+    this.selectedKeys$ = s.use(writable<ReadonlySet<VirtualListKey>>(EMPTY_SET));
+    const hovered$ = s.use(writable(false));
+    this.scrolling$_ = s.use(writable(false));
+    this.hideTimer_ = s.use(scopeOne());
+
+    this.scrollable_ = s.use(
+      scrollable({
+        forceIntegerValues: false,
+        smoothScrollDuration: this.smoothScrollDuration_,
+      }),
+    );
+
+    this.compression$_ = s.use(
+      derived([this.logicalHeight$, this.viewportHeight$_], (lh, vh) =>
+        computeScrollCompression(lh, vh, maxPhysicalHeight),
+      ),
+    );
+    this.compressed$ = s.use(derived(this.compression$_, (m) => m.compressed));
+    this.scrollTop$ = this.scrollable_.scrollTop$;
+
+    this.pool_ = s.use(
+      templatePool<RowSlotData<T>>({
+        maxIdle: props.maxIdleTemplates ?? 16,
+        create: (templateId) => {
+          const rowScope = viewScope({ name: `VirtualRow:${templateId}` });
+          const item$ = rowScope.use(writable(this.pendingItem_));
+          const index$ = rowScope.use(writable(this.pendingIndex_));
+          const focused$ = rowScope.use(writable(false));
+          const selected$ = rowScope.use(writable(false));
+          const extraAttrKeys = new Set<string>();
+
+          const renderer = this.resolveRenderer_(templateId);
+          let contentNode: Node;
+          try {
+            const built = renderer(rowScope, { item$, index$, focused$, selected$ });
+            contentNode = isView(built) ? rowScope.h(built) : built;
+          } catch (err) {
+            rowScope.dispose();
+            throw err;
+          }
+
+          const wrapper = rowScope.h(
+            "div",
+            {
+              className: "embra-list-row",
+              attrs: {
+                role: rowRole,
+                "data-embra-list-row": "",
+                "data-focused": derived(focused$, (f) => (f ? "true" : "false")),
+                "data-selected": derived(selected$, (sel) => (sel ? "true" : "false")),
+                "aria-selected":
+                  this.selectionMode_ === "none" ? undefined : derived(selected$, (sel) => (sel ? "true" : "false")),
+              },
+              style: {
+                position: "absolute",
+                top: "0",
+                left: "0",
+                right: "0",
+                willChange: "transform",
+                pointerEvents: "auto",
+              },
+            },
+            contentNode,
+          );
+
+          return {
+            el: wrapper,
+            data: { item$, index$, focused$, selected$, extraAttrKeys },
+            dispose: rowScope.dispose,
+          };
+        },
+      }),
+    );
+
+    const spacer = s.h("div", {
+      className: "embra-list-spacer",
+      attrs: { "aria-hidden": "true", "data-embra-list-spacer": "" },
+      style: {
+        position: "absolute",
+        top: "0",
+        left: "0",
+        width: "1px",
+        height: derived(this.compression$_, (m) => `${m.physicalSize}px`),
+        pointerEvents: "none",
+      },
+    });
+
+    this.rowsLayer_ = s.h("div", {
+      className: "embra-list-rows",
+      attrs: { "data-embra-list-rows": "" },
+      style: {
+        position: "sticky",
+        top: "0",
+        left: "0",
+        width: "100%",
+        height: "100%",
+        overflow: "hidden",
+        contain: "strict",
+      },
+      on: {
+        click: (e) => {
+          const idx = this.findRowIndexFromEvent_(e.target);
+          if (idx < 0) return;
+          batch(() => {
+            this.focusedIndex$.set(idx);
+            this.selectAtIndex_(idx, e);
+          });
+          this.refresh();
+        },
+        dblclick: (e) => {
+          const idx = this.findRowIndexFromEvent_(e.target);
+          if (idx < 0) return;
+          this.props_.onActivate?.(this.items_[idx], idx, e);
+        },
+      },
+    });
+
+    this.viewport = s.h(
+      "div",
+      {
+        id: `${this.listDomId_}-viewport`,
+        className: "embra-list-viewport",
+        attrs: { "data-embra-list-viewport": "" },
+        style: {
+          position: "relative",
+          width: "100%",
+          height: "100%",
+          overflowY: this.scrollMode_ === "virtual" ? "hidden" : "auto",
+          overflowX: "hidden",
+          scrollbarWidth: "none",
+        },
+        setup: (node, owner) => {
+          owner.use(
+            trackSize(node, (entry) => {
+              const h = Math.round(entry.contentRect.height);
+              if (h !== this.viewportHeight$_.peek()) {
+                this.viewportHeight$_.set(h);
+                this.updateDimensions_();
+                this.syncNativeScrollTop_(this.scrollTop$.peek());
+                this.refresh();
+              }
+            }),
+          );
+          owner.use(
+            listen(
+              node,
+              "scroll",
+              () => {
+                const physical = node.scrollTop;
+                if (Math.abs(physical - this.lastSyncedPhysicalTop_) < 1) return;
+                this.lastSyncedPhysicalTop_ = physical;
+                const logical = physicalToLogical(physical, this.compression$_.peek());
+                this.scrollable_.setPosition({ scrollTop: logical });
+                this.revealScrollbar_();
+              },
+              { passive: true },
+            ),
+          );
+          owner.use(listen(node, "wheel", this.handleWheel_, { passive: false }));
+        },
+      },
+      spacer,
+      this.rowsLayer_,
+    );
+
+    const vBar = s.h(
+      Scrollbar({
+        orientation: "vertical",
+        visibleSize$: this.viewportHeight$_,
+        scrollSize$: this.logicalHeight$,
+        scrollPosition$: this.scrollTop$,
+        visibility$: SCROLLBAR_VISIBILITY[scrollbarVisibility],
+        active$: derived([hovered$, this.scrolling$_], (h, sc) => h || sc),
+        size: scrollbarSize,
+        controlsId: `${this.listDomId_}-viewport`,
+        onScrollTo: this.scrollTo,
+        onWheel: this.handleWheel_,
+      }),
+    );
+
+    const topShadow = shadows
+      ? s.h("div", {
+          className: "embra-scroll-shadow embra-scroll-shadow-top",
+          attrs: {
+            "aria-hidden": "true",
+            "data-embra-scroll-shadow": "top",
+            "data-visible": derived(this.scrollTop$, (st) => (st > 0 ? "true" : "false")),
+          },
+          style: { position: "absolute", top: "0", left: "0", right: "0", pointerEvents: "none" },
+        })
+      : null;
+
+    s.use(
+      this.scrollTop$.subscribe(
+        (st) => {
+          if (this.scrollable_.state$.peek().inSmoothScrolling) {
+            this.syncNativeScrollTop_(st);
+          }
+          this.refresh();
+        },
+        { sync: true, immediate: false },
+      ),
+    );
+
+    try {
+      s.use(props.items$.subscribe(this.rebuildItems_, { sync: true }));
+    } catch (err) {
+      this.dispose();
+      throw err;
+    }
+
+    this.el = s.h(
+      "div",
+      {
+        id: this.listDomId_,
+        className: props.className ? `embra-list ${props.className}` : "embra-list",
+        tabIndex: 0,
+        attrs: {
+          role,
+          "aria-label": props.ariaLabel,
+          "aria-multiselectable": this.selectionMode_ === "multiple" ? "true" : undefined,
+          "aria-activedescendant": derived(this.focusedIndex$, (idx) =>
+            idx >= 0 ? `${this.listDomId_}-row-${idx}` : undefined,
+          ),
+          "data-embra-list": "",
+          "data-compressed": derived(this.compressed$, (c) => (c ? "true" : "false")),
+        },
+        style: {
+          position: "relative",
+          width: "100%",
+          height: "100%",
+          overflow: "hidden",
+          outline: "none",
+        },
+        on: {
+          pointerenter: () => hovered$.set(true),
+          pointerleave: () => hovered$.set(false),
+          keydown: (e) => {
+            const cur = this.focusedIndex$.peek();
+            if (this.props_.onKeyDown?.(e, cur)) return;
+            if (this.items_.length === 0) return;
+
+            const vh = this.viewportHeight$_.peek();
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              this.moveFocus_(cur < 0 ? 0 : cur + 1, e);
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              this.moveFocus_(cur <= 0 ? 0 : cur - 1, e);
+            } else if (e.key === "Home") {
+              e.preventDefault();
+              this.moveFocus_(0, e);
+            } else if (e.key === "End") {
+              e.preventDefault();
+              this.moveFocus_(this.items_.length - 1, e);
+            } else if (e.key === "PageDown") {
+              e.preventDefault();
+              const curPos = cur >= 0 ? this.rangeMap_.positionAt(cur) : this.scrollTop$.peek();
+              const next = Math.min(this.items_.length - 1, this.rangeMap_.indexAt(curPos + Math.max(1, vh)));
+              this.moveFocus_(next, e);
+            } else if (e.key === "PageUp") {
+              e.preventDefault();
+              const curPos = cur >= 0 ? this.rangeMap_.positionAt(cur) : this.scrollTop$.peek();
+              const next = Math.max(0, this.rangeMap_.indexAt(Math.max(0, curPos - Math.max(1, vh))));
+              this.moveFocus_(next, e);
+            } else if (e.key === "Enter" && cur >= 0 && cur < this.items_.length) {
+              e.preventDefault();
+              this.props_.onActivate?.(this.items_[cur], cur, e);
+            }
+          },
+        },
+      },
+      this.viewport,
+      topShadow,
+      vBar,
+    );
+  }
+
+  readonly scrollTo = (target: number, smooth?: boolean): void => {
+    this.scrollable_.setPosition({ scrollTop: target }, { smooth });
+    this.syncNativeScrollTop_(this.scrollable_.getPosition().scrollTop);
+    this.revealScrollbar_();
+  };
+
+  reveal(index: number, align: RevealAlign = "auto"): void {
+    if (index < 0 || index >= this.items_.length) return;
+    const vh = this.viewportHeight$_.peek();
+    if (vh <= 0) return;
+
+    const itemTop = this.rangeMap_.positionAt(index);
+    const itemHeight = this.rangeMap_.sizeAt(index);
+    const itemBottom = itemTop + itemHeight;
+    const currentTop = this.scrollTop$.peek();
+    const currentBottom = currentTop + vh;
+
+    let target: number | null = null;
+    if (align === "top") {
+      target = itemTop;
+    } else if (align === "bottom") {
+      target = itemBottom - vh;
+    } else if (align === "center") {
+      target = itemTop - (vh - itemHeight) / 2;
+    } else if (itemTop < currentTop) {
+      target = itemTop;
+    } else if (itemBottom > currentBottom) {
+      target = itemBottom - vh;
+    }
+
+    if (target !== null) {
+      this.scrollTo(target, false);
+    }
+  }
+
+  updateItemHeight(index: number, height: number): void {
+    if (index < 0 || index >= this.items_.length) return;
+    const prevHeight = this.rangeMap_.sizeAt(index);
+    if (prevHeight === height) return;
+
+    const currentTop = this.scrollTop$.peek();
+    const itemTop = this.rangeMap_.positionAt(index);
+    this.rangeMap_.setSize(index, height);
+    this.updateDimensions_();
+
+    // Keep viewport visually anchored if an item above the visible top changed size.
+    if (itemTop + prevHeight <= currentTop) {
+      this.scrollTo(currentTop + (height - prevHeight), false);
+    }
+    this.refresh();
+  }
+
+  setFocusedIndex(index: number): void {
+    const clamped = this.items_.length === 0 || index < 0 ? -1 : Math.min(index, this.items_.length - 1);
+    this.focusedIndex$.set(clamped);
+    this.refresh();
+  }
+
+  setSelection(keys: Iterable<VirtualListKey>): void {
+    this.selectedKeys$.set(new Set(keys));
+    this.refresh();
+  }
+
+  refresh(): void {
+    const vh = this.viewportHeight$_.peek();
+    const st = this.scrollTop$.peek();
+    const focusedIdx = this.focusedIndex$.peek();
+    const selected = this.selectedKeys$.peek();
+
+    let start = 0;
+    let end = 0;
+    if (this.items_.length > 0 && vh > 0) {
+      const vis = this.rangeMap_.range(st, st + vh);
+      start = Math.max(0, vis.start - this.overscan_);
+      end = Math.min(this.items_.length, vis.end + this.overscan_);
+    }
+
+    batch(() => {
+      this.pool_.transact(() => {
+        // Release rows outside the visible range or whose templateId changed
+        for (const [idx, handle] of this.rendered_) {
+          if (idx < start || idx >= end || this.getTemplateId_(this.items_[idx], idx) !== handle.templateId) {
+            this.rendered_.delete(idx);
+            this.pool_.release(handle);
+          }
+        }
+
+        // Acquire & position rows inside [start, end)
+        for (let i = start; i < end; i++) {
+          const item = this.items_[i];
+          let handle = this.rendered_.get(i);
+          if (!handle) {
+            this.pendingItem_ = item;
+            this.pendingIndex_ = i;
+            handle = this.pool_.acquire(this.getTemplateId_(item, i));
+            this.rendered_.set(i, handle);
+            if (!handle.connected) {
+              this.rowsLayer_.appendChild(handle.el);
+            }
+          }
+          this.applyRowWrapper_(handle, i, item, st, focusedIdx, selected);
+        }
+      });
+    });
+  }
+
+  dispose(): void {
+    this.rendered_.clear();
+    this.scope_.dispose();
+  }
+
+  resolveRenderer_(templateId: string): VirtualRowRenderer<T> {
+    const renderer = this.props_.templates?.[templateId] ?? this.props_.renderRow;
+    if (!renderer) {
+      throw new Error(`VirtualList: no renderer found for template "${templateId}"`);
+    }
+    return renderer;
+  }
+
+  revealScrollbar_(): void {
+    this.scrolling$_.set(true);
+    this.hideTimer_.use(timeout(() => this.scrolling$_.set(false), 800));
+  }
+
+  syncNativeScrollTop_(logicalTop: number): void {
+    const targetPhysical = Math.round(logicalToPhysical(logicalTop, this.compression$_.peek()));
+    this.lastSyncedPhysicalTop_ = targetPhysical;
+    if (Math.abs(this.viewport.scrollTop - targetPhysical) >= 1) {
+      this.viewport.scrollTop = targetPhysical;
+    }
+  }
+
+  applyRowWrapper_(
+    handle: TemplatePoolHandle<RowSlotData<T>>,
+    index: number,
+    item: T,
+    logicalScrollTop: number,
+    focusedIdx: number,
+    selected: ReadonlySet<VirtualListKey>,
+  ): void {
+    const top = this.rangeMap_.positionAt(index);
+    const height = this.rangeMap_.sizeAt(index);
+    const y = top - logicalScrollTop;
+    const rowEl = handle.el;
+    rowEl.id = `${this.listDomId_}-row-${index}`;
+    rowEl.style.height = `${height}px`;
+    rowEl.style.transform = `translate3d(0, ${y}px, 0)`;
+    rowEl.setAttribute("data-index", String(index));
+    rowEl.setAttribute("aria-setsize", String(this.items_.length));
+    rowEl.setAttribute("aria-posinset", String(index + 1));
+
+    const key = this.getKey_(item, index);
+    const data = handle.data;
+    data.item$.set(item);
+    data.index$.set(index);
+    data.focused$.set(index === focusedIdx);
+    data.selected$.set(selected.has(key));
+
+    if (this.props_.getRowAttrs) {
+      const attrs = this.props_.getRowAttrs(item, index, this.items_.length);
+      for (const oldKey of data.extraAttrKeys) {
+        if (!(oldKey in attrs) || attrs[oldKey] === undefined) {
+          rowEl.removeAttribute(oldKey);
+          data.extraAttrKeys.delete(oldKey);
+        }
+      }
+      for (const attrName in attrs) {
+        const val = attrs[attrName];
+        if (val !== undefined) {
+          rowEl.setAttribute(attrName, val);
+          data.extraAttrKeys.add(attrName);
+        }
+      }
+    }
+  }
+
+  updateDimensions_(): void {
+    const totalLogical = this.rangeMap_.totalSize + this.paddingBottom_;
+    const vh = this.viewportHeight$_.peek();
+    this.logicalHeight$.set(totalLogical);
+    this.scrollable_.setDimensions({ height: vh, scrollHeight: totalLogical });
+  }
+
+  selectAtIndex_(index: number, event: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean }): void {
+    if (this.selectionMode_ === "none" || index < 0 || index >= this.items_.length) return;
+    const key = this.getKey_(this.items_[index], index);
+
+    if (this.selectionMode_ === "single") {
+      this.anchorIndex_ = index;
+      this.selectedKeys$.set(new Set([key]));
+      return;
+    }
+
+    const next = new Set(this.selectedKeys$.peek());
+    if (event.shiftKey && this.anchorIndex_ >= 0) {
+      const from = Math.min(this.anchorIndex_, index);
+      const to = Math.max(this.anchorIndex_, index);
+      next.clear();
+      for (let i = from; i <= to; i++) {
+        next.add(this.getKey_(this.items_[i], i));
+      }
+    } else if (event.ctrlKey || event.metaKey) {
+      this.anchorIndex_ = index;
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+    } else {
+      this.anchorIndex_ = index;
+      next.clear();
+      next.add(key);
+    }
+    this.selectedKeys$.set(next);
+  }
+
+  findRowIndexFromEvent_(target: EventTarget | null): number {
+    let cur = target as HTMLElement | null;
+    while (cur && cur !== this.rowsLayer_) {
+      const attr = cur.getAttribute("data-index");
+      if (attr !== null) return Number(attr);
+      cur = cur.parentElement;
+    }
+    return -1;
+  }
+
+  moveFocus_(nextIndex: number, event: KeyboardEvent): void {
+    const clamped = Math.max(0, Math.min(nextIndex, this.items_.length - 1));
+    batch(() => {
+      this.focusedIndex$.set(clamped);
+      if (this.selectionMode_ !== "none") {
+        this.selectAtIndex_(clamped, event);
+      }
+    });
+    this.reveal(clamped, "auto");
+    this.refresh();
+  }
+
+  readonly rebuildItems_ = (nextItems: readonly T[]): void => {
+    this.items_ = nextItems;
+    const itemHeight = this.props_.itemHeight;
+    if (typeof itemHeight === "number") {
+      this.rangeMap_.resetUniform(nextItems.length, itemHeight);
+    } else {
+      const heights = new Array<number>(nextItems.length);
+      for (let i = 0; i < nextItems.length; i++) {
+        heights[i] = itemHeight(nextItems[i], i);
+      }
+      this.rangeMap_.splice(0, this.rangeMap_.count, heights);
+    }
+
+    if (this.focusedIndex$.peek() >= nextItems.length) {
+      this.focusedIndex$.set(nextItems.length - 1);
+    }
+
+    this.updateDimensions_();
+    this.syncNativeScrollTop_(this.scrollTop$.peek());
+    this.refresh();
+  };
+
+  readonly handleWheel_ = (e: WheelEvent): void => {
+    const m = this.compression$_.peek();
+    if ((this.scrollMode_ !== "virtual" && !m.compressed) || m.maxLogicalScroll === 0) return;
+    e.preventDefault();
+    const deltaY = e.deltaMode === 1 ? e.deltaY * 28 : e.deltaMode === 2 ? e.deltaY * m.viewportSize : e.deltaY;
+    this.scrollable_.scrollBy({ scrollTop: deltaY }, { smooth: this.smoothScrollDuration_ > 0 });
+    this.syncNativeScrollTop_(this.scrollable_.getPosition().scrollTop);
+    this.revealScrollbar_();
+  };
+}
+
 /**
- * High-performance virtualized list built on {@link RangeMap}, {@link TemplatePool},
- * {@link computeScrollCompression}, {@link createScrollable}, and {@link Scrollbar}.
+ * High-performance virtualized list built on {@link rangeMap}, {@link templatePool},
+ * {@link computeScrollCompression}, {@link scrollable}, and {@link Scrollbar}.
  *
  * Uses native 1:1 scrolling for normal lists and seamlessly engages compressed scrolling
  * when logical content height exceeds `maxPhysicalHeight` (supporting millions of rows).
  */
-export function VirtualList<T>(props: VirtualListProps<T>): VirtualListView {
-  const listDomId = `embra-vl-${++listIdSeq}`;
-  const selectionMode = props.selectionMode ?? "single";
-  const overscan = props.overscan ?? 4;
-  const paddingTop = props.paddingTop ?? 0;
-  const paddingBottom = props.paddingBottom ?? 0;
-  const scrollMode = props.scrollMode ?? "auto";
-  const smoothScrollDuration = props.smoothScrollDuration ?? 0;
-  const maxPhysicalHeight = props.maxPhysicalHeight ?? DEFAULT_MAX_PHYSICAL_SIZE;
-  const scrollbarVisibility = props.scrollbarVisibility ?? "auto";
-  const scrollbarSize = props.scrollbarSize ?? 10;
-  const shadows = props.shadows ?? true;
-  const role = props.role ?? "listbox";
-  const rowRole = props.rowRole ?? (role === "listbox" ? "option" : "listitem");
-  const getKey = props.getKey ?? ((_item: T, index: number) => index);
-  const getTemplateId = props.getTemplateId ?? (() => DEFAULT_TEMPLATE_ID);
-
-  let viewportEl!: HTMLDivElement;
-  let scrollTopSignal!: Readable<number>;
-  let logicalHeightSignal!: Readable<number>;
-  let compressedSignal!: Readable<boolean>;
-  let focusedIndexSignal!: Readable<number>;
-  let selectedKeysSignal!: Readable<ReadonlySet<VirtualListKey>>;
-  let scrollToFn!: (scrollTop: number, smooth?: boolean) => void;
-  let revealFn!: (index: number, align?: RevealAlign) => void;
-  let updateItemHeightFn!: (index: number, height: number) => void;
-  let setFocusedIndexFn!: (index: number) => void;
-  let setSelectionFn!: (keys: Iterable<VirtualListKey>) => void;
-  let refreshFn!: () => void;
-
-  const v = view(
-    (s) => {
-      const rangeMap = new RangeMap(paddingTop);
-      const viewportHeight$ = s.use(writable(props.initialHeight ?? 0));
-      const logicalHeight$ = s.use(writable(paddingTop + paddingBottom));
-      const focusedIndex$ = s.use(writable(-1));
-      const selectedKeys$ = s.use(writable<ReadonlySet<VirtualListKey>>(EMPTY_SET));
-      const hovered$ = s.use(writable(false));
-      const scrolling$ = s.use(writable(false));
-      const vis$ = s.use(writable<ScrollbarVisibility>(scrollbarVisibility));
-      const hideTimer = s.use(scopeOne());
-
-      const scrollable = s.use(
-        createScrollable({
-          forceIntegerValues: false,
-          smoothScrollDuration,
-        }),
-      );
-
-      const compression$ = derived([logicalHeight$, viewportHeight$], (lh, vh) =>
-        computeScrollCompression(lh, vh, maxPhysicalHeight),
-      );
-      const compressed$ = derived(compression$, (m) => m.compressed);
-      const scrollTop$ = scrollable.scrollTop$;
-
-      scrollTopSignal = scrollTop$;
-      logicalHeightSignal = logicalHeight$;
-      compressedSignal = compressed$;
-      focusedIndexSignal = focusedIndex$;
-      selectedKeysSignal = selectedKeys$;
-
-      let items: readonly T[] = [];
-      let anchorIndex = -1;
-      let lastSyncedPhysicalTop = 0;
-      let pendingItem!: T;
-      let pendingIndex = 0;
-
-      const rendered = new Map<number, TemplatePoolHandle<RowSlotData<T>>>();
-
-      const resolveRenderer = (templateId: string): VirtualRowRenderer<T> => {
-        const renderer = props.templates?.[templateId] ?? props.renderRow;
-        if (!renderer) {
-          throw new Error(`VirtualList: no renderer found for template "${templateId}"`);
-        }
-        return renderer;
-      };
-
-      const pool = s.use(
-        new TemplatePool<RowSlotData<T>>({
-          maxIdle: props.maxIdleTemplates ?? 16,
-          create: (templateId) => {
-            const rowScope = viewScope({ name: `VirtualRow:${templateId}` });
-            const item$ = rowScope.use(writable(pendingItem));
-            const index$ = rowScope.use(writable(pendingIndex));
-            const focused$ = rowScope.use(writable(false));
-            const selected$ = rowScope.use(writable(false));
-            const extraAttrKeys = new Set<string>();
-
-            const renderer = resolveRenderer(templateId);
-            let contentNode: Node;
-            try {
-              const built = renderer(rowScope, { item$, index$, focused$, selected$ });
-              contentNode = built instanceof Node ? built : rowScope.h(built);
-            } catch (err) {
-              rowScope.dispose();
-              throw err;
-            }
-
-            const wrapper = rowScope.h(
-              "div",
-              {
-                className: "embra-list-row",
-                attrs: {
-                  role: rowRole,
-                  "data-embra-list-row": "",
-                  "data-focused": derived(focused$, (f) => (f ? "true" : "false")),
-                  "data-selected": derived(selected$, (sel) => (sel ? "true" : "false")),
-                  "aria-selected":
-                    selectionMode === "none" ? undefined : derived(selected$, (sel) => (sel ? "true" : "false")),
-                },
-                style: {
-                  position: "absolute",
-                  top: "0",
-                  left: "0",
-                  right: "0",
-                  willChange: "transform",
-                  pointerEvents: "auto",
-                },
-              },
-              contentNode,
-            );
-
-            return {
-              el: wrapper,
-              data: { item$, index$, focused$, selected$, extraAttrKeys },
-              dispose: rowScope.dispose,
-            };
-          },
-        }),
-      );
-
-      let rowsLayer!: HTMLDivElement;
-
-      const revealScrollbar = () => {
-        scrolling$.set(true);
-        hideTimer.use(timeout(() => scrolling$.set(false), 800));
-      };
-
-      const useVirtualWheel = (m: ScrollCompressionMetrics): boolean => scrollMode === "virtual" || m.compressed;
-
-      const syncNativeScrollTop = (logicalTop: number) => {
-        const m = compression$.peek();
-        const targetPhysical = Math.round(logicalToPhysical(logicalTop, m));
-        lastSyncedPhysicalTop = targetPhysical;
-        if (Math.abs(viewportEl.scrollTop - targetPhysical) >= 1) {
-          viewportEl.scrollTop = targetPhysical;
-        }
-      };
-
-      const applyRowWrapper = (
-        handle: TemplatePoolHandle<RowSlotData<T>>,
-        index: number,
-        item: T,
-        logicalScrollTop: number,
-        focusedIdx: number,
-        selected: ReadonlySet<VirtualListKey>,
-      ) => {
-        const top = rangeMap.positionAt(index);
-        const height = rangeMap.sizeAt(index);
-        const y = top - logicalScrollTop;
-        const el = handle.el;
-        el.id = `${listDomId}-row-${index}`;
-        el.style.height = `${height}px`;
-        el.style.transform = `translate3d(0, ${y}px, 0)`;
-        el.setAttribute("data-index", String(index));
-        el.setAttribute("aria-setsize", String(items.length));
-        el.setAttribute("aria-posinset", String(index + 1));
-
-        const key = getKey(item, index);
-        const data = handle.data;
-        data.item$.set(item);
-        data.index$.set(index);
-        data.focused$.set(index === focusedIdx);
-        data.selected$.set(selected.has(key));
-
-        if (props.getRowAttrs) {
-          const attrs = props.getRowAttrs(item, index, items.length);
-          for (const oldKey of data.extraAttrKeys) {
-            if (!(oldKey in attrs) || attrs[oldKey] === undefined) {
-              el.removeAttribute(oldKey);
-              data.extraAttrKeys.delete(oldKey);
-            }
-          }
-          for (const attrName in attrs) {
-            const val = attrs[attrName];
-            if (val !== undefined) {
-              el.setAttribute(attrName, val);
-              data.extraAttrKeys.add(attrName);
-            }
-          }
-        }
-      };
-
-      const renderVisible = () => {
-        const vh = viewportHeight$.peek();
-        const st = scrollTop$.peek();
-        const focusedIdx = focusedIndex$.peek();
-        const selected = selectedKeys$.peek();
-
-        let start = 0;
-        let end = 0;
-        if (items.length > 0 && vh > 0) {
-          const vis = rangeMap.range(st, st + vh);
-          start = Math.max(0, vis.start - overscan);
-          end = Math.min(items.length, vis.end + overscan);
-        }
-
-        batch(() => {
-          pool.transact(() => {
-            // Release rows outside the visible range or whose templateId changed
-            for (const [idx, handle] of rendered) {
-              if (idx < start || idx >= end || getTemplateId(items[idx], idx) !== handle.templateId) {
-                rendered.delete(idx);
-                pool.release(handle);
-              }
-            }
-
-            // Acquire & position rows inside [start, end)
-            for (let i = start; i < end; i++) {
-              const item = items[i];
-              let handle = rendered.get(i);
-              if (!handle) {
-                pendingItem = item;
-                pendingIndex = i;
-                handle = pool.acquire(getTemplateId(item, i));
-                rendered.set(i, handle);
-                if (!handle.connected) {
-                  rowsLayer.appendChild(handle.el);
-                }
-              }
-              applyRowWrapper(handle, i, item, st, focusedIdx, selected);
-            }
-          });
-        });
-      };
-
-      const updateDimensions = () => {
-        const totalLogical = rangeMap.totalSize + paddingBottom;
-        const vh = viewportHeight$.peek();
-        logicalHeight$.set(totalLogical);
-        scrollable.setDimensions({ height: vh, scrollHeight: totalLogical });
-      };
-
-      const rebuildItems = (nextItems: readonly T[]) => {
-        items = nextItems;
-        if (typeof props.itemHeight === "number") {
-          rangeMap.resetUniform(nextItems.length, props.itemHeight);
-        } else {
-          const heights = new Array<number>(nextItems.length);
-          for (let i = 0; i < nextItems.length; i++) {
-            heights[i] = props.itemHeight(nextItems[i], i);
-          }
-          rangeMap.splice(0, rangeMap.count, heights);
-        }
-
-        if (focusedIndex$.peek() >= nextItems.length) {
-          focusedIndex$.set(nextItems.length - 1);
-        }
-
-        updateDimensions();
-        syncNativeScrollTop(scrollTop$.peek());
-        renderVisible();
-      };
-
-      const scrollToLogical = (target: number, smooth?: boolean) => {
-        scrollable.setPosition({ scrollTop: target }, { smooth });
-        syncNativeScrollTop(scrollable.getPosition().scrollTop);
-        revealScrollbar();
-      };
-
-      const reveal = (index: number, align: RevealAlign = "auto") => {
-        if (index < 0 || index >= items.length) return;
-        const vh = viewportHeight$.peek();
-        if (vh <= 0) return;
-
-        const itemTop = rangeMap.positionAt(index);
-        const itemHeight = rangeMap.sizeAt(index);
-        const itemBottom = itemTop + itemHeight;
-        const currentTop = scrollTop$.peek();
-        const currentBottom = currentTop + vh;
-
-        let target: number | null = null;
-        if (align === "top") {
-          target = itemTop;
-        } else if (align === "bottom") {
-          target = itemBottom - vh;
-        } else if (align === "center") {
-          target = itemTop - (vh - itemHeight) / 2;
-        } else if (itemTop < currentTop) {
-          target = itemTop;
-        } else if (itemBottom > currentBottom) {
-          target = itemBottom - vh;
-        }
-
-        if (target !== null) {
-          scrollToLogical(target, false);
-        }
-      };
-
-      const setFocusedIndex = (index: number) => {
-        const clamped = items.length === 0 || index < 0 ? -1 : Math.min(index, items.length - 1);
-        focusedIndex$.set(clamped);
-        renderVisible();
-      };
-
-      const setSelection = (keys: Iterable<VirtualListKey>) => {
-        selectedKeys$.set(new Set(keys));
-        renderVisible();
-      };
-
-      const selectAtIndex = (index: number, event: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean }) => {
-        if (selectionMode === "none" || index < 0 || index >= items.length) return;
-        const key = getKey(items[index], index);
-
-        if (selectionMode === "single") {
-          anchorIndex = index;
-          selectedKeys$.set(new Set([key]));
-          return;
-        }
-
-        const next = new Set(selectedKeys$.peek());
-        if (event.shiftKey && anchorIndex >= 0) {
-          const from = Math.min(anchorIndex, index);
-          const to = Math.max(anchorIndex, index);
-          next.clear();
-          for (let i = from; i <= to; i++) {
-            next.add(getKey(items[i], i));
-          }
-        } else if (event.ctrlKey || event.metaKey) {
-          anchorIndex = index;
-          if (next.has(key)) {
-            next.delete(key);
-          } else {
-            next.add(key);
-          }
-        } else {
-          anchorIndex = index;
-          next.clear();
-          next.add(key);
-        }
-        selectedKeys$.set(next);
-      };
-
-      const updateItemHeight = (index: number, height: number) => {
-        if (index < 0 || index >= items.length) return;
-        const prevHeight = rangeMap.sizeAt(index);
-        if (prevHeight === height) return;
-
-        const currentTop = scrollTop$.peek();
-        const itemTop = rangeMap.positionAt(index);
-        rangeMap.setSize(index, height);
-        updateDimensions();
-
-        // Keep viewport visually anchored if an item above the visible top changed size.
-        if (itemTop + prevHeight <= currentTop) {
-          scrollToLogical(currentTop + (height - prevHeight), false);
-        }
-        renderVisible();
-      };
-
-      scrollToFn = scrollToLogical;
-      revealFn = reveal;
-      updateItemHeightFn = updateItemHeight;
-      setFocusedIndexFn = setFocusedIndex;
-      setSelectionFn = setSelection;
-      refreshFn = renderVisible;
-
-      const spacer = s.h("div", {
-        className: "embra-list-spacer",
-        attrs: { "aria-hidden": "true", "data-embra-list-spacer": "" },
-        style: {
-          position: "absolute",
-          top: "0",
-          left: "0",
-          width: "1px",
-          height: derived(compression$, (m) => `${m.physicalSize}px`),
-          pointerEvents: "none",
-        },
-      });
-
-      const findRowIndexFromEvent = (target: EventTarget | null): number => {
-        let cur = target as HTMLElement | null;
-        while (cur && cur !== rowsLayer) {
-          const attr = cur.getAttribute("data-index");
-          if (attr !== null) return Number(attr);
-          cur = cur.parentElement;
-        }
-        return -1;
-      };
-
-      rowsLayer = s.h("div", {
-        className: "embra-list-rows",
-        attrs: { "data-embra-list-rows": "" },
-        style: {
-          position: "sticky",
-          top: "0",
-          left: "0",
-          width: "100%",
-          height: "100%",
-          overflow: "hidden",
-          contain: "strict",
-        },
-        on: {
-          click: (e) => {
-            const idx = findRowIndexFromEvent(e.target);
-            if (idx < 0) return;
-            batch(() => {
-              focusedIndex$.set(idx);
-              selectAtIndex(idx, e);
-            });
-            renderVisible();
-          },
-          dblclick: (e) => {
-            const idx = findRowIndexFromEvent(e.target);
-            if (idx < 0) return;
-            props.onActivate?.(items[idx], idx, e);
-          },
-        },
-      });
-
-      const handleWheel = (e: WheelEvent) => {
-        const m = compression$.peek();
-        if (!useVirtualWheel(m) || m.maxLogicalScroll === 0) return;
-        e.preventDefault();
-        const deltaY = e.deltaMode === 1 ? e.deltaY * 28 : e.deltaMode === 2 ? e.deltaY * m.viewportSize : e.deltaY;
-        scrollable.scrollBy({ scrollTop: deltaY }, { smooth: smoothScrollDuration > 0 });
-        syncNativeScrollTop(scrollable.getPosition().scrollTop);
-        revealScrollbar();
-      };
-
-      viewportEl = s.h(
-        "div",
-        {
-          id: `${listDomId}-viewport`,
-          className: "embra-list-viewport",
-          attrs: { "data-embra-list-viewport": "" },
-          style: {
-            position: "relative",
-            width: "100%",
-            height: "100%",
-            overflowY: scrollMode === "virtual" ? "hidden" : "auto",
-            overflowX: "hidden",
-            scrollbarWidth: "none",
-          },
-          setup: (node, owner) => {
-            owner.use(
-              trackSize(node, (entry) => {
-                const h = Math.round(entry.contentRect.height);
-                if (h !== viewportHeight$.peek()) {
-                  viewportHeight$.set(h);
-                  updateDimensions();
-                  syncNativeScrollTop(scrollTop$.peek());
-                  renderVisible();
-                }
-              }),
-            );
-            owner.use(
-              listen(
-                node,
-                "scroll",
-                () => {
-                  const physical = node.scrollTop;
-                  if (Math.abs(physical - lastSyncedPhysicalTop) < 1) return;
-                  lastSyncedPhysicalTop = physical;
-                  const m = compression$.peek();
-                  const logical = physicalToLogical(physical, m);
-                  scrollable.setPosition({ scrollTop: logical });
-                  revealScrollbar();
-                },
-                { passive: true },
-              ),
-            );
-            owner.use(listen(node, "wheel", handleWheel, { passive: false }));
-          },
-        },
-        spacer,
-        rowsLayer,
-      );
-
-      const vBar = s.h(
-        Scrollbar({
-          orientation: "vertical",
-          visibleSize$: viewportHeight$,
-          scrollSize$: logicalHeight$,
-          scrollPosition$: scrollTop$,
-          visibility$: vis$,
-          active$: derived([hovered$, scrolling$], (h, sc) => h || sc),
-          size: scrollbarSize,
-          controlsId: `${listDomId}-viewport`,
-          onScrollTo: (pos, smooth) => scrollToLogical(pos, smooth),
-          onWheel: handleWheel,
-        }),
-      );
-
-      const topShadow = shadows
-        ? s.h("div", {
-            className: "embra-scroll-shadow embra-scroll-shadow-top",
-            attrs: {
-              "aria-hidden": "true",
-              "data-embra-scroll-shadow": "top",
-              "data-visible": derived(scrollTop$, (st) => (st > 0 ? "true" : "false")),
-            },
-            style: { position: "absolute", top: "0", left: "0", right: "0", pointerEvents: "none" },
-          })
-        : null;
-
-      // Subscribe to scrollTop changes (including smooth animation ticks) -> renderVisible + sync native scroll
-      s.use(
-        scrollTop$.subscribe(
-          (st) => {
-            if (scrollable.state$.peek().inSmoothScrolling) {
-              syncNativeScrollTop(st);
-            }
-            renderVisible();
-          },
-          { sync: true, immediate: false },
-        ),
-      );
-
-      // Subscribe to reactive items$
-      s.use(
-        props.items$.subscribe(
-          (next) => {
-            rebuildItems(next);
-          },
-          { sync: true },
-        ),
-      );
-
-      const moveFocus = (nextIndex: number, event: KeyboardEvent) => {
-        const clamped = Math.max(0, Math.min(nextIndex, items.length - 1));
-        batch(() => {
-          focusedIndex$.set(clamped);
-          if (selectionMode !== "none") {
-            selectAtIndex(clamped, event);
-          }
-        });
-        reveal(clamped, "auto");
-        renderVisible();
-      };
-
-      return s.h(
-        "div",
-        {
-          id: listDomId,
-          className: props.className ? `embra-list ${props.className}` : "embra-list",
-          tabIndex: 0,
-          attrs: {
-            role,
-            "aria-label": props.ariaLabel,
-            "aria-multiselectable": selectionMode === "multiple" ? "true" : undefined,
-            "aria-activedescendant": derived(focusedIndex$, (idx) =>
-              idx >= 0 ? `${listDomId}-row-${idx}` : undefined,
-            ),
-            "data-embra-list": "",
-            "data-compressed": derived(compressed$, (c) => (c ? "true" : "false")),
-          },
-          style: {
-            position: "relative",
-            width: "100%",
-            height: "100%",
-            overflow: "hidden",
-            outline: "none",
-          },
-          on: {
-            pointerenter: () => hovered$.set(true),
-            pointerleave: () => hovered$.set(false),
-            keydown: (e) => {
-              const cur = focusedIndex$.peek();
-              if (props.onKeyDown?.(e, cur)) return;
-              if (items.length === 0) return;
-
-              const vh = viewportHeight$.peek();
-              if (e.key === "ArrowDown") {
-                e.preventDefault();
-                moveFocus(cur < 0 ? 0 : cur + 1, e);
-              } else if (e.key === "ArrowUp") {
-                e.preventDefault();
-                moveFocus(cur <= 0 ? 0 : cur - 1, e);
-              } else if (e.key === "Home") {
-                e.preventDefault();
-                moveFocus(0, e);
-              } else if (e.key === "End") {
-                e.preventDefault();
-                moveFocus(items.length - 1, e);
-              } else if (e.key === "PageDown") {
-                e.preventDefault();
-                const curPos = cur >= 0 ? rangeMap.positionAt(cur) : scrollTop$.peek();
-                const next = Math.min(items.length - 1, rangeMap.indexAt(curPos + Math.max(1, vh)));
-                moveFocus(next, e);
-              } else if (e.key === "PageUp") {
-                e.preventDefault();
-                const curPos = cur >= 0 ? rangeMap.positionAt(cur) : scrollTop$.peek();
-                const next = Math.max(0, rangeMap.indexAt(Math.max(0, curPos - Math.max(1, vh))));
-                moveFocus(next, e);
-              } else if (e.key === "Enter" && cur >= 0 && cur < items.length) {
-                e.preventDefault();
-                props.onActivate?.(items[cur], cur, e);
-              }
-            },
-          },
-        },
-        viewportEl,
-        topShadow,
-        vBar,
-      );
-    },
-    { name: "VirtualList" },
-  );
-
-  return {
-    el: v.el,
-    viewport: viewportEl,
-    scrollTop$: scrollTopSignal,
-    logicalHeight$: logicalHeightSignal,
-    compressed$: compressedSignal,
-    focusedIndex$: focusedIndexSignal,
-    selectedKeys$: selectedKeysSignal,
-    scrollTo: scrollToFn,
-    reveal: revealFn,
-    updateItemHeight: updateItemHeightFn,
-    setFocusedIndex: setFocusedIndexFn,
-    setSelection: setSelectionFn,
-    refresh: refreshFn,
-    dispose: v.dispose,
-  };
+export function VirtualList<T>(props: VirtualListProps<T>): VirtualList {
+  return new VirtualListImpl(props);
 }

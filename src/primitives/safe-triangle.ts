@@ -27,36 +27,40 @@ export function isPointInTriangle(
  * Grace corridor connecting a pointer origin to a floating target rectangle.
  * Prevents premature hover/submenu dismissal during diagonal pointer travel.
  */
-export class SafeTriangle {
-  readonly #ox: number;
-  readonly #oy: number;
-  readonly #left: number;
-  readonly #top: number;
-  readonly #right: number;
-  readonly #bottom: number;
+export interface SafeTriangle {
+  /** Return whether pointer `(x, y)` lies inside the target rect or its safe corridor. */
+  contains(x: number, y: number): boolean;
+}
+
+class SafeTriangleImpl implements SafeTriangle {
+  readonly ox_: number;
+  readonly oy_: number;
+  readonly left_: number;
+  readonly top_: number;
+  readonly right_: number;
+  readonly bottom_: number;
 
   constructor(originX: number, originY: number, target: Rect, slop = 0) {
-    this.#ox = originX;
-    this.#oy = originY;
-    this.#left = target.left - slop;
-    this.#top = target.top - slop;
-    this.#right = target.left + target.width + slop;
-    this.#bottom = target.top + target.height + slop;
+    this.ox_ = originX;
+    this.oy_ = originY;
+    this.left_ = target.left - slop;
+    this.top_ = target.top - slop;
+    this.right_ = target.left + target.width + slop;
+    this.bottom_ = target.top + target.height + slop;
   }
 
-  /** Return whether pointer `(x, y)` lies inside the target rect or its safe corridor. */
   contains(x: number, y: number): boolean {
-    const l = this.#left;
-    const t = this.#top;
-    const r = this.#right;
-    const b = this.#bottom;
+    const l = this.left_;
+    const t = this.top_;
+    const r = this.right_;
+    const b = this.bottom_;
 
     if (x >= l && x <= r && y >= t && y <= b) {
       return true;
     }
 
-    const ox = this.#ox;
-    const oy = this.#oy;
+    const ox = this.ox_;
+    const oy = this.oy_;
     // Clockwise perimeter edges (TL->TR, TR->BR, BR->BL, BL->TL) cover the exact convex hull with origin.
     return (
       isPointInTriangle(x, y, ox, oy, l, t, r, t) ||
@@ -65,4 +69,12 @@ export class SafeTriangle {
       isPointInTriangle(x, y, ox, oy, l, b, l, t)
     );
   }
+}
+
+/**
+ * Create a grace corridor connecting a pointer origin to a floating target rectangle.
+ * Prevents premature hover/submenu dismissal during diagonal pointer travel.
+ */
+export function safeTriangle(originX: number, originY: number, target: Rect, slop = 0): SafeTriangle {
+  return new SafeTriangleImpl(originX, originY, target, slop);
 }
