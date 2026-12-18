@@ -9,6 +9,9 @@
   "favicon": "./assets/logo.svg",
   "hideGenerator": true,
   "includeVersion": true,
+  "navigationLinks": {
+    "Stages": "https://embrajs.github.io/ui/stages/"
+  },
   "out": "docs",
   "externalSymbolLinkMappings": {
     "@embra/dom": {

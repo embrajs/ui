@@ -12,6 +12,7 @@ const app = createStageApp({
   brand: {
     title: "@embra/ui",
     logo: logoUrl,
+    href: "../",
   },
   stages,
   toolbar: {

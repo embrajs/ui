@@ -5,6 +5,7 @@ const repoRoot = fileURLToPath(new URL("../", import.meta.url));
 const embraRoot = fileURLToPath(new URL("../../", import.meta.url));
 
 export default defineConfig(({ command }) => ({
+  base: "./",
   server: {
     fs: {
       allow: [repoRoot, embraRoot],
@@ -32,7 +33,7 @@ export default defineConfig(({ command }) => ({
       }
     : {}),
   build: {
-    outDir: "../dist-stage",
+    outDir: "../docs/stages",
     emptyOutDir: true,
   },
 }));
