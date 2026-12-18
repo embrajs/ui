@@ -121,7 +121,7 @@ export interface TooltipOptions {
   /** Optional shared {@link HoverGroup} for instant warm handoff between sibling triggers. */
   readonly group?: HoverGroup;
   readonly className?: string;
-  readonly host?: HTMLElement;
+  readonly host?: Element | ShadowRoot;
 }
 
 /**
@@ -216,7 +216,7 @@ class TooltipImpl implements Tooltip {
         className: cx("embra-tooltip", opts.className),
         pointerEvents: interactive ? "auto" : "none",
         closeOnEscape: true,
-        closeOnOutsideClick: false,
+        closeOnOutsideClick: interactive,
         host: opts.host,
         onClose: this.close,
         render: this.render_,
@@ -288,7 +288,7 @@ class TooltipImpl implements Tooltip {
     }
 
     const tri = safeTriangle(e.clientX, e.clientY, getElementRect(this.overlay.el as HTMLDivElement), 6);
-    const win = this.el_.ownerDocument.defaultView as Window;
+    const win = this.el_.ownerDocument.defaultView ?? window;
     const corridor = scope([
       listen(win, "pointermove", (moveEvent) => {
         if (!tri.contains(moveEvent.clientX, moveEvent.clientY)) {
@@ -305,7 +305,7 @@ class TooltipImpl implements Tooltip {
     const target = this.el_;
     const opts = this.opts_;
     const interactive = opts.interactive ?? false;
-    const win = target.ownerDocument.defaultView as Window;
+    const win = target.ownerDocument.defaultView ?? window;
 
     addDescribedBy(target, this.id_);
     contentScope.use(() => removeDescribedBy(target, this.id_));
@@ -316,11 +316,13 @@ class TooltipImpl implements Tooltip {
       contentScope.use(listen(target, "pointerdown", this.close));
     }
 
+    let pointerInSurface = false;
+
     if (opts.openOnFocus ?? true) {
       contentScope.use(
         listen(target, "focusout", (e) => {
           const next = e.relatedTarget as Node | null;
-          if (interactive && next && surface.contains(next)) return;
+          if (interactive && (next ? surface.contains(next) : pointerInSurface)) return;
           this.close();
         }),
       );
@@ -328,13 +330,23 @@ class TooltipImpl implements Tooltip {
 
     if (interactive) {
       const cancelPending = () => this.slot_.flush();
-      contentScope.use(listen(surface, "pointerenter", cancelPending));
-      contentScope.use(listen(surface, "pointerleave", () => this.scheduleClose_()));
+      const enterSurface = () => {
+        pointerInSurface = true;
+        cancelPending();
+      };
+      contentScope.use(listen(surface, "pointerenter", enterSurface));
+      contentScope.use(listen(surface, "pointerdown", enterSurface));
+      contentScope.use(
+        listen(surface, "pointerleave", () => {
+          pointerInSurface = false;
+          this.scheduleClose_();
+        }),
+      );
       contentScope.use(listen(surface, "focusin", cancelPending));
       contentScope.use(
         listen(surface, "focusout", (e) => {
           const next = e.relatedTarget as Node | null;
-          if (next && (surface.contains(next) || target.contains(next))) return;
+          if (next ? surface.contains(next) || target.contains(next) : pointerInSurface) return;
           this.close();
         }),
       );

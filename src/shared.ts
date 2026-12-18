@@ -63,7 +63,7 @@ export function getElementRect(el: Element): Rect {
 }
 
 export function getViewportRect(doc: Document): Rect {
-  const win = doc.defaultView as Window;
+  const win = doc.defaultView ?? window;
   return {
     top: 0,
     left: 0,

@@ -54,8 +54,8 @@ export interface OverlayOptions {
   readonly trapFocus?: boolean;
   /** Restore focus to previously focused element when closed. Defaults to `false`. */
   readonly restoreFocus?: boolean;
-  /** Host element receiving the Top Layer node. Defaults to `document.body`. */
-  readonly host?: HTMLElement;
+  /** Host element or ShadowRoot receiving the Top Layer node. Defaults to the anchor's ShadowRoot or `document.body`. */
+  readonly host?: Element | ShadowRoot;
   /** Optional `id` on the overlay surface element. */
   readonly id?: string;
   readonly role?: AriaRole;
@@ -91,6 +91,24 @@ interface OpenSession {
   readonly size$_: Owned<Writable<Size>>;
   readonly anchor$_: Readable<Rect | null>;
   readonly anchorW$_?: Owned<Writable<Rect | null>>;
+}
+
+function getShadowRoot(node: Node | null): ShadowRoot | null {
+  const root = node?.getRootNode();
+  return root && root.nodeType === 11 && "host" in root ? (root as ShadowRoot) : null;
+}
+
+function collectClosedHosts(node: Node | null, hosts: Set<Element>): void {
+  let shadow = getShadowRoot(node);
+  while (shadow) {
+    if (shadow.mode === "closed") hosts.add(shadow.host);
+    shadow = getShadowRoot(shadow.host);
+  }
+}
+
+function resolveDefaultHost(anchor: HTMLElement | null): Element | ShadowRoot {
+  if (!anchor) return document.body;
+  return getShadowRoot(anchor) ?? anchor.ownerDocument.body;
 }
 
 function resolveAnchorRect(anchor: HTMLElement | (() => Rect | null)): Rect | null {
@@ -269,17 +287,16 @@ class OverlayImpl implements Overlay {
         },
       });
 
-      openScope.use(mount(surface, opts.render(openScope, surface)));
-
       const readableAnchor = isReadable<Rect | null>(opts.anchor);
       const elementAnchor = !readableAnchor && typeof opts.anchor !== "function" ? opts.anchor : null;
-      const host = opts.host ?? (elementAnchor ? elementAnchor.ownerDocument.body : document.body);
+      const host = opts.host ?? resolveDefaultHost(elementAnchor);
       openScope.use(mount(host, surface));
+      openScope.use(mount(surface, opts.render(openScope, surface)));
       showTopLayer(surface);
       openScope.use(() => hideTopLayer(surface));
 
       const doc = surface.ownerDocument;
-      const win = doc.defaultView as Window;
+      const win = doc.defaultView ?? window;
       const viewport$ = openScope.use(writable(getViewportRect(doc), { equal: sizeEqual }));
       const surfaceSize$ = openScope.use(writable<Size>(getElementSize(surface), { equal: sizeEqual }));
       const writableAnchor$ = readableAnchor
@@ -308,14 +325,14 @@ class OverlayImpl implements Overlay {
       let rafId = 0;
       const schedule = () => {
         if (rafId) return;
-        rafId = requestAnimationFrame(() => {
+        rafId = win.requestAnimationFrame(() => {
           rafId = 0;
           this.reposition();
         });
       };
       openScope.use(() => {
         if (rafId) {
-          cancelAnimationFrame(rafId);
+          win.cancelAnimationFrame(rafId);
           rafId = 0;
         }
       });
@@ -330,6 +347,21 @@ class OverlayImpl implements Overlay {
           );
         }
         openScope.use(listen(win, "scroll", schedule, { capture: true, passive: true }));
+        let cur: Node | null = elementAnchor;
+        while (cur) {
+          const slot = (cur as Element).assignedSlot;
+          if (slot) {
+            cur = slot;
+            continue;
+          }
+          const parent = cur.parentNode;
+          if (parent && parent.nodeType === 11 && "host" in parent) {
+            openScope.use(listen(parent, "scroll", schedule, { capture: true, passive: true }));
+            cur = (parent as ShadowRoot).host;
+          } else {
+            cur = parent;
+          }
+        }
       }
 
       if (opts.closeOnEscape ?? true) {
@@ -343,19 +375,62 @@ class OverlayImpl implements Overlay {
       }
 
       if (opts.closeOnOutsideClick ?? true) {
-        openScope.use(
-          listen(
-            doc,
-            "pointerdown",
-            (e) => {
-              const target = e.target as Node;
-              if (surface.contains(target)) return;
-              if (elementAnchor?.contains(target)) return;
-              opts.onClose?.("outside-click");
-            },
-            true,
-          ),
-        );
+        const closedHosts = new Set<Element>();
+        collectClosedHosts(surface, closedHosts);
+        collectClosedHosts(elementAnchor, closedHosts);
+
+        const isInside = (path: EventTarget[]) =>
+          path.includes(surface) || (elementAnchor !== null && path.includes(elementAnchor));
+
+        if (closedHosts.size === 0) {
+          openScope.use(
+            listen(
+              doc,
+              "pointerdown",
+              (e) => {
+                if (isInside(e.composedPath())) return;
+                opts.onClose?.("outside-click");
+              },
+              true,
+            ),
+          );
+        } else {
+          let insideEvent: Event | null = null;
+          const markInside = (e: Event) => {
+            insideEvent = e;
+          };
+          const hitsClosed = (path: EventTarget[]) => {
+            for (const h of closedHosts) {
+              if (path.includes(h)) return true;
+            }
+            return false;
+          };
+          openScope.use(listen(surface, "pointerdown", markInside, true));
+          if (elementAnchor) {
+            openScope.use(listen(elementAnchor, "pointerdown", markInside, true));
+          }
+          openScope.use(
+            listen(
+              doc,
+              "pointerdown",
+              (e) => {
+                const path = e.composedPath();
+                if (isInside(path) || hitsClosed(path)) return;
+                opts.onClose?.("outside-click");
+              },
+              true,
+            ),
+          );
+          openScope.use(
+            listen(doc, "pointerdown", (e) => {
+              const wasInside = insideEvent === e;
+              insideEvent = null;
+              if (!wasInside && hitsClosed(e.composedPath())) {
+                opts.onClose?.("outside-click");
+              }
+            }),
+          );
+        }
       }
 
       if (opts.trapFocus) {

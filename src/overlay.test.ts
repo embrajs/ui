@@ -498,4 +498,146 @@ describe("Overlay & Popover", () => {
 
     expect(report.total).toBe(0);
   });
+
+  it("mounts into the anchor's ShadowRoot by default, respects composedPath outside clicks, and handles detached documents", () => {
+    const report = trackLeaks(() => {
+      const hostEl = el("div");
+      document.body.append(hostEl);
+      const shadow = hostEl.attachShadow({ mode: "open" });
+      const scroller = el("div");
+      const anchor = el("button", "Shadow Trigger");
+      const outside = el("button", "Light Outside");
+      scroller.append(anchor);
+      shadow.append(scroller);
+      document.body.append(outside);
+      mockRect(anchor, { top: 60, left: 40, width: 80, height: 28 });
+
+      const pop = Popover({
+        trigger: anchor,
+        render: () => el("button", "Shadow Inner"),
+      });
+      pop.open();
+
+      const surface = pop.overlay.el as HTMLDivElement;
+      expect(surface.getRootNode()).toBe(shadow);
+      expect(shadow.contains(surface)).toBe(true);
+
+      // Scrolling a container inside the ShadowRoot (non-composed event) repositions the overlay
+      const rafSpy = vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+        cb(0);
+        return 1;
+      });
+      mockRect(anchor, { top: 120, left: 40, width: 80, height: 28 });
+      scroller.dispatchEvent(new Event("scroll"));
+      expect(pop.overlay.placement$.peek()?.top).toBe(154);
+      rafSpy.mockRestore();
+
+      // Clicking inside shadow surface or anchor must not close
+      surface.firstElementChild?.dispatchEvent(makePointerEvent("pointerdown"));
+      anchor.dispatchEvent(makePointerEvent("pointerdown"));
+      expect(pop.open$.peek()).toBe(true);
+
+      // Clicking light DOM outside closes
+      outside.dispatchEvent(makePointerEvent("pointerdown"));
+      expect(pop.open$.peek()).toBe(false);
+      pop.dispose();
+
+      // Light DOM anchor projected into a Shadow DOM scroller via <slot> still repositions on shadow scroll
+      const slotHost = el("div");
+      document.body.append(slotHost);
+      const slotShadow = slotHost.attachShadow({ mode: "open" });
+      const slotScroller = el("div");
+      const slotEl = document.createElement("slot");
+      slotScroller.append(slotEl);
+      slotShadow.append(slotScroller);
+      const slottedAnchor = el("button", "Slotted Trigger");
+      slotHost.append(slottedAnchor);
+      mockRect(slottedAnchor, { top: 40, left: 40, width: 80, height: 28 });
+
+      const slottedPop = Popover({
+        trigger: slottedAnchor,
+        render: () => el("div", "Slotted Content"),
+      });
+      slottedPop.open();
+      const slotRafSpy = vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+        cb(0);
+        return 1;
+      });
+      mockRect(slottedAnchor, { top: 100, left: 40, width: 80, height: 28 });
+      slotScroller.dispatchEvent(new Event("scroll"));
+      expect(slottedPop.overlay.placement$.peek()?.top).toBe(134);
+      slotRafSpy.mockRestore();
+      slottedPop.dispose();
+
+      // Closed ShadowRoot: composedPath() at document hides shadow internals, so inside clicks stay open
+      // while sibling clicks inside closed shadow and light DOM outside clicks still close
+      const closedHost = el("div");
+      document.body.append(closedHost);
+      const closedShadow = closedHost.attachShadow({ mode: "closed" });
+      const closedAnchor = el("button", "Closed Trigger");
+      const closedSibling = el("button", "Closed Sibling");
+      closedShadow.append(closedAnchor, closedSibling);
+      mockRect(closedAnchor, { top: 60, left: 40, width: 80, height: 28 });
+
+      const closedPop = Popover({
+        trigger: closedAnchor,
+        render: () => el("button", "Closed Inner"),
+      });
+      closedPop.open();
+      const closedSurface = closedPop.overlay.el as HTMLDivElement;
+      expect(closedSurface.getRootNode()).toBe(closedShadow);
+
+      // Inside closed surface & anchor stay open
+      closedSurface.firstElementChild?.dispatchEvent(makePointerEvent("pointerdown"));
+      closedAnchor.dispatchEvent(makePointerEvent("pointerdown"));
+      expect(closedPop.open$.peek()).toBe(true);
+
+      // Sibling inside same closed shadow closes
+      closedSibling.dispatchEvent(makePointerEvent("pointerdown"));
+      expect(closedPop.open$.peek()).toBe(false);
+
+      // Reopen -> clicking light DOM outside closes in capture phase
+      closedPop.open();
+      outside.dispatchEvent(makePointerEvent("pointerdown"));
+      expect(closedPop.open$.peek()).toBe(false);
+
+      // Reopen -> clicking closed host itself closes
+      closedPop.open();
+      closedHost.dispatchEvent(makePointerEvent("pointerdown"));
+      expect(closedPop.open$.peek()).toBe(false);
+      closedPop.dispose();
+
+      // Virtual rect anchor mounted inside closed shadow (elementAnchor === null)
+      const vOpen$ = writable(true);
+      const vOverlay = Overlay({
+        anchor: () => ({ top: 20, left: 20, width: 40, height: 20 }),
+        open$: vOpen$,
+        host: closedShadow,
+        onClose: () => vOpen$.set(false),
+        render: () => el("button", "Virtual Closed"),
+      });
+      vOverlay.el?.firstElementChild?.dispatchEvent(makePointerEvent("pointerdown"));
+      expect(vOpen$.peek()).toBe(true);
+      outside.dispatchEvent(makePointerEvent("pointerdown"));
+      expect(vOpen$.peek()).toBe(false);
+      vOverlay.dispose();
+      vOpen$.dispose();
+
+      // Detached HTMLDocument (defaultView === null) falls back to global window cleanly
+      const detached = document.implementation.createHTMLDocument("detached");
+      const detachedAnchor = detached.createElement("button");
+      detached.body.append(detachedAnchor);
+      const detachedOpen$ = writable(true);
+      const detachedOverlay = Overlay({
+        anchor: detachedAnchor,
+        open$: detachedOpen$,
+        render: () => detached.createElement("div"),
+      });
+      expect(detached.body.contains(detachedOverlay.el)).toBe(true);
+      detachedOverlay.dispose();
+      detachedOpen$.dispose();
+    });
+
+    expect(report.total).toBe(0);
+  });
 });

@@ -14,7 +14,7 @@ export interface PointerInit {
 }
 
 export function makePointerEvent(type: string, init: PointerInit = {}): PointerEvent {
-  const e = new Event(type, { bubbles: true, cancelable: true }) as PointerEvent;
+  const e = new Event(type, { bubbles: true, cancelable: true, composed: true }) as PointerEvent;
   Object.defineProperties(e, {
     pointerId: { value: init.pointerId ?? 1 },
     button: { value: init.button ?? 0 },

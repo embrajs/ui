@@ -140,23 +140,53 @@ describe("Tooltip & HoverGroup", () => {
       window.dispatchEvent(makePointerEvent("pointermove", { clientX: 85, clientY: 110 }));
       expect(tip.open$.peek()).toBe(true);
 
+      // Keyboard focus moving from trigger into overlay (while pointer is NOT in surface) keeps tooltip open
+      const insideBtn = surface.querySelector(".action") as HTMLElement;
+      trigger.dispatchEvent(new FocusEvent("focusout", { relatedTarget: insideBtn }));
+      expect(tip.open$.peek()).toBe(true);
+
       // Enters overlay -> clears pending corridor + fallback timer
       surface.dispatchEvent(new Event("pointerenter"));
       window.dispatchEvent(makePointerEvent("pointermove", { clientX: 120, clientY: 110 }));
       vi.advanceTimersByTime(500);
       expect(tip.open$.peek()).toBe(true);
 
-      // Focus moving from trigger into overlay keeps tooltip open
-      const insideBtn = surface.querySelector(".action") as HTMLElement;
-      trigger.dispatchEvent(new FocusEvent("focusout", { relatedTarget: insideBtn }));
+      // Clicking/selecting non-focusable text inside interactive surface blurs trigger with relatedTarget=null -> stays open!
+      surface.dispatchEvent(makePointerEvent("pointerdown"));
+      trigger.dispatchEvent(new FocusEvent("focusout", { relatedTarget: null }));
       expect(tip.open$.peek()).toBe(true);
 
+      // Clicking/selecting non-focusable text inside surface while focus was inside surface stays open
       surface.dispatchEvent(new FocusEvent("focusin"));
+      surface.dispatchEvent(new FocusEvent("focusout", { relatedTarget: null }));
+      expect(tip.open$.peek()).toBe(true);
+
       // Focus moving within overlay / back to trigger stays open
       surface.dispatchEvent(new FocusEvent("focusout", { relatedTarget: trigger }));
       expect(tip.open$.peek()).toBe(true);
-      // Focus leaving overlay to outside closes (closeDelay === 0)
-      surface.dispatchEvent(new FocusEvent("focusout", { relatedTarget: null }));
+
+      // Tabbing from trigger to an outside control closes even if pointer is over surface
+      const external = el("button", "External");
+      document.body.append(external);
+      trigger.dispatchEvent(new FocusEvent("focusout", { relatedTarget: external }));
+      expect(tip.open$.peek()).toBe(false);
+
+      // Reopen via keyboard focus -> Tabbing out of surface to outside control closes
+      tip.open();
+      const s2 = tip.overlay.el as HTMLDivElement;
+      s2.dispatchEvent(new FocusEvent("focusin"));
+      s2.dispatchEvent(new FocusEvent("focusout", { relatedTarget: external }));
+      expect(tip.open$.peek()).toBe(false);
+
+      // Reopen without pointer inside surface -> blur with relatedTarget=null closes
+      tip.open();
+      const s3 = tip.overlay.el as HTMLDivElement;
+      s3.dispatchEvent(new FocusEvent("focusout", { relatedTarget: null }));
+      expect(tip.open$.peek()).toBe(false);
+
+      // Clicking outside an interactive tooltip dismisses it
+      tip.open();
+      document.body.dispatchEvent(makePointerEvent("pointerdown"));
       expect(tip.open$.peek()).toBe(false);
 
       // Leaving trigger and moving OUTSIDE SafeTriangle closes
@@ -285,6 +315,42 @@ describe("Tooltip & HoverGroup", () => {
       expect(btn.getAttribute("aria-describedby")).toBeNull();
       broken.dispose();
       errGroup.dispose();
+    });
+
+    expect(report.total).toBe(0);
+  });
+
+  it("mounts inside ShadowRoot by default and handles detached documents cleanly", () => {
+    vi.useFakeTimers();
+    const report = trackLeaks(() => {
+      const hostEl = el("div");
+      document.body.append(hostEl);
+      const shadow = hostEl.attachShadow({ mode: "open" });
+      const trigger = el("button", "Info");
+      shadow.append(trigger);
+      mockRect(trigger, { top: 40, left: 40, width: 20, height: 20 });
+
+      const tip = Tooltip(trigger, { content: "Component intent", openDelay: 0 });
+      tip.open();
+      expect(tip.overlay.el?.getRootNode()).toBe(shadow);
+      expect(trigger.getAttribute("aria-describedby")).toBe(tip.overlay.el?.id);
+      tip.dispose();
+
+      // Detached HTMLDocument (defaultView === null) interactive leave fallback
+      const detached = document.implementation.createHTMLDocument("detached-tip");
+      const detachedBtn = detached.createElement("button");
+      detached.body.append(detachedBtn);
+      const detachedTip = Tooltip(detachedBtn, {
+        content: "Detached",
+        interactive: true,
+        openDelay: 0,
+        closeDelay: 50,
+      });
+      detachedTip.open();
+      detachedBtn.dispatchEvent(makePointerEvent("pointerleave", { clientX: 0, clientY: 0 }));
+      vi.advanceTimersByTime(300);
+      expect(detachedTip.open$.peek()).toBe(false);
+      detachedTip.dispose();
     });
 
     expect(report.total).toBe(0);
