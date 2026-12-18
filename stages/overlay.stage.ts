@@ -1,6 +1,6 @@
 import { view } from "@embra/dom";
 import { ctrl, defineStage } from "@embra/stage";
-import { createPopover } from "@embra/ui";
+import { Popover } from "@embra/ui";
 
 export default defineStage({
   title: "Overlays/Popover",
@@ -11,9 +11,9 @@ export default defineStage({
         side: ctrl.select(["bottom", "top", "left", "right"] as const, "bottom"),
         align: ctrl.select(["start", "center", "end"] as const, "start"),
         offset: ctrl.number(6, { min: 0, max: 20, step: 2 }),
-        trapFocus: ctrl.bool(true),
+        flip: ctrl.bool(true),
       },
-      render: ({ side, align, offset, trapFocus }) =>
+      render: ({ side, align, offset, flip }) =>
         view((s) => {
           // Intentionally wrap in an overflow:hidden box to prove Top Layer escapes clipping.
           const trigger = s.h(
@@ -27,12 +27,13 @@ export default defineStage({
           );
 
           const pop = s.use(
-            createPopover({
+            Popover({
               trigger,
-              side: side.peek(),
-              align: align.peek(),
-              offset: offset.peek(),
-              trapFocus: trapFocus.peek(),
+              side,
+              align,
+              offset,
+              flip,
+              trapFocus: true,
               restoreFocus: true,
               render: (os) =>
                 os.h(

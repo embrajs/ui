@@ -2,8 +2,8 @@ import { trackLeaks } from "@embra/disposable/debug";
 import { el, view } from "@embra/dom";
 import { flush, writable } from "@embra/reactivity";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { installMockResizeObserver, makePointerEvent } from "../test/helpers";
-import { attachTooltip, createHoverGroup } from "./tooltip";
+import { installMockResizeObserver, makePointerEvent, mockRect } from "../test/helpers";
+import { HoverGroup, Tooltip } from "./tooltip";
 
 let restoreRO: () => void;
 
@@ -17,17 +17,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function mockRect(node: Element, rect: { top: number; left: number; width: number; height: number }): void {
-  vi.spyOn(node, "getBoundingClientRect").mockReturnValue({
-    ...rect,
-    x: rect.left,
-    y: rect.top,
-    right: rect.left + rect.width,
-    bottom: rect.top + rect.height,
-    toJSON: () => {},
-  });
-}
-
 describe("Tooltip & HoverGroup", () => {
   it("opens after delay, wires aria-describedby, supports warm HoverGroup handoff, focus, and zero leaks", () => {
     vi.useFakeTimers();
@@ -38,11 +27,15 @@ describe("Tooltip & HoverGroup", () => {
       mockRect(btnA, { top: 100, left: 100, width: 60, height: 28 });
       mockRect(btnB, { top: 100, left: 170, width: 60, height: 28 });
 
-      const group = createHoverGroup({ openDelay: 300, closeDelay: 100, warmupTimeout: 250 });
+      const group = HoverGroup({ openDelay: 300, closeDelay: 100, warmupTimeout: 250 });
       const label$ = writable("Save file");
 
-      const tipA = attachTooltip(btnA, { content: label$, group, className: "custom-tip" });
-      const tipB = attachTooltip(btnB, { content: "Format document", group, showArrow: false });
+      const tipA = Tooltip(btnA, { content: label$, group, className: "custom-tip" });
+      const tipB = Tooltip(btnB, { content: "Format document", group, showArrow: false });
+
+      // Closed initially -> zero DOM surface created
+      expect(tipA.overlay.el).toBeNull();
+      expect(tipB.overlay.el).toBeNull();
 
       // Leave before openDelay cancels open
       btnA.dispatchEvent(new Event("pointerenter"));
@@ -56,8 +49,10 @@ describe("Tooltip & HoverGroup", () => {
       vi.advanceTimersByTime(300);
       flush();
       expect(tipA.open$.value).toBe(true);
+      expect(tipA.overlay.el).not.toBeNull();
+      const tipAEl = tipA.overlay.el as HTMLDivElement;
       expect(btnA.getAttribute("aria-describedby")).toContain("existing-desc");
-      expect(btnA.getAttribute("aria-describedby")).toContain(tipA.overlay.el.id);
+      expect(btnA.getAttribute("aria-describedby")).toContain(tipAEl.id);
 
       // Re-entering while already open cancels pending close timer
       btnA.dispatchEvent(new Event("pointerleave"));
@@ -69,9 +64,10 @@ describe("Tooltip & HoverGroup", () => {
       btnB.dispatchEvent(new Event("pointerenter"));
       flush();
       expect(tipA.open$.peek()).toBe(false);
+      expect(tipA.overlay.el).toBeNull();
       expect(tipB.open$.peek()).toBe(true);
       expect(btnA.getAttribute("aria-describedby")).toBe("existing-desc");
-      expect(btnB.getAttribute("aria-describedby")).toBe(tipB.overlay.el.id);
+      expect(btnB.getAttribute("aria-describedby")).toBe(tipB.overlay.el?.id);
 
       // Leaving B closes after closeDelay, and warm window expires after warmupTimeout
       btnB.dispatchEvent(new Event("pointerleave"));
@@ -119,7 +115,7 @@ describe("Tooltip & HoverGroup", () => {
       document.body.append(trigger);
       mockRect(trigger, { top: 100, left: 20, width: 50, height: 24 });
 
-      const tip = attachTooltip(trigger, {
+      const tip = Tooltip(trigger, {
         interactive: true,
         openDelay: 0,
         closeDelay: 0,
@@ -127,12 +123,12 @@ describe("Tooltip & HoverGroup", () => {
         content: () => view((sub) => sub.h("div", sub.h("button", { className: "action" }, "Copy"))),
       });
 
-      mockRect(tip.overlay.el, { top: 80, left: 100, width: 120, height: 60 });
-
       // Opens immediately (openDelay === 0)
       trigger.dispatchEvent(new Event("pointerenter"));
       flush();
       expect(tip.open$.peek()).toBe(true);
+      const surface = tip.overlay.el as HTMLDivElement;
+      mockRect(surface, { top: 80, left: 100, width: 120, height: 60 });
 
       // pointerdown on interactive trigger keeps it open
       trigger.dispatchEvent(new Event("pointerdown"));
@@ -144,44 +140,44 @@ describe("Tooltip & HoverGroup", () => {
       window.dispatchEvent(makePointerEvent("pointermove", { clientX: 85, clientY: 110 }));
       expect(tip.open$.peek()).toBe(true);
 
-      // Enters overlay -> pointerInOverlay keeps it open even past fallback timeout
-      tip.overlay.el.dispatchEvent(new Event("pointerenter"));
+      // Enters overlay -> clears pending corridor + fallback timer
+      surface.dispatchEvent(new Event("pointerenter"));
       window.dispatchEvent(makePointerEvent("pointermove", { clientX: 120, clientY: 110 }));
       vi.advanceTimersByTime(500);
       expect(tip.open$.peek()).toBe(true);
 
       // Focus moving from trigger into overlay keeps tooltip open
-      const insideBtn = tip.overlay.el.querySelector(".action") as HTMLElement;
+      const insideBtn = surface.querySelector(".action") as HTMLElement;
       trigger.dispatchEvent(new FocusEvent("focusout", { relatedTarget: insideBtn }));
       expect(tip.open$.peek()).toBe(true);
 
-      tip.overlay.el.dispatchEvent(new FocusEvent("focusin"));
-      // Focus moving within overlay stays open
-      tip.overlay.el.dispatchEvent(new FocusEvent("focusout", { relatedTarget: trigger }));
+      surface.dispatchEvent(new FocusEvent("focusin"));
+      // Focus moving within overlay / back to trigger stays open
+      surface.dispatchEvent(new FocusEvent("focusout", { relatedTarget: trigger }));
       expect(tip.open$.peek()).toBe(true);
       // Focus leaving overlay to outside closes (closeDelay === 0)
-      tip.overlay.el.dispatchEvent(new FocusEvent("focusout", { relatedTarget: null }));
+      surface.dispatchEvent(new FocusEvent("focusout", { relatedTarget: null }));
       expect(tip.open$.peek()).toBe(false);
 
       // Leaving trigger and moving OUTSIDE SafeTriangle closes
       tip.open();
-      flush();
+      mockRect(tip.overlay.el as HTMLDivElement, { top: 80, left: 100, width: 120, height: 60 });
       trigger.dispatchEvent(makePointerEvent("pointerleave", { clientX: 70, clientY: 112 }));
       window.dispatchEvent(makePointerEvent("pointermove", { clientX: 10, clientY: 10 }));
       expect(tip.open$.peek()).toBe(false);
 
       // Leaving trigger without moving triggers fallback timeout
       tip.open();
-      flush();
+      mockRect(tip.overlay.el as HTMLDivElement, { top: 80, left: 100, width: 120, height: 60 });
       trigger.dispatchEvent(makePointerEvent("pointerleave", { clientX: 70, clientY: 112 }));
       vi.advanceTimersByTime(300);
       expect(tip.open$.peek()).toBe(false);
 
       // Leaving overlay closes
       tip.open();
-      flush();
-      tip.overlay.el.dispatchEvent(new Event("pointerenter"));
-      tip.overlay.el.dispatchEvent(new Event("pointerleave"));
+      const reopenedSurface = tip.overlay.el as HTMLDivElement;
+      reopenedSurface.dispatchEvent(new Event("pointerenter"));
+      reopenedSurface.dispatchEvent(new Event("pointerleave"));
       expect(tip.open$.peek()).toBe(false);
 
       tip.dispose();
@@ -194,20 +190,24 @@ describe("Tooltip & HoverGroup", () => {
     const btn = el("button", "Short");
     document.body.append(btn);
 
-    const defaultGroup = createHoverGroup();
+    const defaultGroup = HoverGroup();
     expect(defaultGroup.openDelay).toBe(400);
     defaultGroup.dispose();
 
-    const group = createHoverGroup({ warmupTimeout: 0 });
-    const tip1 = attachTooltip(btn, "Simple tip");
+    const group = HoverGroup({ warmupTimeout: 0 });
+    const tip1 = Tooltip(btn, "Simple tip");
     tip1.open();
-    expect(tip1.overlay.el.textContent).toBe("Simple tip");
+    expect(tip1.overlay.el?.textContent).toBe("Simple tip");
+    // Escape dismisses via Overlay onClose
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(tip1.open$.peek()).toBe(false);
     // Window blur dismisses
+    tip1.open();
     window.dispatchEvent(new Event("blur"));
     expect(tip1.open$.peek()).toBe(false);
     tip1.dispose();
 
-    const tip2 = attachTooltip(btn, {
+    const tip2 = Tooltip(btn, {
       content: (s) => s.h("strong", "Bold"),
       openOnFocus: false,
       group,
@@ -215,17 +215,78 @@ describe("Tooltip & HoverGroup", () => {
     btn.dispatchEvent(new FocusEvent("focusin"));
     expect(tip2.open$.peek()).toBe(false);
     tip2.open();
+    const id = (tip2.overlay.el as HTMLDivElement).id;
     tip2.close();
-    expect(group._isWarm()).toBe(false);
+    // warmupTimeout: 0 -> next hover stays cold (does not open synchronously)
+    btn.dispatchEvent(new Event("pointerenter"));
+    expect(tip2.open$.peek()).toBe(false);
+    btn.dispatchEvent(new Event("pointerleave"));
 
     // Duplicate describedby token handling & missing attribute cleanup
-    btn.setAttribute("aria-describedby", tip2.overlay.el.id);
+    btn.setAttribute("aria-describedby", id);
     tip2.open();
-    expect(btn.getAttribute("aria-describedby")).toBe(tip2.overlay.el.id);
+    expect(btn.getAttribute("aria-describedby")).toBe(id);
     btn.removeAttribute("aria-describedby");
     tip2.close();
 
     tip2.dispose();
     group.dispose();
+  });
+
+  it("supports reactive showArrow$, disposed HoverGroup resilience, and render-throw rollback", () => {
+    const report = trackLeaks(() => {
+      const btn = el("button", "Reactive Arrow");
+      document.body.append(btn);
+      mockRect(btn, { top: 100, left: 100, width: 80, height: 30 });
+
+      const showArrow$ = writable(true);
+      const tip = Tooltip(btn, { content: "Tip", showArrow: showArrow$, side: "bottom" });
+      tip.open();
+      const surface = tip.overlay.el as HTMLDivElement;
+      expect(surface.querySelector("[data-embra-tooltip-arrow]")).not.toBeNull();
+      expect(tip.overlay.placement$.peek()?.top).toBe(138); // default 8px offset with arrow
+
+      // Toggling showArrow$ removes arrow and adjusts default offset (8 -> 6) without remounting
+      showArrow$.set(false);
+      flush();
+      expect(tip.overlay.el).toBe(surface);
+      expect(surface.querySelector("[data-embra-tooltip-arrow]")).toBeNull();
+      expect(tip.overlay.placement$.peek()?.top).toBe(136);
+
+      showArrow$.set(true);
+      flush();
+      expect(surface.querySelector("[data-embra-tooltip-arrow]")).not.toBeNull();
+      expect(tip.overlay.placement$.peek()?.top).toBe(138);
+      tip.dispose();
+      showArrow$.dispose();
+
+      // Disposing HoverGroup before Tooltip closes or reopens must not crash
+      const group = HoverGroup({ warmupTimeout: 200 });
+      const orphan = Tooltip(btn, { content: "Orphan", group });
+      orphan.open();
+      group.dispose();
+      expect(orphan.open$.peek()).toBe(false);
+      orphan.open();
+      expect(orphan.open$.peek()).toBe(true);
+      orphan.close();
+      expect(orphan.open$.peek()).toBe(false);
+      orphan.dispose();
+
+      // Render throw during open() rolls back open$, aria-describedby, and HoverGroup cleanly
+      const errGroup = HoverGroup();
+      const broken = Tooltip(btn, {
+        group: errGroup,
+        content: () => {
+          throw new Error("tip boom");
+        },
+      });
+      expect(() => broken.open()).toThrow("tip boom");
+      expect(broken.open$.peek()).toBe(false);
+      expect(btn.getAttribute("aria-describedby")).toBeNull();
+      broken.dispose();
+      errGroup.dispose();
+    });
+
+    expect(report.total).toBe(0);
   });
 });

@@ -2,6 +2,7 @@ import { type Disposer, scopeOne } from "@embra/disposable";
 import { listen, trackSize, type View, view } from "@embra/dom";
 import { batch, type Readable, type Writable, writable } from "@embra/reactivity";
 import { Sash, type SashDragEvent, type SashState } from "@embra/ui/primitives";
+import { clamp } from "./shared";
 
 /** Resize absorption priority when `proportionalLayout` is `false`. */
 export type SplitPriority = "low" | "normal" | "high";
@@ -95,10 +96,6 @@ interface DragState {
   alt: boolean;
   snapBefore: SnapLimit | undefined;
   snapAfter: SnapLimit | undefined;
-}
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(v, max));
 }
 
 function effMin(p: PaneRecord): number {

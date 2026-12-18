@@ -1,4 +1,4 @@
-import { type Disposer, scope } from "@embra/disposable";
+import { type IDisposable, scope } from "@embra/disposable";
 import { type Readable, writable } from "@embra/reactivity";
 
 /** Key identifying a tree node. */
@@ -68,7 +68,7 @@ function resolveFilterResult(result: TreeFilterResult): "visible" | "hidden" | "
  * Headless reactive tree model projecting nested {@link TreeItem} hierarchies into
  * flat visible rows (`visibleNodes$`) with expand/collapse persistence and recursive filtering.
  */
-export class TreeModel<T> {
+export class TreeModel<T> implements IDisposable {
   readonly #scope = scope({ name: "TreeModel" });
   readonly #collapseByDefault: boolean;
   readonly #collapsedState = new Map<TreeKey, boolean>();
@@ -81,8 +81,6 @@ export class TreeModel<T> {
 
   /** Reactive list of currently visible, revealed tree rows in display order. */
   readonly visibleNodes$: Readable<readonly FlatTreeNode<T>[]> = this.#visibleNodes$;
-  /** Dispose internal reactive state. */
-  readonly dispose: Disposer = this.#scope.dispose;
 
   constructor(options?: TreeModelOptions<T>) {
     this.#collapseByDefault = options?.collapseByDefault ?? false;
@@ -242,6 +240,11 @@ export class TreeModel<T> {
   getNode(key: TreeKey): FlatTreeNode<T> | undefined {
     const idx = this.#flatIndexByKey.get(key);
     return idx === undefined ? undefined : this.#visibleNodes$.peek()[idx];
+  }
+
+  /** Dispose internal reactive state. */
+  dispose(): void {
+    this.#scope.dispose();
   }
 
   #setAllCollapsed(collapsed: boolean): void {

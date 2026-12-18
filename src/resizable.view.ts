@@ -1,6 +1,7 @@
 import { type HChild, type View, view } from "@embra/dom";
 import { batch, derived, type Readable, writable } from "@embra/reactivity";
 import { Sash, type SashState, type Size } from "@embra/ui/primitives";
+import { clamp } from "./shared";
 
 /** Enabled resizable edges for {@link Resizable}. */
 export interface ResizableEdges {
@@ -39,10 +40,6 @@ export interface ResizableView extends View<HTMLDivElement> {
   readonly size$: Readable<Size>;
   setSize(width: number, height: number): void;
   setEdges(edges: ResizableEdges): void;
-}
-
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(v, max));
 }
 
 /**

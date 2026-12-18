@@ -1,12 +1,12 @@
 import { derived, writable } from "@embra/reactivity";
 import {
-  attachTooltip,
-  createHoverGroup,
-  createPopover,
+  HoverGroup,
   Overlay,
+  Popover,
   Resizable,
   ScrollArea,
   SplitView,
+  Tooltip,
   VirtualList,
   VirtualTree,
 } from "../dist/index.mjs";
@@ -110,14 +110,16 @@ const vt = VirtualTree({
 vt.dispose();
 
 const open$ = writable(false);
-const ov = Overlay({ anchor: host, open$, render: (s) => s.h("div", "hi") });
+const rect$ = writable<{ top: number; left: number; width: number; height: number } | null>(null);
+const side$ = writable<"top" | "bottom">("bottom");
+const ov = Overlay({ anchor: rect$, open$, side: side$, render: (s) => s.h("div", "hi") });
 ov.dispose();
 
-const pop = createPopover({ trigger: host, render: (s) => s.h("div", "pop") });
+const pop = Popover({ trigger: host, render: (s) => s.h("div", "pop") });
 pop.dispose();
 
-const group = createHoverGroup();
-const tip = attachTooltip(host, { content: "hello", group, interactive: true });
+const group = HoverGroup();
+const tip = Tooltip(host, { content: "hello", group, interactive: true });
 tip.dispose();
 group.dispose();
 

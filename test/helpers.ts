@@ -1,3 +1,6 @@
+import type { Rect } from "@embra/ui/primitives";
+import { vi } from "vitest";
+
 export interface PointerInit {
   pointerId?: number;
   button?: number;
@@ -87,4 +90,15 @@ export function installMockResizeObserver(): () => void {
     MockResizeObserver.instances = [];
     globalThis.ResizeObserver = original;
   };
+}
+
+export function mockRect(node: Element, rect: Rect): void {
+  vi.spyOn(node, "getBoundingClientRect").mockReturnValue({
+    ...rect,
+    x: rect.left,
+    y: rect.top,
+    right: rect.left + rect.width,
+    bottom: rect.top + rect.height,
+    toJSON: () => {},
+  });
 }

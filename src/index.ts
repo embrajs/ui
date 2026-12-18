@@ -1,13 +1,11 @@
 export {
-  createPopover,
   Overlay,
   type OverlayAnchor,
   type OverlayCloseReason,
-  type OverlayProps,
-  type OverlayView,
-  type PopoverController,
-  type PopoverProps,
-} from "./overlay.view";
+  type OverlayOptions,
+  Popover,
+  type PopoverOptions,
+} from "./overlay";
 export {
   Resizable,
   type ResizableChangeEvent,
@@ -24,12 +22,10 @@ export {
   type SplitViewProps,
 } from "./split-view.view";
 export {
-  attachTooltip,
-  createHoverGroup,
-  type HoverGroup,
+  HoverGroup,
   type HoverGroupOptions,
+  Tooltip,
   type TooltipContent,
-  type TooltipHandle,
   type TooltipOptions,
 } from "./tooltip";
 export {

@@ -1,13 +1,14 @@
-import { type Disposer, type IDisposable, scope, scopeOne, timeout } from "@embra/disposable";
-import { listen, type View, type ViewScope } from "@embra/dom";
-import { type Readable, writable } from "@embra/reactivity";
+import { type IDisposable, type ScopeOne, scope, scopeOne, timeout } from "@embra/disposable";
+import { el, listen, type MountTarget, mount, type ViewScope, when } from "@embra/dom";
+import { derived, isReadable, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 import { type PlacementAlign, type PlacementSide, SafeTriangle } from "@embra/ui/primitives";
-import { Overlay, type OverlayView } from "./overlay.view";
+import { Overlay } from "./overlay";
+import { getElementRect } from "./shared";
 
-/** Content accepted by {@link attachTooltip}. */
-export type TooltipContent = string | Readable<string> | ((s: ViewScope) => Node | View<Node>);
+/** Content accepted by {@link Tooltip}. */
+export type TooltipContent = string | Readable<string> | ((s: ViewScope) => MountTarget);
 
-/** Options for {@link createHoverGroup}. */
+/** Options for {@link HoverGroup}. */
 export interface HoverGroupOptions {
   /** Delay before opening the first tooltip in the group (ms). Defaults to `400`. */
   readonly openDelay?: number;
@@ -17,88 +18,96 @@ export interface HoverGroupOptions {
   readonly warmupTimeout?: number;
 }
 
-/** Coordinator sharing warm-open state across a group of tooltips (like VS Code `groupId`). */
+/**
+ * Coordinator sharing warm-open state across sibling {@link Tooltip} instances
+ * so moving between adjacent triggers skips `openDelay` while warm.
+ */
 export interface HoverGroup extends IDisposable {
   readonly openDelay: number;
   readonly closeDelay: number;
   /** Close any active tooltip in the group immediately. */
   hideAll(): void;
-  /** @internal */
-  readonly _registerActive: (closeFn: () => void) => void;
-  /** @internal */
-  readonly _notifyClosed: (closeFn: () => void) => void;
-  /** @internal */
-  readonly _isWarm: () => boolean;
+}
+
+class HoverGroupImpl implements HoverGroup {
+  readonly openDelay: number;
+  readonly closeDelay: number;
+
+  readonly scope_ = scope();
+  readonly warmTimer_: ScopeOne;
+  readonly warmupTimeout_: number;
+  active_: Tooltip | null = null;
+  warm_ = false;
+
+  constructor(options?: HoverGroupOptions) {
+    this.warmTimer_ = this.scope_.use(scopeOne());
+    this.openDelay = options?.openDelay ?? 400;
+    this.closeDelay = options?.closeDelay ?? 120;
+    this.warmupTimeout_ = options?.warmupTimeout ?? 300;
+    this.scope_.use(() => {
+      this.warm_ = false;
+      this.hideAll();
+    });
+  }
+
+  hideAll(): void {
+    const active = this.active_;
+    this.active_ = null;
+    active?.close();
+  }
+
+  dispose(): void {
+    this.scope_.dispose();
+  }
+
+  activate_(tip: Tooltip): void {
+    if (this.scope_.disposed) return;
+    if (this.active_ && this.active_ !== tip) {
+      this.active_.close();
+    }
+    this.active_ = tip;
+    this.warmTimer_.flush();
+    this.warm_ = true;
+  }
+
+  deactivate_(tip: Tooltip): void {
+    if (this.active_ === tip) {
+      this.active_ = null;
+    }
+    if (this.scope_.disposed) return;
+    if (this.warmupTimeout_ > 0) {
+      this.warm_ = true;
+      this.warmTimer_.use(
+        timeout(() => {
+          this.warm_ = false;
+        }, this.warmupTimeout_),
+      );
+    } else {
+      this.warm_ = false;
+    }
+  }
 }
 
 /**
- * Create a hover group so moving between adjacent triggers skips `openDelay` while warm,
- * ensuring only one tooltip in the group is visible at a time.
+ * Create a hover group sharing warm-open state across sibling {@link Tooltip} instances
+ * so moving between adjacent triggers skips `openDelay` while warm.
  */
-export function createHoverGroup(options?: HoverGroupOptions): HoverGroup {
-  const s = scope({ name: "HoverGroup" });
-  const openDelay = options?.openDelay ?? 400;
-  const closeDelay = options?.closeDelay ?? 120;
-  const warmupTimeout = options?.warmupTimeout ?? 300;
-  const warmTimer = s.use(scopeOne());
-
-  let activeClose: (() => void) | null = null;
-  let warm = false;
-
-  const hideAll = () => {
-    const fn = activeClose;
-    activeClose = null;
-    fn?.();
-  };
-
-  s.use(hideAll);
-
-  return {
-    openDelay,
-    closeDelay,
-    hideAll,
-    _registerActive(closeFn) {
-      if (activeClose && activeClose !== closeFn) {
-        activeClose();
-      }
-      activeClose = closeFn;
-      warmTimer.flush();
-      warm = true;
-    },
-    _notifyClosed(closeFn) {
-      if (activeClose === closeFn) {
-        activeClose = null;
-      }
-      if (warmupTimeout > 0) {
-        warm = true;
-        warmTimer.use(
-          timeout(() => {
-            warm = false;
-          }, warmupTimeout),
-        );
-      } else {
-        warm = false;
-      }
-    },
-    _isWarm() {
-      return warm;
-    },
-    dispose: s.dispose,
-  };
+export function HoverGroup(options?: HoverGroupOptions): HoverGroup {
+  return new HoverGroupImpl(options);
 }
 
-/** Options for {@link attachTooltip}. */
+/** Options for {@link Tooltip}. */
 export interface TooltipOptions {
   /** Plain text, reactive string, or rich view factory rendered inside the tooltip. */
   readonly content: TooltipContent;
   /** Preferred side relative to trigger. Defaults to `"top"`. */
-  readonly side?: PlacementSide;
+  readonly side?: PlacementSide | Readable<PlacementSide>;
   /** Cross-axis alignment. Defaults to `"center"`. */
-  readonly align?: PlacementAlign;
+  readonly align?: PlacementAlign | Readable<PlacementAlign>;
   /** Gap in pixels between trigger and tooltip. Defaults to `8` when `showArrow` is true, `6` otherwise. */
-  readonly offset?: number;
+  readonly offset?: number | Readable<number>;
   /** Viewport edge margin in pixels. Defaults to `8`. */
-  readonly padding?: number;
+  readonly padding?: number | Readable<number>;
   /** Open delay in milliseconds (defaults to group's `openDelay` or `400`). */
   readonly openDelay?: number;
   /** Close delay in milliseconds (defaults to group's `closeDelay` or `120`). */
@@ -106,7 +115,7 @@ export interface TooltipOptions {
   /** Allow hovering/focusing inside the tooltip using a {@link SafeTriangle} pointer corridor. Defaults to `false`. */
   readonly interactive?: boolean;
   /** Render a directional pointer arrow inside the tooltip. Defaults to `true`. */
-  readonly showArrow?: boolean;
+  readonly showArrow?: boolean | Readable<boolean>;
   /** Open when the trigger receives keyboard focus. Defaults to `true`. */
   readonly openOnFocus?: boolean;
   /** Optional shared {@link HoverGroup} for instant warm handoff between sibling triggers. */
@@ -115,241 +124,252 @@ export interface TooltipOptions {
   readonly host?: HTMLElement;
 }
 
-/** Disposable controller returned by {@link attachTooltip}. */
-export interface TooltipHandle extends IDisposable {
+/**
+ * Top Layer tooltip / interactive hover card attached to a native DOM element.
+ */
+export interface Tooltip extends IDisposable {
   readonly open$: Readable<boolean>;
-  readonly overlay: OverlayView;
+  readonly overlay: Overlay;
   open(): void;
   close(): void;
-  readonly dispose: Disposer;
 }
 
 let tooltipIdSeq = 0;
 
-function addDescribedBy(el: HTMLElement, id: string): void {
-  const cur = el.getAttribute("aria-describedby");
+function addDescribedBy(node: HTMLElement, id: string): void {
+  const cur = node.getAttribute("aria-describedby");
   if (!cur) {
-    el.setAttribute("aria-describedby", id);
+    node.setAttribute("aria-describedby", id);
     return;
   }
-  const tokens = cur.split(/\s+/);
-  if (!tokens.includes(id)) {
-    el.setAttribute("aria-describedby", `${cur} ${id}`);
+  if (!cur.split(/\s+/).includes(id)) {
+    node.setAttribute("aria-describedby", `${cur} ${id}`);
   }
 }
 
-function removeDescribedBy(el: HTMLElement, id: string): void {
-  const cur = el.getAttribute("aria-describedby");
+function removeDescribedBy(node: HTMLElement, id: string): void {
+  const cur = node.getAttribute("aria-describedby");
   if (!cur) return;
   const next = cur
     .split(/\s+/)
     .filter((t) => t && t !== id)
     .join(" ");
   if (next) {
-    el.setAttribute("aria-describedby", next);
+    node.setAttribute("aria-describedby", next);
   } else {
-    el.removeAttribute("aria-describedby");
+    node.removeAttribute("aria-describedby");
   }
 }
 
-/**
- * Attach a Top Layer tooltip / interactive hover card to any native DOM element.
- *
- * Supports warm {@link HoverGroup} coordination, {@link SafeTriangle} diagonal hover corridors,
- * keyboard focus & Escape dismissal, and automatic `aria-describedby` wiring.
- */
-export function attachTooltip(target: HTMLElement, input: TooltipContent | TooltipOptions): TooltipHandle {
-  const opts: TooltipOptions =
-    typeof input === "object" && input !== null && "content" in input ? input : { content: input };
+function createArrow(): HTMLSpanElement {
+  return el("span", {
+    className: "embra-tooltip-arrow",
+    attrs: { "aria-hidden": "true", "data-embra-tooltip-arrow": "" },
+  });
+}
 
-  const s = scope({ name: "Tooltip" });
-  const tooltipId = `embra-tooltip-${++tooltipIdSeq}`;
-  const open$ = s.use(writable(false));
-  const timer = s.use(scopeOne());
-  const triangleSlot = s.use(scopeOne());
+class TooltipImpl implements Tooltip {
+  readonly open$: Owned<Writable<boolean>>;
+  readonly overlay: Overlay;
 
-  const interactive = opts.interactive ?? false;
-  const showArrow = opts.showArrow ?? true;
-  const openOnFocus = opts.openOnFocus ?? true;
-  const openDelay = opts.openDelay ?? opts.group?.openDelay ?? 400;
-  const closeDelay = opts.closeDelay ?? opts.group?.closeDelay ?? 120;
+  readonly scope_ = scope();
+  readonly target_: HTMLElement;
+  readonly id_: string;
+  readonly opts_: TooltipOptions;
+  readonly group_: HoverGroupImpl | undefined;
+  readonly pending_: ScopeOne;
+  readonly openDelay_: number;
+  readonly closeDelay_: number;
 
-  const closeImmediate = () => {
-    timer.flush();
-    triangleSlot.flush();
-    if (!open$.peek()) return;
-    open$.set(false);
-    removeDescribedBy(target, tooltipId);
-    opts.group?._notifyClosed(closeImmediate);
-  };
+  constructor(target: HTMLElement, input: TooltipContent | TooltipOptions) {
+    const opts: TooltipOptions =
+      typeof input === "object" && input !== null && "content" in input ? input : { content: input };
 
-  const openImmediate = () => {
-    timer.flush();
-    triangleSlot.flush();
-    opts.group?._registerActive(closeImmediate);
-    if (open$.peek()) return;
-    open$.set(true);
-    addDescribedBy(target, tooltipId);
-  };
+    this.target_ = target;
+    this.id_ = `embra-tooltip-${++tooltipIdSeq}`;
+    this.opts_ = opts;
+    this.group_ = opts.group as HoverGroupImpl | undefined;
+    this.openDelay_ = opts.openDelay ?? opts.group?.openDelay ?? 400;
+    this.closeDelay_ = opts.closeDelay ?? opts.group?.closeDelay ?? 120;
+    this.open$ = this.scope_.use(writable(false));
+    this.pending_ = this.scope_.use(scopeOne());
 
-  const scheduleOpen = () => {
-    triangleSlot.flush();
-    if (open$.peek()) {
-      timer.flush();
-      return;
-    }
-    const delay = opts.group?._isWarm() ? 0 : openDelay;
-    if (delay <= 0) {
-      openImmediate();
-    } else {
-      timer.use(timeout(openImmediate, delay));
-    }
-  };
+    const interactive = opts.interactive ?? false;
+    const offset =
+      opts.offset ??
+      (isReadable(opts.showArrow)
+        ? this.scope_.use(derived(opts.showArrow, (show) => (show ? 8 : 6)))
+        : (opts.showArrow ?? true)
+          ? 8
+          : 6);
 
-  const scheduleClose = () => {
-    timer.flush();
-    if (closeDelay <= 0) {
-      closeImmediate();
-    } else {
-      timer.use(timeout(closeImmediate, closeDelay));
-    }
-  };
-
-  const overlay = s.use(
-    Overlay({
-      id: tooltipId,
-      anchor: target,
-      open$,
-      side: opts.side ?? "top",
-      align: opts.align ?? "center",
-      offset: opts.offset ?? (showArrow ? 8 : 6),
-      padding: opts.padding ?? 8,
-      role: "tooltip",
-      className: opts.className ? `embra-tooltip ${opts.className}` : "embra-tooltip",
-      pointerEvents: interactive ? "auto" : "none",
-      closeOnEscape: true,
-      closeOnOutsideClick: false,
-      host: opts.host,
-      onClose: closeImmediate,
-      render: (contentScope) => {
-        const arrow = showArrow
-          ? contentScope.h("span", {
-              className: "embra-tooltip-arrow",
-              attrs: { "aria-hidden": "true", "data-embra-tooltip-arrow": "" },
-            })
-          : null;
-
-        let body: Node;
-        if (typeof opts.content === "function") {
-          const built = opts.content(contentScope);
-          body = built instanceof Node ? built : contentScope.h(built);
-        } else {
-          body = contentScope.h("span", { className: "embra-tooltip-text" }, opts.content);
-        }
-
-        if (interactive) {
-          contentScope.use(
-            listen(overlay.el, "pointerenter", () => {
-              timer.flush();
-              triangleSlot.flush();
-            }),
-          );
-          contentScope.use(
-            listen(overlay.el, "pointerleave", () => {
-              scheduleClose();
-            }),
-          );
-          contentScope.use(
-            listen(overlay.el, "focusin", () => {
-              timer.flush();
-            }),
-          );
-          contentScope.use(
-            listen(overlay.el, "focusout", (e) => {
-              const next = e.relatedTarget as Node | null;
-              if (next && (overlay.el.contains(next) || target.contains(next))) return;
-              scheduleClose();
-            }),
-          );
-        }
-
-        const bodyEl = contentScope.h(
-          "div",
-          {
-            className: "embra-tooltip-body",
-            attrs: { "data-embra-tooltip-body": "" },
-          },
-          body,
-        );
-        if (!arrow) return bodyEl;
-        const frag = target.ownerDocument.createDocumentFragment();
-        frag.append(arrow, bodyEl);
-        return frag;
-      },
-    }),
-  );
-
-  const win = target.ownerDocument.defaultView as Window;
-
-  s.use(listen(target, "pointerenter", scheduleOpen));
-  s.use(
-    listen(target, "pointerleave", (e) => {
-      if (!open$.peek()) {
-        timer.flush();
-        return;
-      }
-      if (!interactive) {
-        scheduleClose();
-        return;
-      }
-
-      const rect = overlay.el.getBoundingClientRect();
-      const tri = new SafeTriangle(
-        e.clientX,
-        e.clientY,
-        { top: rect.top, left: rect.left, width: rect.width, height: rect.height },
-        6,
-      );
-      triangleSlot.use(
-        listen(win, "pointermove", (moveEvent) => {
-          if (!tri.contains(moveEvent.clientX, moveEvent.clientY)) {
-            triangleSlot.flush();
-            scheduleClose();
-          }
-        }),
-      );
-      // Fallback close if the pointer leaves the window without moving further
-      timer.use(timeout(closeImmediate, Math.max(closeDelay, 250)));
-    }),
-  );
-
-  s.use(
-    listen(target, "pointerdown", () => {
-      if (!interactive) {
-        closeImmediate();
-      }
-    }),
-  );
-
-  if (openOnFocus) {
-    s.use(listen(target, "focusin", openImmediate));
-    s.use(
-      listen(target, "focusout", (e) => {
-        const next = e.relatedTarget as Node | null;
-        if (interactive && next && overlay.el.contains(next)) return;
-        closeImmediate();
+    this.overlay = this.scope_.use(
+      Overlay({
+        id: this.id_,
+        anchor: target,
+        open$: this.open$,
+        side: opts.side ?? "top",
+        align: opts.align ?? "center",
+        offset,
+        padding: opts.padding ?? 8,
+        role: "tooltip",
+        className: opts.className ? `embra-tooltip ${opts.className}` : "embra-tooltip",
+        pointerEvents: interactive ? "auto" : "none",
+        closeOnEscape: true,
+        closeOnOutsideClick: false,
+        host: opts.host,
+        onClose: this.close,
+        render: this.render_,
       }),
     );
+
+    this.scope_.use(listen(target, "pointerenter", this.scheduleOpen_));
+    this.scope_.use(listen(target, "pointerleave", this.onTargetLeave_));
+
+    if (opts.openOnFocus ?? true) {
+      this.scope_.use(listen(target, "focusin", this.open));
+    }
+
+    this.scope_.use(this.close);
   }
 
-  s.use(listen(win, "blur", closeImmediate));
-  s.use(closeImmediate);
-
-  return {
-    open$,
-    overlay,
-    open: openImmediate,
-    close: closeImmediate,
-    dispose: s.dispose,
+  readonly open = (): void => {
+    this.pending_.flush();
+    if (this.open$.peek()) return;
+    this.group_?.activate_(this);
+    try {
+      this.open$.set(true);
+    } catch (err) {
+      this.open$.set(false);
+      this.group_?.deactivate_(this);
+      throw err;
+    }
   };
+
+  readonly close = (): void => {
+    this.pending_.flush();
+    if (!this.open$.peek()) return;
+    this.open$.set(false);
+    this.group_?.deactivate_(this);
+  };
+
+  dispose(): void {
+    this.scope_.dispose();
+  }
+
+  readonly scheduleOpen_ = (): void => {
+    this.pending_.flush();
+    if (this.open$.peek()) return;
+    const delay = this.group_?.warm_ ? 0 : this.openDelay_;
+    if (delay <= 0) {
+      this.open();
+    } else {
+      this.pending_.use(timeout(this.open, delay));
+    }
+  };
+
+  scheduleClose_(): void {
+    this.pending_.flush();
+    if (this.closeDelay_ <= 0) {
+      this.close();
+    } else {
+      this.pending_.use(timeout(this.close, this.closeDelay_));
+    }
+  }
+
+  readonly onTargetLeave_ = (e: PointerEvent): void => {
+    if (!this.open$.peek()) {
+      this.pending_.flush();
+      return;
+    }
+    if (!this.opts_.interactive) {
+      this.scheduleClose_();
+      return;
+    }
+
+    const tri = new SafeTriangle(e.clientX, e.clientY, getElementRect(this.overlay.el as HTMLDivElement), 6);
+    const win = this.target_.ownerDocument.defaultView as Window;
+    const corridor = scope([
+      listen(win, "pointermove", (moveEvent) => {
+        if (!tri.contains(moveEvent.clientX, moveEvent.clientY)) {
+          this.scheduleClose_();
+        }
+      }),
+      // Fallback close if the pointer leaves the window without moving further.
+      timeout(this.close, Math.max(this.closeDelay_, 250)),
+    ]);
+    this.pending_.use(corridor);
+  };
+
+  readonly render_ = (contentScope: ViewScope, surface: HTMLDivElement): MountTarget => {
+    const target = this.target_;
+    const opts = this.opts_;
+    const interactive = opts.interactive ?? false;
+    const win = target.ownerDocument.defaultView as Window;
+
+    addDescribedBy(target, this.id_);
+    contentScope.use(() => removeDescribedBy(target, this.id_));
+
+    contentScope.use(listen(win, "blur", this.close));
+
+    if (!interactive) {
+      contentScope.use(listen(target, "pointerdown", this.close));
+    }
+
+    if (opts.openOnFocus ?? true) {
+      contentScope.use(
+        listen(target, "focusout", (e) => {
+          const next = e.relatedTarget as Node | null;
+          if (interactive && next && surface.contains(next)) return;
+          this.close();
+        }),
+      );
+    }
+
+    if (interactive) {
+      const cancelPending = () => this.pending_.flush();
+      contentScope.use(listen(surface, "pointerenter", cancelPending));
+      contentScope.use(listen(surface, "pointerleave", () => this.scheduleClose_()));
+      contentScope.use(listen(surface, "focusin", cancelPending));
+      contentScope.use(
+        listen(surface, "focusout", (e) => {
+          const next = e.relatedTarget as Node | null;
+          if (next && (surface.contains(next) || target.contains(next))) return;
+          this.close();
+        }),
+      );
+    }
+
+    if (isReadable(opts.showArrow)) {
+      contentScope.use(mount(surface, when(opts.showArrow, createArrow)));
+    } else if (opts.showArrow ?? true) {
+      surface.append(createArrow());
+    }
+
+    const bodyEl = contentScope.h(
+      "div",
+      {
+        className: "embra-tooltip-body",
+        attrs: { "data-embra-tooltip-body": "" },
+      },
+      typeof opts.content === "function"
+        ? undefined
+        : contentScope.h("span", { className: "embra-tooltip-text" }, opts.content),
+    );
+    if (typeof opts.content === "function") {
+      contentScope.use(mount(bodyEl, opts.content(contentScope)));
+    }
+    return bodyEl;
+  };
+}
+
+/**
+ * Attach a Top Layer tooltip / interactive hover card to a native DOM element.
+ *
+ * Allocates zero DOM nodes or global `window` listeners while closed; supports warm
+ * {@link HoverGroup} handoff, {@link SafeTriangle} diagonal hover corridors, keyboard focus
+ * & Escape dismissal, and automatic `aria-describedby` wiring.
+ */
+export function Tooltip(target: HTMLElement, input: TooltipContent | TooltipOptions): Tooltip {
+  return new TooltipImpl(target, input);
 }

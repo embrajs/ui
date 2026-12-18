@@ -1,7 +1,7 @@
 import { view } from "@embra/dom";
 import { writable } from "@embra/reactivity";
 import { ctrl, defineStage } from "@embra/stage";
-import { attachTooltip, createHoverGroup } from "@embra/ui";
+import { HoverGroup, Tooltip } from "@embra/ui";
 
 export default defineStage({
   title: "Overlays/Tooltip",
@@ -9,7 +9,7 @@ export default defineStage({
   scenes: {
     Overview: () =>
       view((s) => {
-        const group = s.use(createHoverGroup({ openDelay: 250, closeDelay: 100, warmupTimeout: 400 }));
+        const group = s.use(HoverGroup({ openDelay: 250, closeDelay: 100, warmupTimeout: 400 }));
         const clicks$ = s.use(writable(0));
 
         const makeGroupedBtn = (label: string, tip: string, side: "top" | "bottom" | "left" | "right") =>
@@ -20,7 +20,7 @@ export default defineStage({
               attrs: { "data-tip-trigger": side },
               style: { padding: "6px 12px" },
               setup: (node, owner) => {
-                owner.use(attachTooltip(node, { content: tip, side, group }));
+                owner.use(Tooltip(node, { content: tip, side, group }));
               },
             },
             label,
@@ -34,7 +34,7 @@ export default defineStage({
             style: { padding: "6px 12px" },
             setup: (node, owner) => {
               owner.use(
-                attachTooltip(node, {
+                Tooltip(node, {
                   interactive: true,
                   openDelay: 100,
                   closeDelay: 120,
@@ -85,7 +85,7 @@ export default defineStage({
       layout: "fullscreen",
       render: () =>
         view((s) => {
-          const group = s.use(createHoverGroup({ openDelay: 120, closeDelay: 80, warmupTimeout: 400 }));
+          const group = s.use(HoverGroup({ openDelay: 120, closeDelay: 80, warmupTimeout: 400 }));
 
           const makeEdgeBtn = (
             id: string,
@@ -110,7 +110,7 @@ export default defineStage({
                     }
                   : { padding: "4px 10px" },
                 setup: (node, owner) => {
-                  owner.use(attachTooltip(node, { content: tip, side, group }));
+                  owner.use(Tooltip(node, { content: tip, side, group }));
                 },
               },
               label,
@@ -195,12 +195,12 @@ export default defineStage({
               style: { padding: "8px 16px" },
               setup: (node, owner) => {
                 owner.use(
-                  attachTooltip(node, {
+                  Tooltip(node, {
                     content: text,
-                    side: side.peek(),
-                    align: align.peek(),
-                    offset: offset.peek(),
-                    showArrow: showArrow.peek(),
+                    side,
+                    align,
+                    offset,
+                    showArrow,
                     openDelay: 150,
                   }),
                 );
