@@ -24,6 +24,6 @@
     "types": ["node"],
     "useDefineForClassFields": false
   },
-  "exclude": ["test/dist"],
+  "exclude": ["test/artifacts"],
   "include": ["src", "test", "scripts", "*.config.*", "stages"]
 }
