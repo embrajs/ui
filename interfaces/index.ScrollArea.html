@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="IE=edge">
-    <title>ScrollArea | @embra/ui - v0.1.0-rc.0</title>
+    <title>ScrollArea | @embra/ui - v0.1.0-rc.1</title>
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
     <meta name="description" content="Documentation for @embra/ui">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     </script>
     <header class="tsd-page-toolbar">
       <div class="tsd-toolbar-contents container">
-        <a href="../index.html" class="title">@embra/ui - v0.1.0-rc.0</a>
+        <a href="../index.html" class="title">@embra/ui - v0.1.0-rc.1</a>
         <div id="tsd-toolbar-links"><a href="https://embrajs.github.io/ui/stages/">Stages</a></div>
         <button id="tsd-search-trigger" class="tsd-widget" aria-label="Search">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -66,7 +66,13 @@
         </div>
         <section class="tsd-panel tsd-comment">
           <div class="tsd-comment tsd-typography">
-            <p>Native scroll container view with overlay scrollbars and edge shadows.</p>
+            <p>Native scroll container view with overlay scrollbars and edge overflow state.</p>
+            <p>
+              Root <code>el</code> exposes <code>data-embra-scroll-area</code> along with reactive
+              <code>&quot;true&quot; | &quot;false&quot;</code> attributes
+              <code>data-overflow-top</code>, <code>data-overflow-bottom</code>, <code>data-overflow-left</code>, and
+              <code>data-overflow-right</code>.
+            </p>
           </div>
         </section>
         <div class="tsd-signature">
@@ -133,15 +139,15 @@
             <li>
               Defined in
               <a
-                href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L257"
-                >src/scroll-area.view.ts:257</a
+                href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/scroll-area.view.ts#L262"
+                >src/scroll-area.view.ts:262</a
               >
             </li>
             <li>
               Defined in
               <a
-                href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L27"
-                >src/scroll-area.view.ts:27</a
+                href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/scroll-area.view.ts#L32"
+                >src/scroll-area.view.ts:32</a
               >
             </li>
           </ul>
@@ -283,13 +289,14 @@
                 <span class="tsd-signature-type">Readable</span><span class="tsd-signature-symbol">&lt;</span
                 ><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">&gt;</span>
               </div>
+              <div class="tsd-comment tsd-typography"><p>Reactive horizontal scroll offset in pixels.</p></div>
               <aside class="tsd-sources">
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L31"
-                      >src/scroll-area.view.ts:31</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/scroll-area.view.ts#L38"
+                      >src/scroll-area.view.ts:38</a
                     >
                   </li>
                 </ul>
@@ -309,13 +316,14 @@
                 <span class="tsd-signature-type">Readable</span><span class="tsd-signature-symbol">&lt;</span
                 ><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">&gt;</span>
               </div>
+              <div class="tsd-comment tsd-typography"><p>Reactive vertical scroll offset in pixels.</p></div>
               <aside class="tsd-sources">
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L30"
-                      >src/scroll-area.view.ts:30</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/scroll-area.view.ts#L36"
+                      >src/scroll-area.view.ts:36</a
                     >
                   </li>
                 </ul>
@@ -334,14 +342,16 @@
                 <span class="tsd-kind-property">viewport</span><span class="tsd-signature-symbol">:</span>
                 <span class="tsd-signature-type">HTMLDivElement</span>
               </div>
-              <div class="tsd-comment tsd-typography"><p>Native scrollable viewport element.</p></div>
+              <div class="tsd-comment tsd-typography">
+                <p>Native scrollable viewport element (<code>data-embra-scroll-viewport</code>).</p>
+              </div>
               <aside class="tsd-sources">
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L29"
-                      >src/scroll-area.view.ts:29</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/scroll-area.view.ts#L34"
+                      >src/scroll-area.view.ts:34</a
                     >
                   </li>
                 </ul>
@@ -391,8 +401,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L35"
-                            >src/scroll-area.view.ts:35</a
+                            href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/scroll-area.view.ts#L42"
+                            >src/scroll-area.view.ts:42</a
                           >
                         </li>
                       </ul>
@@ -454,8 +464,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L33"
-                            >src/scroll-area.view.ts:33</a
+                            href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/scroll-area.view.ts#L40"
+                            >src/scroll-area.view.ts:40</a
                           >
                         </li>
                       </ul>
@@ -555,7 +565,7 @@
             <a href="https://embrajs.github.io/ui/stages/" class="tsd-nav-link">Stages</a>
           </nav>
           <nav class="tsd-navigation">
-            <a href="../modules.html">@embra/ui - v0.1.0-rc.0</a>
+            <a href="../modules.html">@embra/ui - v0.1.0-rc.1</a>
             <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
               <li>Loading...</li>
             </ul>

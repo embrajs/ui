@@ -264,7 +264,33 @@
 <a name='L188'></a><a href='#L188'>188</a>
 <a name='L189'></a><a href='#L189'>189</a>
 <a name='L190'></a><a href='#L190'>190</a>
-<a name='L191'></a><a href='#L191'>191</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L191'></a><a href='#L191'>191</a>
+<a name='L192'></a><a href='#L192'>192</a>
+<a name='L193'></a><a href='#L193'>193</a>
+<a name='L194'></a><a href='#L194'>194</a>
+<a name='L195'></a><a href='#L195'>195</a>
+<a name='L196'></a><a href='#L196'>196</a>
+<a name='L197'></a><a href='#L197'>197</a>
+<a name='L198'></a><a href='#L198'>198</a>
+<a name='L199'></a><a href='#L199'>199</a>
+<a name='L200'></a><a href='#L200'>200</a>
+<a name='L201'></a><a href='#L201'>201</a>
+<a name='L202'></a><a href='#L202'>202</a>
+<a name='L203'></a><a href='#L203'>203</a>
+<a name='L204'></a><a href='#L204'>204</a>
+<a name='L205'></a><a href='#L205'>205</a>
+<a name='L206'></a><a href='#L206'>206</a>
+<a name='L207'></a><a href='#L207'>207</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -304,6 +330,12 @@
 <span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-yes">8x</span>
 <span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -469,11 +501,17 @@ export type ScrollbarVisibility = "auto" | "visible" | "hidden";
 &nbsp;
 /** Props for {@link Scrollbar}. */
 export interface ScrollbarProps {
+  /** Axis rendered by this scrollbar (`"vertical"` along right edge, `"horizontal"` along bottom edge). */
   readonly orientation: "vertical" | "horizontal";
+  /** Reactive viewport size in pixels along this scrollbar's axis. */
   readonly visibleSize$: Readable&lt;number&gt;;
+  /** Reactive total scrollable content size in pixels along this scrollbar's axis. */
   readonly scrollSize$: Readable&lt;number&gt;;
+  /** Reactive current scroll offset in pixels along this scrollbar's axis. */
   readonly scrollPosition$: Readable&lt;number&gt;;
+  /** Reactive thickness reserved at the corner for a perpendicular scrollbar. Defaults to `0`. */
   readonly oppositeSize$?: Readable&lt;number&gt;;
+  /** Reactive visibility policy (`"auto" | "visible" | "hidden"`). Defaults to `"auto"`. */
   readonly visibility$?: Readable&lt;ScrollbarVisibility&gt;;
   /** External reveal flag (e.g. container hovered or recently scrolled) when visibility is `"auto"`. */
   readonly active$?: Readable&lt;boolean&gt;;
@@ -485,9 +523,13 @@ export interface ScrollbarProps {
   readonly pageJumpOnTrackClick?: boolean;
   /** Optional `aria-controls` target element ID. */
   readonly controlsId?: string;
+  /** Extra CSS class name(s) appended to `.embra-scrollbar` on the track element. */
   readonly className?: string;
+  /** Callback invoked when the user drags the thumb or clicks the track to seek. */
   readonly onScrollTo: (position: number, smooth?: boolean) =&gt; void;
+  /** Optional non-passive `wheel` handler attached to the scrollbar track. */
   readonly onWheel?: (event: WheelEvent) =&gt; void;
+  /** Optional callback fired when thumb dragging starts (`true`) or ends (`false`). */
   readonly onDragStateChange?: (dragging: boolean) =&gt; void;
 }
 &nbsp;
@@ -499,6 +541,12 @@ const FALSE$ = /* @__PURE__ */ writable(false);
  * Reusable overlay scrollbar primitive driven by reactive size/position signals.
  *
  * Works identically atop native scroll containers (`ScrollArea`) or virtual `Scrollable` models.
+ *
+ * DOM attributes: track `el` sets `role="scrollbar"`, `aria-orientation`, `aria-controls`,
+ * `aria-valuemin="0"`, `aria-valuemax`, `aria-valuenow`, `aria-hidden` (when not needed),
+ * `data-embra-scrollbar`, `data-orientation` (`"vertical" | "horizontal"`), `data-needed`,
+ * `data-visible`, and `data-dragging` (`"true" | "false"`). The draggable thumb element sets
+ * `data-embra-scrollbar-thumb`.
  */
 export function Scrollbar(props: ScrollbarProps): View&lt;HTMLDivElement&gt; {
   return view((s) =&gt; {
@@ -651,7 +699,7 @@ export function Scrollbar(props: ScrollbarProps): View&lt;HTMLDivElement&gt; {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-18T19:55:36.092Z
+                at 2026-12-18T20:37:52.797Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

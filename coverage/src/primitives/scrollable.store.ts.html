@@ -429,7 +429,41 @@
 <a name='L353'></a><a href='#L353'>353</a>
 <a name='L354'></a><a href='#L354'>354</a>
 <a name='L355'></a><a href='#L355'>355</a>
-<a name='L356'></a><a href='#L356'>356</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L356'></a><a href='#L356'>356</a>
+<a name='L357'></a><a href='#L357'>357</a>
+<a name='L358'></a><a href='#L358'>358</a>
+<a name='L359'></a><a href='#L359'>359</a>
+<a name='L360'></a><a href='#L360'>360</a>
+<a name='L361'></a><a href='#L361'>361</a>
+<a name='L362'></a><a href='#L362'>362</a>
+<a name='L363'></a><a href='#L363'>363</a>
+<a name='L364'></a><a href='#L364'>364</a>
+<a name='L365'></a><a href='#L365'>365</a>
+<a name='L366'></a><a href='#L366'>366</a>
+<a name='L367'></a><a href='#L367'>367</a>
+<a name='L368'></a><a href='#L368'>368</a>
+<a name='L369'></a><a href='#L369'>369</a>
+<a name='L370'></a><a href='#L370'>370</a>
+<a name='L371'></a><a href='#L371'>371</a>
+<a name='L372'></a><a href='#L372'>372</a>
+<a name='L373'></a><a href='#L373'>373</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -789,20 +823,27 @@ import { derived, type Owned, type Readable, type Writable, writable } from "@em
 &nbsp;
 /** Viewport and content dimensions for {@link Scrollable}. */
 export interface ScrollDimensions {
+  /** Viewport width in pixels. */
   readonly width: number;
+  /** Viewport height in pixels. */
   readonly height: number;
+  /** Total scrollable content width in pixels. */
   readonly scrollWidth: number;
+  /** Total scrollable content height in pixels. */
   readonly scrollHeight: number;
 }
 &nbsp;
 /** Scroll offsets along both axes. */
 export interface ScrollPosition {
+  /** Horizontal scroll offset in pixels. */
   readonly scrollLeft: number;
+  /** Vertical scroll offset in pixels. */
   readonly scrollTop: number;
 }
 &nbsp;
 /** Immutable snapshot exposed by {@link Scrollable.state$}. */
 export interface ScrollState extends ScrollDimensions, ScrollPosition {
+  /** `true` while a smooth scroll animation is actively ticking. */
   readonly inSmoothScrolling: boolean;
 }
 &nbsp;
@@ -820,17 +861,27 @@ export interface ScrollableOptions {
 &nbsp;
 /** Reactive scroll model inspired by VS Code's `Scrollable`. */
 export interface Scrollable extends IDisposable {
+  /** Reactive immutable snapshot of dimensions, scroll offsets, and animation status. */
   readonly state$: Readable&lt;ScrollState&gt;;
+  /** Reactive vertical scroll offset derived from `state$`. */
   readonly scrollTop$: Readable&lt;number&gt;;
+  /** Reactive horizontal scroll offset derived from `state$`. */
   readonly scrollLeft$: Readable&lt;number&gt;;
+  /** Read current viewport and scrollable content dimensions. */
   getDimensions(): ScrollDimensions;
+  /** Read current clamped `{ scrollLeft, scrollTop }` offsets. */
   getPosition(): ScrollPosition;
   /** Target position of an active smooth animation, or current position when idle. */
   getFuturePosition(): ScrollPosition;
+  /** Return `true` when a smooth scroll animation frame is currently scheduled. */
   hasPendingAnimation(): boolean;
+  /** Update the smooth scroll animation duration in milliseconds (`0` disables smooth scrolling). */
   setSmoothScrollDuration(durationMs: number): void;
+  /** Update viewport/content dimensions and re-clamp current scroll offsets. */
   setDimensions(dimensions: Partial&lt;ScrollDimensions&gt;): void;
+  /** Set absolute scroll position immediately or animate smoothly toward it. */
   setPosition(position: Partial&lt;ScrollPosition&gt;, options?: { smooth?: boolean; reuseAnimation?: boolean }): void;
+  /** Adjust scroll position by a relative delta (chaining smoothly onto any active animation). */
   scrollBy(delta: Partial&lt;ScrollPosition&gt;, options?: { smooth?: boolean }): void;
 }
 &nbsp;
@@ -1146,7 +1197,7 @@ export function scrollable(options?: ScrollableOptions): Scrollable {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-18T19:55:36.092Z
+                at 2026-12-18T20:37:52.797Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

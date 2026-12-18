@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="IE=edge">
-    <title>TreeItem | @embra/ui - v0.1.0-rc.0</title>
+    <title>TreeItem | @embra/ui - v0.1.0-rc.1</title>
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
     <meta name="description" content="Documentation for @embra/ui">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     </script>
     <header class="tsd-page-toolbar">
       <div class="tsd-toolbar-contents container">
-        <a href="../index.html" class="title">@embra/ui - v0.1.0-rc.0</a>
+        <a href="../index.html" class="title">@embra/ui - v0.1.0-rc.1</a>
         <div id="tsd-toolbar-links"><a href="https://embrajs.github.io/ui/stages/">Stages</a></div>
         <button id="tsd-search-trigger" class="tsd-widget" aria-label="Search">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -113,7 +113,7 @@
             <li>
               Defined in
               <a
-                href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L8"
+                href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/primitives/tree-model.ts#L8"
                 >src/primitives/tree-model.ts:8</a
               >
             </li>
@@ -198,13 +198,14 @@
                 ><a class="tsd-signature-type tsd-kind-type-parameter" href="#t">T</a
                 ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">[]</span>
               </div>
+              <div class="tsd-comment tsd-typography"><p>Optional nested child items.</p></div>
               <aside class="tsd-sources">
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L11"
-                      >src/primitives/tree-model.ts:11</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/primitives/tree-model.ts#L14"
+                      >src/primitives/tree-model.ts:14</a
                     >
                   </li>
                 </ul>
@@ -223,13 +224,16 @@
                 <span class="tsd-kind-property">collapsed</span><span class="tsd-signature-symbol">?:</span>
                 <span class="tsd-signature-type">boolean</span>
               </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Initial collapsed state used when the node is first seen (before persisted state takes over).</p>
+              </div>
               <aside class="tsd-sources">
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L13"
-                      >src/primitives/tree-model.ts:13</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/primitives/tree-model.ts#L18"
+                      >src/primitives/tree-model.ts:18</a
                     >
                   </li>
                 </ul>
@@ -248,13 +252,16 @@
                 <span class="tsd-kind-property">collapsible</span><span class="tsd-signature-symbol">?:</span>
                 <span class="tsd-signature-type">boolean</span>
               </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Override whether this node can expand/collapse (defaults to <code>children.length &gt; 0</code>).</p>
+              </div>
               <aside class="tsd-sources">
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L12"
-                      >src/primitives/tree-model.ts:12</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/primitives/tree-model.ts#L16"
+                      >src/primitives/tree-model.ts:16</a
                     >
                   </li>
                 </ul>
@@ -273,13 +280,14 @@
                 <span class="tsd-kind-property">data</span><span class="tsd-signature-symbol">:</span>
                 <a class="tsd-signature-type tsd-kind-type-parameter" href="#t">T</a>
               </div>
+              <div class="tsd-comment tsd-typography"><p>Consumer payload for this node.</p></div>
               <aside class="tsd-sources">
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L10"
-                      >src/primitives/tree-model.ts:10</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/primitives/tree-model.ts#L12"
+                      >src/primitives/tree-model.ts:12</a
                     >
                   </li>
                 </ul>
@@ -298,13 +306,16 @@
                 <span class="tsd-kind-property">key</span><span class="tsd-signature-symbol">:</span>
                 <a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias">TreeKey</a>
               </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Globally unique key identifying this node across updates.</p>
+              </div>
               <aside class="tsd-sources">
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L9"
-                      >src/primitives/tree-model.ts:9</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/primitives/tree-model.ts#L10"
+                      >src/primitives/tree-model.ts:10</a
                     >
                   </li>
                 </ul>
@@ -382,7 +393,7 @@
             <a href="https://embrajs.github.io/ui/stages/" class="tsd-nav-link">Stages</a>
           </nav>
           <nav class="tsd-navigation">
-            <a href="../modules.html">@embra/ui - v0.1.0-rc.0</a>
+            <a href="../modules.html">@embra/ui - v0.1.0-rc.1</a>
             <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
               <li>Loading...</li>
             </ul>

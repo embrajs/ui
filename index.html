@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="IE=edge">
-    <title>@embra/ui - v0.1.0-rc.0</title>
+    <title>@embra/ui - v0.1.0-rc.1</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <meta name="description" content="Documentation for @embra/ui">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     </script>
     <header class="tsd-page-toolbar">
       <div class="tsd-toolbar-contents container">
-        <a href="index.html" class="title">@embra/ui - v0.1.0-rc.0</a>
+        <a href="index.html" class="title">@embra/ui - v0.1.0-rc.1</a>
         <div id="tsd-toolbar-links"><a href="https://embrajs.github.io/ui/stages/">Stages</a></div>
         <button id="tsd-search-trigger" class="tsd-widget" aria-label="Search">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -58,7 +58,7 @@
     <div class="container container-main">
       <div class="col-content">
         <div class="tsd-page-title">
-          <h1>@embra/ui - v0.1.0-rc.0</h1>
+          <h1>@embra/ui - v0.1.0-rc.1</h1>
         </div>
         <div class="tsd-panel tsd-typography">
           <div align="center">
@@ -73,6 +73,9 @@
               <a href="https://embrajs.github.io/ui"
                 ><img src="https://img.shields.io/badge/Docs-read-%23fdf9f5" alt="Docs"></a
               >
+              <a href="https://embrajs.github.io/ui/stages/"
+                ><img src="https://raw.githubusercontent.com/embrajs/stage/main/assets/badge.svg" alt="Embra Stages"></a
+              >
               <a href="https://github.com/embrajs/ui/actions/workflows/build.yml"
                 ><img src="https://github.com/embrajs/ui/actions/workflows/build.yml/badge.svg" alt="Build Status"></a
               >
@@ -84,15 +87,329 @@
               >
             </p>
           </div>
+          <h2 id="features" class="tsd-anchor-link">
+            Features<a href="#features" aria-label="Permalink" class="tsd-anchor-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
+            >
+          </h2>
+          <ul>
+            <li>
+              <strong>Engineered for dense, high-scale interfaces</strong>: Delivers desktop-grade virtualization,
+              workbench layouts, and floating layers that stay smooth across huge datasets and complex workspaces.
+            </li>
+            <li>
+              <strong>Headless by default</strong>: Ships only functional geometry and semantic state attributes so any
+              CSS setup can style components freely, with an optional stylesheet when you want ready-made light and dark
+              themes.
+            </li>
+            <li>
+              <strong>Native platform mechanics first</strong>: Relies on real browser scrolling, Top Layer positioning,
+              Shadow DOM boundaries, and WAI-ARIA keyboard semantics rather than fighting the platform.
+            </li>
+            <li>
+              <strong>Composable across two layers</strong>: Drop in high-level views directly or import the lower-level
+              data models, layout math, and focus primitives to build custom interactions.
+            </li>
+            <li>
+              <strong>Deterministic lifecycle with zero idle cost</strong>: Closed overlays allocate no DOM nodes or
+              global listeners, and every view and controller tears down cleanly with its owning scope.
+            </li>
+          </ul>
           <h2 id="install" class="tsd-anchor-link">
             Install<a href="#install" aria-label="Permalink" class="tsd-anchor-icon"
               ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
             >
           </h2>
           <pre
-          ><code><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-0">add</span><span class="hl-1"> @</span><span class="hl-0">embra</span><span class="hl-1">/</span><span class="hl-0">ui</span>
-</code><button>Copy</button></pre>
+          ><code class="sh"><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">add</span><span class="hl-1"> </span><span class="hl-2">@embra/ui</span><span class="hl-1"> </span><span class="hl-2">@embra/dom</span><span class="hl-1"> </span><span class="hl-2">@embra/reactivity</span><span class="hl-1"> </span><span class="hl-2">@embra/disposable</span>
+</code><button type="button">Copy</button></pre>
 
+          <table>
+            <thead>
+              <tr>
+                <th>Entry Point</th>
+                <th>Exports</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>@embra/ui</code></td>
+                <td>
+                  <code>VirtualList</code>, <code>VirtualTree</code>, <code>ScrollArea</code>, <code>SplitView</code>,
+                  <code>Resizable</code>, <code>Overlay</code>, <code>Popover</code>, <code>Tooltip</code>,
+                  <code>HoverGroup</code>
+                </td>
+                <td>High-level headless views and controllers</td>
+              </tr>
+              <tr>
+                <td><code>@embra/ui/primitives</code></td>
+                <td>
+                  <code>rangeMap</code>, <code>templatePool</code>, <code>treeModel</code>, <code>scrollable</code>,
+                  <code>Scrollbar</code>, <code>computeScrollbarMetrics</code>, <code>computeScrollCompression</code>,
+                  <code>Sash</code>, <code>layout1d</code>, <code>layout2d</code>, <code>safeTriangle</code>,
+                  <code>ariaLive</code>, <code>focusTrap</code>, <code>rovingFocus</code>,
+                  <code>getFocusableElements</code>, <code>getDeepActiveElement</code>
+                </td>
+                <td>Low-level data structures, layout math, and accessibility utilities</td>
+              </tr>
+              <tr>
+                <td><code>@embra/ui/styles.css</code></td>
+                <td>
+                  Optional light/dark visual skin (<code>:root</code> + <code>:root[data-theme=&quot;dark&quot;]</code>
+                  <code>--embra-*</code> tokens and <code>.embra-*</code> classes)
+                </td>
+                <td>Opt-in stylesheet; never imported by JS</td>
+              </tr>
+            </tbody>
+          </table>
+          <h3 id="for-ai-agents" class="tsd-anchor-link">
+            For AI Agents<a href="#for-ai-agents" aria-label="Permalink" class="tsd-anchor-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
+            >
+          </h3>
+          <ul>
+            <li>
+              <p>Install the Agent Skill (with on-demand grouped guides under <code>references/</code>):</p>
+              <pre
+              ><code class="sh"><span class="hl-0">npx</span><span class="hl-1"> </span><span class="hl-2">skills</span><span class="hl-1"> </span><span class="hl-2">add</span><span class="hl-1"> </span><span class="hl-2">embrajs/ui</span>
+</code><button type="button">Copy</button></pre>
+            </li>
+            <li>
+              <p>
+                Or read the plain-text index <a href="https://embrajs.github.io/ui/llms.txt">llms.txt</a> (also bundled
+                at <code>node_modules/@embra/ui/llms.txt</code>, linking into <code>skills/embra-ui/references/</code>).
+              </p>
+            </li>
+          </ul>
+          <h2 id="components" class="tsd-anchor-link">
+            Components<a href="#components" aria-label="Permalink" class="tsd-anchor-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
+            >
+          </h2>
+          <h3 id="virtualization-" class="tsd-anchor-link">
+            Virtualization (<code>VirtualList</code> / <code>VirtualTree</code>)<a
+              href="#virtualization-"
+              aria-label="Permalink"
+              class="tsd-anchor-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
+            >
+          </h3>
+          <p>
+            <code>VirtualList</code> renders only visible rows using a pooled template cache, switching automatically
+            from native 1:1 scrolling to compressed virtual scrolling beyond <code>maxPhysicalHeight</code> (<code
+              >1_000_000</code
+            >
+            px default) to support millions of rows. <code>renderRow(s, ctx)</code> runs once per pooled slot and binds
+            reactively to <code>ctx.item$</code>, <code>ctx.index$</code>, <code>ctx.focused$</code>, and
+            <code>ctx.selected$</code>:
+          </p>
+          <pre
+          ><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">mount</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&quot;@embra/dom&quot;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">derived</span><span class="hl-1">, </span><span class="hl-4">writable</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&quot;@embra/reactivity&quot;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">VirtualList</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&quot;@embra/ui&quot;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">items$</span><span class="hl-1"> = </span><span class="hl-0">writable</span><span class="hl-1">(</span><span class="hl-4">Array</span><span class="hl-1">.</span><span class="hl-0">from</span><span class="hl-1">({ </span><span class="hl-4">length:</span><span class="hl-1"> </span><span class="hl-7">100_000</span><span class="hl-1"> }, (</span><span class="hl-4">_</span><span class="hl-1">, </span><span class="hl-4">i</span><span class="hl-1">) </span><span class="hl-5">=&gt;</span><span class="hl-1"> ({ </span><span class="hl-4">id:</span><span class="hl-1"> </span><span class="hl-4">i</span><span class="hl-1">, </span><span class="hl-4">label:</span><span class="hl-1"> </span><span class="hl-2">`Item </span><span class="hl-5">${</span><span class="hl-4">i</span><span class="hl-8"> </span><span class="hl-1">+</span><span class="hl-8"> </span><span class="hl-7">1</span><span class="hl-5">}</span><span class="hl-2">`</span><span class="hl-1"> })));</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">list</span><span class="hl-1"> = </span><span class="hl-0">VirtualList</span><span class="hl-1">({</span><br/><span class="hl-1">  </span><span class="hl-4">items$</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-4">itemHeight:</span><span class="hl-1"> </span><span class="hl-7">28</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-0">getKey</span><span class="hl-4">:</span><span class="hl-1"> (</span><span class="hl-4">item</span><span class="hl-1">) </span><span class="hl-5">=&gt;</span><span class="hl-1"> </span><span class="hl-4">item</span><span class="hl-1">.</span><span class="hl-4">id</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-4">selectionMode:</span><span class="hl-1"> </span><span class="hl-2">&quot;multiple&quot;</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-4">ariaLabel:</span><span class="hl-1"> </span><span class="hl-2">&quot;Items&quot;</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-0">onActivate</span><span class="hl-4">:</span><span class="hl-1"> (</span><span class="hl-4">item</span><span class="hl-1">) </span><span class="hl-5">=&gt;</span><span class="hl-1"> </span><span class="hl-4">console</span><span class="hl-1">.</span><span class="hl-0">log</span><span class="hl-1">(</span><span class="hl-2">&quot;open&quot;</span><span class="hl-1">, </span><span class="hl-4">item</span><span class="hl-1">.</span><span class="hl-4">id</span><span class="hl-1">),</span><br/><span class="hl-1">  </span><span class="hl-0">renderRow</span><span class="hl-4">:</span><span class="hl-1"> (</span><span class="hl-4">s</span><span class="hl-1">, { </span><span class="hl-4">item$</span><span class="hl-1">, </span><span class="hl-4">index$</span><span class="hl-1"> }) </span><span class="hl-5">=&gt;</span><br/><span class="hl-1">    </span><span class="hl-4">s</span><span class="hl-1">.</span><span class="hl-0">h</span><span class="hl-1">(</span><br/><span class="hl-1">      </span><span class="hl-2">&quot;div&quot;</span><span class="hl-1">,</span><br/><span class="hl-1">      { </span><span class="hl-4">style:</span><span class="hl-1"> { </span><span class="hl-4">display:</span><span class="hl-1"> </span><span class="hl-2">&quot;flex&quot;</span><span class="hl-1">, </span><span class="hl-4">gap:</span><span class="hl-1"> </span><span class="hl-2">&quot;8px&quot;</span><span class="hl-1">, </span><span class="hl-4">width:</span><span class="hl-1"> </span><span class="hl-2">&quot;100%&quot;</span><span class="hl-1"> } },</span><br/><span class="hl-1">      </span><span class="hl-4">s</span><span class="hl-1">.</span><span class="hl-0">h</span><span class="hl-1">(</span><br/><span class="hl-1">        </span><span class="hl-2">&quot;span&quot;</span><span class="hl-1">,</span><br/><span class="hl-1">        </span><span class="hl-0">derived</span><span class="hl-1">(</span><span class="hl-4">index$</span><span class="hl-1">, (</span><span class="hl-4">i</span><span class="hl-1">) </span><span class="hl-5">=&gt;</span><span class="hl-1"> </span><span class="hl-2">`</span><span class="hl-5">${</span><span class="hl-4">i</span><span class="hl-8"> </span><span class="hl-1">+</span><span class="hl-8"> </span><span class="hl-7">1</span><span class="hl-5">}</span><span class="hl-2">.`</span><span class="hl-1">),</span><br/><span class="hl-1">      ),</span><br/><span class="hl-1">      </span><span class="hl-4">s</span><span class="hl-1">.</span><span class="hl-0">h</span><span class="hl-1">(</span><br/><span class="hl-1">        </span><span class="hl-2">&quot;span&quot;</span><span class="hl-1">,</span><br/><span class="hl-1">        </span><span class="hl-0">derived</span><span class="hl-1">(</span><span class="hl-4">item$</span><span class="hl-1">, (</span><span class="hl-4">item</span><span class="hl-1">) </span><span class="hl-5">=&gt;</span><span class="hl-1"> </span><span class="hl-4">item</span><span class="hl-1">.</span><span class="hl-4">label</span><span class="hl-1">),</span><br/><span class="hl-1">      ),</span><br/><span class="hl-1">    ),</span><br/><span class="hl-1">});</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">unmount</span><span class="hl-1"> = </span><span class="hl-0">mount</span><span class="hl-1">(</span><span class="hl-4">container</span><span class="hl-1">, </span><span class="hl-4">list</span><span class="hl-1">);</span>
+</code><button type="button">Copy</button></pre>
+
+          <p>
+            <code>VirtualTree</code> composes <code>treeModel</code> and <code>VirtualList</code> with WAI-ARIA
+            <code>role=&quot;tree&quot;</code> / <code>role=&quot;treeitem&quot;</code> semantics, VS Code-style
+            keyboard navigation (<code>ArrowRight</code>/<code>ArrowLeft</code> with <code>Alt</code> recursive toggle,
+            <code>Space</code>, <code>*</code>), recursive filtering, multi-template <code>templates</code> +
+            <code>getTemplateId</code>, and lazy <code>activeDepth$</code> / <code>stickyNodes$</code> signals—without
+            imposing any row layout or visual chrome.
+          </p>
+          <h3 id="scrolling-" class="tsd-anchor-link">
+            Scrolling (<code>ScrollArea</code>)<a href="#scrolling-" aria-label="Permalink" class="tsd-anchor-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
+            >
+          </h3>
+          <p>
+            <code>ScrollArea</code> wraps native scrolling (<code>overflow: auto</code>,
+            <code>scrollbar-width: none</code>) with uniform overlay <code>Scrollbar</code> thumbs while keeping native
+            trackpad inertia, touch scrolling, and zoom intact:
+          </p>
+          <pre
+          ><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">view</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&quot;@embra/dom&quot;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">ScrollArea</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&quot;@embra/ui&quot;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-0">Panel</span><span class="hl-1"> = () </span><span class="hl-5">=&gt;</span><br/><span class="hl-1">  </span><span class="hl-0">view</span><span class="hl-1">((</span><span class="hl-4">s</span><span class="hl-1">) </span><span class="hl-5">=&gt;</span><br/><span class="hl-1">    </span><span class="hl-4">s</span><span class="hl-1">.</span><span class="hl-0">h</span><span class="hl-1">(</span><br/><span class="hl-1">      </span><span class="hl-2">&quot;div&quot;</span><span class="hl-1">,</span><br/><span class="hl-1">      { </span><span class="hl-4">style:</span><span class="hl-1"> { </span><span class="hl-4">width:</span><span class="hl-1"> </span><span class="hl-2">&quot;320px&quot;</span><span class="hl-1">, </span><span class="hl-4">height:</span><span class="hl-1"> </span><span class="hl-2">&quot;240px&quot;</span><span class="hl-1"> } },</span><br/><span class="hl-1">      </span><span class="hl-4">s</span><span class="hl-1">.</span><span class="hl-0">h</span><span class="hl-1">(</span><br/><span class="hl-1">        </span><span class="hl-0">ScrollArea</span><span class="hl-1">(</span><br/><span class="hl-1">          { </span><span class="hl-4">vertical:</span><span class="hl-1"> </span><span class="hl-2">&quot;auto&quot;</span><span class="hl-1">, </span><span class="hl-4">horizontal:</span><span class="hl-1"> </span><span class="hl-2">&quot;hidden&quot;</span><span class="hl-1"> },</span><br/><span class="hl-1">          </span><span class="hl-4">s</span><span class="hl-1">.</span><span class="hl-0">h</span><span class="hl-1">(</span><span class="hl-2">&quot;div&quot;</span><span class="hl-1">, { </span><span class="hl-4">style:</span><span class="hl-1"> { </span><span class="hl-4">padding:</span><span class="hl-1"> </span><span class="hl-2">&quot;12px&quot;</span><span class="hl-1"> } }, </span><span class="hl-2">&quot;Scrollable content&quot;</span><span class="hl-1">),</span><br/><span class="hl-1">        ),</span><br/><span class="hl-1">      ),</span><br/><span class="hl-1">    ),</span><br/><span class="hl-1">  );</span>
+</code><button type="button">Copy</button></pre>
+
+          <p>
+            <code>ScrollArea</code> (<code>data-overflow-top/bottom/left/right</code>) and <code>VirtualList</code> /
+            <code>VirtualTree</code> (<code>data-overflow-top/bottom</code>) expose reactive
+            <code>&quot;true&quot; | &quot;false&quot;</code> overflow attributes on their root element so you can style
+            custom edge shadows or fade masks purely in CSS.
+          </p>
+          <h3 id="overlays-" class="tsd-anchor-link">
+            Overlays (<code>Overlay</code> / <code>Popover</code> / <code>Tooltip</code> / <code>HoverGroup</code>)<a
+              href="#overlays-"
+              aria-label="Permalink"
+              class="tsd-anchor-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
+            >
+          </h3>
+          <p>
+            Floating surfaces mount into the native Top Layer (<code>popover=&quot;manual&quot;</code>) only while open,
+            with collision-aware flip/shift positioning, Shadow DOM support, and reactive <code>data-side</code>,
+            <code>data-align</code>, <code>data-flipped</code>, <code>--embra-arrow-offset</code>, and
+            <code>--embra-overlay-max-{width,height}</code> state:
+          </p>
+          <pre
+          ><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">view</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&quot;@embra/dom&quot;</span><span class="hl-1">;</span><br/><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">HoverGroup</span><span class="hl-1">, </span><span class="hl-4">Popover</span><span class="hl-1">, </span><span class="hl-4">Tooltip</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&quot;@embra/ui&quot;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-0">Toolbar</span><span class="hl-1"> = () </span><span class="hl-5">=&gt;</span><br/><span class="hl-1">  </span><span class="hl-0">view</span><span class="hl-1">((</span><span class="hl-4">s</span><span class="hl-1">) </span><span class="hl-5">=&gt;</span><span class="hl-1"> {</span><br/><span class="hl-1">    </span><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">group</span><span class="hl-1"> = </span><span class="hl-4">s</span><span class="hl-1">.</span><span class="hl-0">use</span><span class="hl-1">(</span><span class="hl-0">HoverGroup</span><span class="hl-1">({ </span><span class="hl-4">openDelay:</span><span class="hl-1"> </span><span class="hl-7">400</span><span class="hl-1">, </span><span class="hl-4">closeDelay:</span><span class="hl-1"> </span><span class="hl-7">120</span><span class="hl-1">, </span><span class="hl-4">warmupTimeout:</span><span class="hl-1"> </span><span class="hl-7">300</span><span class="hl-1"> }));</span><br/><br/><span class="hl-1">    </span><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">saveBtn</span><span class="hl-1"> = </span><span class="hl-4">s</span><span class="hl-1">.</span><span class="hl-0">h</span><span class="hl-1">(</span><br/><span class="hl-1">      </span><span class="hl-2">&quot;button&quot;</span><span class="hl-1">,</span><br/><span class="hl-1">      {</span><br/><span class="hl-1">        </span><span class="hl-4">type:</span><span class="hl-1"> </span><span class="hl-2">&quot;button&quot;</span><span class="hl-1">,</span><br/><span class="hl-1">        </span><span class="hl-0">setup</span><span class="hl-4">:</span><span class="hl-1"> (</span><span class="hl-4">el</span><span class="hl-1">, </span><span class="hl-4">owner</span><span class="hl-1">) </span><span class="hl-5">=&gt;</span><span class="hl-1"> {</span><br/><span class="hl-1">          </span><span class="hl-4">owner</span><span class="hl-1">.</span><span class="hl-0">use</span><span class="hl-1">(</span><span class="hl-0">Tooltip</span><span class="hl-1">(</span><span class="hl-4">el</span><span class="hl-1">, { </span><span class="hl-4">content:</span><span class="hl-1"> </span><span class="hl-2">&quot;Save (Cmd+S)&quot;</span><span class="hl-1">, </span><span class="hl-4">group</span><span class="hl-1">, </span><span class="hl-4">side:</span><span class="hl-1"> </span><span class="hl-2">&quot;bottom&quot;</span><span class="hl-1"> }));</span><br/><span class="hl-1">        },</span><br/><span class="hl-1">      },</span><br/><span class="hl-1">      </span><span class="hl-2">&quot;Save&quot;</span><span class="hl-1">,</span><br/><span class="hl-1">    );</span><br/><br/><span class="hl-1">    </span><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">moreBtn</span><span class="hl-1"> = </span><span class="hl-4">s</span><span class="hl-1">.</span><span class="hl-0">h</span><span class="hl-1">(</span><br/><span class="hl-1">      </span><span class="hl-2">&quot;button&quot;</span><span class="hl-1">,</span><br/><span class="hl-1">      {</span><br/><span class="hl-1">        </span><span class="hl-4">type:</span><span class="hl-1"> </span><span class="hl-2">&quot;button&quot;</span><span class="hl-1">,</span><br/><span class="hl-1">        </span><span class="hl-0">setup</span><span class="hl-4">:</span><span class="hl-1"> (</span><span class="hl-4">el</span><span class="hl-1">, </span><span class="hl-4">owner</span><span class="hl-1">) </span><span class="hl-5">=&gt;</span><span class="hl-1"> {</span><br/><span class="hl-1">          </span><span class="hl-4">owner</span><span class="hl-1">.</span><span class="hl-0">use</span><span class="hl-1">(</span><br/><span class="hl-1">            </span><span class="hl-0">Popover</span><span class="hl-1">({</span><br/><span class="hl-1">              </span><span class="hl-4">trigger:</span><span class="hl-1"> </span><span class="hl-4">el</span><span class="hl-1">,</span><br/><span class="hl-1">              </span><span class="hl-4">side:</span><span class="hl-1"> </span><span class="hl-2">&quot;bottom&quot;</span><span class="hl-1">,</span><br/><span class="hl-1">              </span><span class="hl-4">align:</span><span class="hl-1"> </span><span class="hl-2">&quot;end&quot;</span><span class="hl-1">,</span><br/><span class="hl-1">              </span><span class="hl-0">render</span><span class="hl-4">:</span><span class="hl-1"> (</span><span class="hl-4">openScope</span><span class="hl-1">) </span><span class="hl-5">=&gt;</span><span class="hl-1"> </span><span class="hl-4">openScope</span><span class="hl-1">.</span><span class="hl-0">h</span><span class="hl-1">(</span><span class="hl-2">&quot;div&quot;</span><span class="hl-1">, </span><span class="hl-2">&quot;Popover actions&quot;</span><span class="hl-1">),</span><br/><span class="hl-1">            }),</span><br/><span class="hl-1">          );</span><br/><span class="hl-1">        },</span><br/><span class="hl-1">      },</span><br/><span class="hl-1">      </span><span class="hl-2">&quot;More&quot;</span><span class="hl-1">,</span><br/><span class="hl-1">    );</span><br/><br/><span class="hl-1">    </span><span class="hl-3">return</span><span class="hl-1"> </span><span class="hl-4">s</span><span class="hl-1">.</span><span class="hl-0">h</span><span class="hl-1">(</span><span class="hl-2">&quot;div&quot;</span><span class="hl-1">, { </span><span class="hl-4">style:</span><span class="hl-1"> { </span><span class="hl-4">display:</span><span class="hl-1"> </span><span class="hl-2">&quot;flex&quot;</span><span class="hl-1">, </span><span class="hl-4">gap:</span><span class="hl-1"> </span><span class="hl-2">&quot;8px&quot;</span><span class="hl-1"> } }, </span><span class="hl-4">saveBtn</span><span class="hl-1">, </span><span class="hl-4">moreBtn</span><span class="hl-1">);</span><br/><span class="hl-1">  });</span>
+</code><button type="button">Copy</button></pre>
+
+          <p>
+            Use <code>Overlay</code> directly for controlled <code>open$</code> state or virtual
+            <code>Rect</code> anchors (such as pointer-anchored context menus), and set
+            <code>interactive: true</code> on <code>Tooltip</code> to enable a <code>safeTriangle</code> diagonal
+            pointer corridor for hover cards.
+          </p>
+          <h3 id="workbench-layout-" class="tsd-anchor-link">
+            Workbench Layout (<code>SplitView</code> / <code>Resizable</code>)<a
+              href="#workbench-layout-"
+              aria-label="Permalink"
+              class="tsd-anchor-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
+            >
+          </h3>
+          <p>
+            <code>SplitView</code> arranges horizontal or vertical panes with min/max bounds, absorption priorities,
+            proportional container resizing, snap-to-collapse, Alt-key symmetric dragging, and keyboard-accessible
+            sashes:
+          </p>
+          <pre
+          ><code class="ts"><span class="hl-3">import</span><span class="hl-1"> { </span><span class="hl-4">SplitView</span><span class="hl-1"> } </span><span class="hl-3">from</span><span class="hl-1"> </span><span class="hl-2">&quot;@embra/ui&quot;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-6">split</span><span class="hl-1"> = </span><span class="hl-0">SplitView</span><span class="hl-1">({</span><br/><span class="hl-1">  </span><span class="hl-4">orientation:</span><span class="hl-1"> </span><span class="hl-2">&quot;horizontal&quot;</span><span class="hl-1">,</span><br/><span class="hl-1">  </span><span class="hl-4">panes:</span><span class="hl-1"> [</span><br/><span class="hl-1">    { </span><span class="hl-4">view:</span><span class="hl-1"> </span><span class="hl-4">sidebarView</span><span class="hl-1">, </span><span class="hl-4">size:</span><span class="hl-1"> </span><span class="hl-7">240</span><span class="hl-1">, </span><span class="hl-4">minSize:</span><span class="hl-1"> </span><span class="hl-7">160</span><span class="hl-1">, </span><span class="hl-4">maxSize:</span><span class="hl-1"> </span><span class="hl-7">420</span><span class="hl-1">, </span><span class="hl-4">snap:</span><span class="hl-1"> </span><span class="hl-5">true</span><span class="hl-1">, </span><span class="hl-4">proportional:</span><span class="hl-1"> </span><span class="hl-5">false</span><span class="hl-1"> },</span><br/><span class="hl-1">    { </span><span class="hl-4">view:</span><span class="hl-1"> </span><span class="hl-4">editorView</span><span class="hl-1">, </span><span class="hl-4">minSize:</span><span class="hl-1"> </span><span class="hl-7">200</span><span class="hl-1">, </span><span class="hl-4">priority:</span><span class="hl-1"> </span><span class="hl-2">&quot;high&quot;</span><span class="hl-1"> },</span><br/><span class="hl-1">    { </span><span class="hl-4">el:</span><span class="hl-1"> </span><span class="hl-4">inspectorEl</span><span class="hl-1">, </span><span class="hl-4">size:</span><span class="hl-1"> </span><span class="hl-7">280</span><span class="hl-1">, </span><span class="hl-4">minSize:</span><span class="hl-1"> </span><span class="hl-7">180</span><span class="hl-1">, </span><span class="hl-4">visible:</span><span class="hl-1"> </span><span class="hl-5">false</span><span class="hl-1"> },</span><br/><span class="hl-1">  ],</span><br/><span class="hl-1">});</span>
+</code><button type="button">Copy</button></pre>
+
+          <p>
+            <code>Resizable</code> provides a single container with configurable <code>north</code> /
+            <code>east</code> / <code>south</code> / <code>west</code> edge sashes and automatic orthogonal corner drag
+            handles.
+          </p>
+          <h2 id="primitives-" class="tsd-anchor-link">
+            Primitives (<code>@embra/ui/primitives</code>)<a
+              href="#primitives-"
+              aria-label="Permalink"
+              class="tsd-anchor-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
+            >
+          </h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Domain</th>
+                <th>Exports</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Virtualization</strong></td>
+                <td>
+                  <code>rangeMap</code>, <code>templatePool</code>, <code>treeModel</code>,
+                  <code>computeScrollCompression</code>, <code>logicalToPhysical</code>, <code>physicalToLogical</code>
+                </td>
+                <td>
+                  <code>O(1)</code>/<code>O(log N)</code> offset maps, DOM pooling, tree projection, &gt;1M scaling
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Scrolling</strong></td>
+                <td>
+                  <code>scrollable</code>, <code>Scrollbar</code>, <code>computeScrollbarMetrics</code>,
+                  <code>scrollPositionFrom*</code>
+                </td>
+                <td>Smooth scroll store, overlay scrollbar view, pure thumb/track math</td>
+              </tr>
+              <tr>
+                <td><strong>Positioning</strong></td>
+                <td>
+                  <code>layout1d</code>, <code>layout2d</code>, <code>safeTriangle</code>,
+                  <code>isPointInTriangle</code>
+                </td>
+                <td>1D/2D collision placement and diagonal hover corridors</td>
+              </tr>
+              <tr>
+                <td><strong>Resize Handles</strong></td>
+                <td><code>Sash</code></td>
+                <td>Divider handle with pointer capture, hover delay, keyboard, &amp; corners</td>
+              </tr>
+              <tr>
+                <td><strong>Accessibility</strong></td>
+                <td>
+                  <code>ariaLive</code>, <code>focusTrap</code>, <code>rovingFocus</code>,
+                  <code>getFocusableElements</code>, <code>getDeepActiveElement</code>
+                </td>
+                <td>Dual-channel live announcements, modal focus trapping, roving focus</td>
+              </tr>
+            </tbody>
+          </table>
+          <h2 id="styling-" class="tsd-anchor-link">
+            Styling (<code>@embra/ui/styles.css</code>)<a
+              href="#styling-"
+              aria-label="Permalink"
+              class="tsd-anchor-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
+            >
+          </h2>
+          <p>
+            All components work without importing CSS. To opt into the default visual skin (Radix Pure Gray 12-Step +
+            <code>#fb4a1b</code> Ember accent):
+          </p>
+          <pre
+          ><code class="ts"><span class="hl-3">import</span><span class="hl-1"> </span><span class="hl-2">&quot;@embra/ui/styles.css&quot;</span><span class="hl-1">;</span>
+</code><button type="button">Copy</button></pre>
+
+          <p>
+            Switch to dark mode via <code>&lt;html data-theme=&quot;dark&quot;&gt;</code>, or override any
+            <code>--embra-*</code> custom property on <code>:root</code> or a scoped wrapper. When bringing your own CSS
+            or utility framework, skip <code>styles.css</code> and style <code>.embra-*</code> classes or semantic
+            <code>data-*</code> attributes directly.
+          </p>
+          <h2 id="design-contracts" class="tsd-anchor-link">
+            Design Contracts<a href="#design-contracts" aria-label="Permalink" class="tsd-anchor-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
+            >
+          </h2>
+          <ul>
+            <li>
+              <strong>Explicit ownership (<code>View</code> vs <code>IDisposable</code>)</strong>: Views (<code
+                >VirtualList</code
+              >, <code>VirtualTree</code>, <code>ScrollArea</code>, <code>SplitView</code>, <code>Resizable</code>,
+              <code>Scrollbar</code>, <code>Sash</code>, <code>ariaLive</code>) implement
+              <code>View&lt;HTMLDivElement&gt;</code>—adopt them with <code>s.h(child)</code> or
+              <code>mount(host, child)</code>. Controllers (<code>Overlay</code>, <code>Popover</code>,
+              <code>Tooltip</code>, <code>HoverGroup</code>, <code>scrollable</code>, <code>treeModel</code>,
+              <code>templatePool</code>, <code>rovingFocus</code>) implement <code>IDisposable</code>—register them with
+              <code>s.use(ctrl)</code>.
+            </li>
+            <li>
+              <strong>Explicit signals only</strong>: Reactive props accept <code>Readable&lt;T&gt;</code> from
+              <code>@embra/reactivity</code> (never <code>() =&gt; T</code> thunks or <code>Proxy</code> wrappers).
+            </li>
+            <li>
+              <strong>Zero hidden behavior</strong>: Every exported option, method, signal, DOM
+              <code>data-*</code> state attribute, ARIA attribute, and <code>--embra-*</code> CSS variable is documented
+              in the generated <code>.d.mts</code> declarations.
+            </li>
+            <li>
+              <strong>Constrained parent sizing</strong>: Layout containers (<code>VirtualList</code>,
+              <code>VirtualTree</code>, <code>ScrollArea</code>, <code>SplitView</code>) fill <code>100%</code> of their
+              parent; ensure the parent has a concrete height/width (or <code>flex: 1; min-height: 0</code>).
+            </li>
+          </ul>
+          <h2 id="documentation" class="tsd-anchor-link">
+            Documentation<a href="#documentation" aria-label="Permalink" class="tsd-anchor-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
+            >
+          </h2>
+          <ul>
+            <li><strong>API Reference</strong>: <a href="https://embrajs.github.io/ui">embrajs.github.io/ui</a></li>
+            <li>
+              <strong>Interactive Stages</strong>:
+              <a href="https://embrajs.github.io/ui/stages/">embrajs.github.io/ui/stages/</a>
+            </li>
+            <li>
+              <strong>LLM Reference</strong>:
+              <a href="https://embrajs.github.io/ui/llms.txt">embrajs.github.io/ui/llms.txt</a>
+            </li>
+          </ul>
           <h2 id="license" class="tsd-anchor-link">
             License<a href="#license" aria-label="Permalink" class="tsd-anchor-icon"
               ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
@@ -134,7 +451,54 @@
               <a href="#embraui"><span>@embra/ui</span></a>
               <ul>
                 <li>
+                  <a href="#features"><span>Features</span></a>
+                </li>
+                <li>
                   <a href="#install"><span>Install</span></a>
+                </li>
+                <li>
+                  <ul>
+                    <li>
+                      <a href="#for-ai-agents"
+                        ><span>For <wbr>AI <wbr>Agents</span></a
+                      >
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  <a href="#components"><span>Components</span></a>
+                </li>
+                <li>
+                  <ul>
+                    <li>
+                      <a href="#virtualization-"><span>Virtualization ( / )</span></a>
+                    </li>
+                    <li>
+                      <a href="#scrolling-"><span>Scrolling ()</span></a>
+                    </li>
+                    <li>
+                      <a href="#overlays-"><span>Overlays ( / / / )</span></a>
+                    </li>
+                    <li>
+                      <a href="#workbench-layout-"
+                        ><span>Workbench <wbr>Layout ( / )</span></a
+                      >
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  <a href="#primitives-"><span>Primitives ()</span></a>
+                </li>
+                <li>
+                  <a href="#styling-"><span>Styling ()</span></a>
+                </li>
+                <li>
+                  <a href="#design-contracts"
+                    ><span>Design <wbr>Contracts</span></a
+                  >
+                </li>
+                <li>
+                  <a href="#documentation"><span>Documentation</span></a>
                 </li>
                 <li>
                   <a href="#license"><span>License</span></a>
@@ -148,7 +512,7 @@
             <a href="https://embrajs.github.io/ui/stages/" class="tsd-nav-link">Stages</a>
           </nav>
           <nav class="tsd-navigation">
-            <a href="modules.html">@embra/ui - v0.1.0-rc.0</a>
+            <a href="modules.html">@embra/ui - v0.1.0-rc.1</a>
             <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
               <li>Loading...</li>
             </ul>

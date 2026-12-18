@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="IE=edge">
-    <title>ScrollAreaProps | @embra/ui - v0.1.0-rc.0</title>
+    <title>ScrollAreaProps | @embra/ui - v0.1.0-rc.1</title>
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
     <meta name="description" content="Documentation for @embra/ui">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     </script>
     <header class="tsd-page-toolbar">
       <div class="tsd-toolbar-contents container">
-        <a href="../index.html" class="title">@embra/ui - v0.1.0-rc.0</a>
+        <a href="../index.html" class="title">@embra/ui - v0.1.0-rc.1</a>
         <div id="tsd-toolbar-links"><a href="https://embrajs.github.io/ui/stages/">Stages</a></div>
         <button id="tsd-search-trigger" class="tsd-widget" aria-label="Search">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -97,8 +97,6 @@
           ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-property" href="#scrollbarsize"
             >scrollbarSize</a
           ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span
-          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-property" href="#shadows">shadows</a
-          ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span
           ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-property" href="#vertical">vertical</a
           ><span class="tsd-signature-symbol">?:</span>
           <a href="../types/primitives.ScrollbarVisibility.html" class="tsd-signature-type tsd-kind-type-alias"
@@ -113,7 +111,7 @@
             <li>
               Defined in
               <a
-                href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L7"
+                href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/scroll-area.view.ts#L7"
                 >src/scroll-area.view.ts:7</a
               >
             </li>
@@ -168,11 +166,6 @@
                         <use href="../assets/icons.svg#icon-1024"></use>
                       </svg><span>scrollbar<wbr>Size?</span></a
                     >
-                    <a href="#shadows" class="tsd-index-link"
-                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
-                        <use href="../assets/icons.svg#icon-1024"></use>
-                      </svg><span>shadows?</span></a
-                    >
                     <a href="#vertical" class="tsd-index-link"
                       ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
                         <use href="../assets/icons.svg#icon-1024"></use>
@@ -226,8 +219,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L19"
-                      >src/scroll-area.view.ts:19</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/scroll-area.view.ts#L17"
+                      >src/scroll-area.view.ts:17</a
                     >
                   </li>
                 </ul>
@@ -246,13 +239,16 @@
                 <span class="tsd-kind-property">className</span><span class="tsd-signature-symbol">?:</span>
                 <span class="tsd-signature-type">string</span>
               </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Extra CSS class name(s) appended to <code>.embra-scroll-area</code> on the root element.</p>
+              </div>
               <aside class="tsd-sources">
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L22"
-                      >src/scroll-area.view.ts:22</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/scroll-area.view.ts#L21"
+                      >src/scroll-area.view.ts:21</a
                     >
                   </li>
                 </ul>
@@ -281,7 +277,7 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L11"
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/scroll-area.view.ts#L11"
                       >src/scroll-area.view.ts:11</a
                     >
                   </li>
@@ -310,8 +306,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L17"
-                      >src/scroll-area.view.ts:17</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/scroll-area.view.ts#L15"
+                      >src/scroll-area.view.ts:15</a
                     >
                   </li>
                 </ul>
@@ -337,12 +333,15 @@
                 ><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span>
                 <span class="tsd-signature-type">void</span>
               </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Fired on native viewport scroll events with the latest offsets.</p>
+              </div>
               <aside class="tsd-sources">
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L23"
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/scroll-area.view.ts#L23"
                       >src/scroll-area.view.ts:23</a
                     >
                   </li>
@@ -371,35 +370,7 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L15"
-                      >src/scroll-area.view.ts:15</a
-                    >
-                  </li>
-                </ul>
-              </aside>
-            </section>
-            <section class="tsd-panel tsd-member">
-              <h3 class="tsd-anchor-link" id="shadows">
-                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>shadows</span
-                ><a href="#shadows" aria-label="Permalink" class="tsd-anchor-icon"
-                  ><svg viewBox="0 0 24 24" aria-hidden="true">
-                    <use href="../assets/icons.svg#icon-anchor"></use>
-                  </svg></a
-                >
-              </h3>
-              <div class="tsd-signature">
-                <span class="tsd-kind-property">shadows</span><span class="tsd-signature-symbol">?:</span>
-                <span class="tsd-signature-type">boolean</span>
-              </div>
-              <div class="tsd-comment tsd-typography">
-                <p>Render edge scroll shadows when content overflows. Defaults to <code>true</code>.</p>
-              </div>
-              <aside class="tsd-sources">
-                <ul>
-                  <li>
-                    Defined in
-                    <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L13"
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/scroll-area.view.ts#L13"
                       >src/scroll-area.view.ts:13</a
                     >
                   </li>
@@ -429,7 +400,7 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L9"
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/scroll-area.view.ts#L9"
                       >src/scroll-area.view.ts:9</a
                     >
                   </li>
@@ -460,8 +431,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L21"
-                      >src/scroll-area.view.ts:21</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/scroll-area.view.ts#L19"
+                      >src/scroll-area.view.ts:19</a
                     >
                   </li>
                 </ul>
@@ -532,10 +503,6 @@
                     ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
                       <use href="../assets/icons.svg#icon-1024"></use>
                     </svg><span>scrollbar<wbr>Size</span></a
-                  ><a href="#shadows"
-                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
-                      <use href="../assets/icons.svg#icon-1024"></use>
-                    </svg><span>shadows</span></a
                   ><a href="#vertical"
                     ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
                       <use href="../assets/icons.svg#icon-1024"></use>
@@ -555,7 +522,7 @@
             <a href="https://embrajs.github.io/ui/stages/" class="tsd-nav-link">Stages</a>
           </nav>
           <nav class="tsd-navigation">
-            <a href="../modules.html">@embra/ui - v0.1.0-rc.0</a>
+            <a href="../modules.html">@embra/ui - v0.1.0-rc.1</a>
             <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
               <li>Loading...</li>
             </ul>

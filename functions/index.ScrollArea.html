@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="IE=edge">
-    <title>ScrollArea | @embra/ui - v0.1.0-rc.0</title>
+    <title>ScrollArea | @embra/ui - v0.1.0-rc.1</title>
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
     <meta name="description" content="Documentation for @embra/ui">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     </script>
     <header class="tsd-page-toolbar">
       <div class="tsd-toolbar-contents container">
-        <a href="../index.html" class="title">@embra/ui - v0.1.0-rc.0</a>
+        <a href="../index.html" class="title">@embra/ui - v0.1.0-rc.1</a>
         <div id="tsd-toolbar-links"><a href="https://embrajs.github.io/ui/stages/">Stages</a></div>
         <button id="tsd-search-trigger" class="tsd-widget" aria-label="Search">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -88,12 +88,20 @@
                 <div class="tsd-comment tsd-typography">
                   <p>
                     Lightweight native scroll container enhanced with overlay
-                    <a href="primitives.Scrollbar.html" class="tsd-kind-function">Scrollbar</a>s and edge scroll
-                    shadows.
+                    <a href="primitives.Scrollbar.html" class="tsd-kind-function">Scrollbar</a>s and edge overflow
+                    state.
                   </p>
                   <p>
                     Preserves 100% native trackpad inertia, touch scrolling, zoom, and accessibility while replacing
                     inconsistent OS scrollbars with uniform overlay thumbs.
+                  </p>
+                  <p>
+                    DOM attributes: <code>data-embra-scroll-area</code>, <code>data-overflow-top</code>,
+                    <code>data-overflow-bottom</code>,
+                    <code>data-overflow-left</code>, and <code>data-overflow-right</code> (<code
+                      >&quot;true&quot; | &quot;false&quot;</code
+                    >) on root <code>el</code> (usable for custom edge shadows or fade masks), plus
+                    <code>data-embra-scroll-viewport</code> and <code>data-embra-scroll-content</code>.
                   </p>
                 </div>
                 <div class="tsd-parameters">
@@ -126,8 +134,8 @@
                     <li>
                       Defined in
                       <a
-                        href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/scroll-area.view.ts#L257"
-                        >src/scroll-area.view.ts:257</a
+                        href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/scroll-area.view.ts#L262"
+                        >src/scroll-area.view.ts:262</a
                       >
                     </li>
                   </ul>
@@ -165,7 +173,7 @@
             <a href="https://embrajs.github.io/ui/stages/" class="tsd-nav-link">Stages</a>
           </nav>
           <nav class="tsd-navigation">
-            <a href="../modules.html">@embra/ui - v0.1.0-rc.0</a>
+            <a href="../modules.html">@embra/ui - v0.1.0-rc.1</a>
             <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
               <li>Loading...</li>
             </ul>

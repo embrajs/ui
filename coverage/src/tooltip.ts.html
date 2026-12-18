@@ -461,7 +461,22 @@
 <a name='L385'></a><a href='#L385'>385</a>
 <a name='L386'></a><a href='#L386'>386</a>
 <a name='L387'></a><a href='#L387'>387</a>
-<a name='L388'></a><a href='#L388'>388</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L388'></a><a href='#L388'>388</a>
+<a name='L389'></a><a href='#L389'>389</a>
+<a name='L390'></a><a href='#L390'>390</a>
+<a name='L391'></a><a href='#L391'>391</a>
+<a name='L392'></a><a href='#L392'>392</a>
+<a name='L393'></a><a href='#L393'>393</a>
+<a name='L394'></a><a href='#L394'>394</a>
+<a name='L395'></a><a href='#L395'>395</a>
+<a name='L396'></a><a href='#L396'>396</a>
+<a name='L397'></a><a href='#L397'>397</a>
+<a name='L398'></a><a href='#L398'>398</a>
+<a name='L399'></a><a href='#L399'>399</a>
+<a name='L400'></a><a href='#L400'>400</a>
+<a name='L401'></a><a href='#L401'>401</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -557,6 +572,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -846,6 +867,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { type IDisposable, type ScopeOne, scope, scopeOne, timeout } from "@embra/disposable";
@@ -873,7 +899,9 @@ export interface HoverGroupOptions {
  * so moving between adjacent triggers skips `openDelay` while warm.
  */
 export interface HoverGroup extends IDisposable {
+  /** Configured open delay in milliseconds for tooltips joining this group. */
   readonly openDelay: number;
+  /** Configured close delay in milliseconds for tooltips joining this group. */
   readonly closeDelay: number;
   /** Close any active tooltip in the group immediately. */
   hideAll(): void;
@@ -970,7 +998,9 @@ export interface TooltipOptions {
   readonly openOnFocus?: boolean;
   /** Optional shared {@link HoverGroup} for instant warm handoff between sibling triggers. */
   readonly group?: HoverGroup;
+  /** Extra CSS class name(s) appended to `.embra-overlay.embra-tooltip` on the surface element. */
   readonly className?: string;
+  /** Host element or ShadowRoot receiving the Top Layer node. Defaults to `target`'s ShadowRoot or `document.body`. */
   readonly host?: Element | ShadowRoot;
 }
 &nbsp;
@@ -978,9 +1008,13 @@ export interface TooltipOptions {
  * Top Layer tooltip / interactive hover card attached to a native DOM element.
  */
 export interface Tooltip extends IDisposable {
+  /** Reactive open state of the tooltip. */
   readonly open$: Readable&lt;boolean&gt;;
+  /** Underlying {@link Overlay} surface controller (`role="tooltip"`). */
   readonly overlay: Overlay;
+  /** Open the tooltip immediately, canceling any pending delay timer. */
   open(): void;
+  /** Close the tooltip immediately, canceling any pending delay timer or safe-triangle corridor. */
   close(): void;
 }
 &nbsp;
@@ -1230,7 +1264,12 @@ class TooltipImpl implements Tooltip {
  *
  * Allocates zero DOM nodes or global `window` listeners while closed; supports warm
  * {@link HoverGroup} handoff, {@link safeTriangle} diagonal hover corridors, keyboard focus
- * &amp; Escape dismissal, and automatic `aria-describedby` wiring.
+ * &amp; Escape dismissal, and automatic `aria-describedby` wiring on `target`.
+ *
+ * DOM attributes on the mounted surface: `role="tooltip"`, `data-embra-overlay`, `data-side`,
+ * `data-align`, `data-flipped`, `--embra-arrow-offset`, `--embra-overlay-max-width`,
+ * `--embra-overlay-max-height`, plus inner `data-embra-tooltip-body` and optional
+ * `data-embra-tooltip-arrow` elements.
  */
 export function Tooltip(target: HTMLElement, input: TooltipContent | TooltipOptions): Tooltip {
   return new TooltipImpl(target, input);
@@ -1242,7 +1281,7 @@ export function Tooltip(target: HTMLElement, input: TooltipContent | TooltipOpti
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-18T19:55:36.092Z
+                at 2026-12-18T20:37:52.797Z
             </div>
         <script src="../prettify.js"></script>
         <script>

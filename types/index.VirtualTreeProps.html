@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="IE=edge">
-    <title>VirtualTreeProps | @embra/ui - v0.1.0-rc.0</title>
+    <title>VirtualTreeProps | @embra/ui - v0.1.0-rc.1</title>
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
     <meta name="description" content="Documentation for @embra/ui">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     </script>
     <header class="tsd-page-toolbar">
       <div class="tsd-toolbar-contents container">
-        <a href="../index.html" class="title">@embra/ui - v0.1.0-rc.0</a>
+        <a href="../index.html" class="title">@embra/ui - v0.1.0-rc.1</a>
         <div id="tsd-toolbar-links"><a href="https://embrajs.github.io/ui/stages/">Stages</a></div>
         <button id="tsd-search-trigger" class="tsd-widget" aria-label="Search">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -193,8 +193,6 @@
           ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">&quot;none&quot;</span>
           <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">&quot;single&quot;</span>
           <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">&quot;multiple&quot;</span
-          ><span class="tsd-signature-symbol">;</span><br>    <span class="tsd-kind-property">shadows</span
-          ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">boolean</span
           ><span class="tsd-signature-symbol">;</span><br>    <span class="tsd-kind-property">smoothScrollDuration</span
           ><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span
           ><span class="tsd-signature-symbol">;</span><br><span class="tsd-signature-symbol">}</span>
@@ -268,6 +266,12 @@
                 ><span class="tsd-kind-property">ariaLabel</span><span class="tsd-signature-symbol">?: </span
                 ><span class="tsd-signature-type">string</span>
               </h5>
+              <div class="tsd-comment tsd-typography">
+                <p>
+                  Accessible label (<code>aria-label</code>) applied to the
+                  <code>[role=&quot;tree&quot;]</code> container.
+                </p>
+              </div>
             </li>
             <li class="tsd-parameter">
               <h5>
@@ -275,6 +279,12 @@
                 ><span class="tsd-kind-property">autoHideDelay</span><span class="tsd-signature-symbol">?: </span
                 ><span class="tsd-signature-type">number</span>
               </h5>
+              <div class="tsd-comment tsd-typography">
+                <p>
+                  Delay in milliseconds before auto-hiding the scrollbar after scrolling stops. Defaults to
+                  <code>800</code>.
+                </p>
+              </div>
             </li>
             <li class="tsd-parameter">
               <h5>
@@ -282,6 +292,9 @@
                 ><span class="tsd-kind-property">className</span><span class="tsd-signature-symbol">?: </span
                 ><span class="tsd-signature-type">string</span>
               </h5>
+              <div class="tsd-comment tsd-typography">
+                <p>Extra CSS class name(s) appended to <code>.embra-list.embra-tree</code> on the root element.</p>
+              </div>
             </li>
             <li class="tsd-parameter">
               <h5>
@@ -347,6 +360,12 @@
                 ><span class="tsd-kind-property">initialHeight</span><span class="tsd-signature-symbol">?: </span
                 ><span class="tsd-signature-type">number</span>
               </h5>
+              <div class="tsd-comment tsd-typography">
+                <p>
+                  Initial viewport height before <code>ResizeObserver</code> reports (useful in SSR/jsdom). Defaults to
+                  <code>0</code>.
+                </p>
+              </div>
             </li>
             <li class="tsd-parameter">
               <h5>
@@ -387,6 +406,9 @@
                 ><span class="tsd-kind-property">maxIdleTemplates</span><span class="tsd-signature-symbol">?: </span
                 ><span class="tsd-signature-type">number</span>
               </h5>
+              <div class="tsd-comment tsd-typography">
+                <p>Maximum idle pooled rows retained per template ID. Defaults to <code>16</code>.</p>
+              </div>
             </li>
             <li class="tsd-parameter">
               <h5>
@@ -394,6 +416,12 @@
                 ><span class="tsd-kind-property">maxPhysicalHeight</span><span class="tsd-signature-symbol">?: </span
                 ><span class="tsd-signature-type">number</span>
               </h5>
+              <div class="tsd-comment tsd-typography">
+                <p>
+                  Maximum physical DOM spacer height in pixels before compression engages. Defaults to
+                  <code>1_000_000</code>.
+                </p>
+              </div>
             </li>
             <li class="tsd-parameter">
               <h5>
@@ -465,6 +493,9 @@
                 ><span class="tsd-kind-property">overscan</span><span class="tsd-signature-symbol">?: </span
                 ><span class="tsd-signature-type">number</span>
               </h5>
+              <div class="tsd-comment tsd-typography">
+                <p>Number of extra rows rendered above and below the viewport. Defaults to <code>4</code>.</p>
+              </div>
             </li>
             <li class="tsd-parameter">
               <h5>
@@ -472,6 +503,9 @@
                 ><span class="tsd-kind-property">paddingBottom</span><span class="tsd-signature-symbol">?: </span
                 ><span class="tsd-signature-type">number</span>
               </h5>
+              <div class="tsd-comment tsd-typography">
+                <p>Trailing padding inside the scroll space in pixels. Defaults to <code>0</code>.</p>
+              </div>
             </li>
             <li class="tsd-parameter">
               <h5>
@@ -479,6 +513,9 @@
                 ><span class="tsd-kind-property">paddingTop</span><span class="tsd-signature-symbol">?: </span
                 ><span class="tsd-signature-type">number</span>
               </h5>
+              <div class="tsd-comment tsd-typography">
+                <p>Leading padding inside the scroll space in pixels. Defaults to <code>0</code>.</p>
+              </div>
             </li>
             <li class="tsd-parameter">
               <h5>
@@ -486,6 +523,9 @@
                 ><span class="tsd-kind-property">scrollbarSize</span><span class="tsd-signature-symbol">?: </span
                 ><span class="tsd-signature-type">number</span>
               </h5>
+              <div class="tsd-comment tsd-typography">
+                <p>Overlay scrollbar thickness in pixels. Defaults to <code>10</code>.</p>
+              </div>
             </li>
             <li class="tsd-parameter">
               <h5>
@@ -495,6 +535,9 @@
                   >ScrollbarVisibility</a
                 >
               </h5>
+              <div class="tsd-comment tsd-typography">
+                <p>Overlay scrollbar visibility mode. Defaults to <code>&quot;auto&quot;</code>.</p>
+              </div>
             </li>
             <li class="tsd-parameter">
               <h5>
@@ -504,6 +547,13 @@
                   >VirtualScrollMode</a
                 >
               </h5>
+              <div class="tsd-comment tsd-typography">
+                <p>
+                  Scrolling engine strategy forwarded to the underlying
+                  <a href="../functions/index.VirtualList.html" class="tsd-kind-function">VirtualList</a>. Defaults to
+                  <code>&quot;native&quot;</code>.
+                </p>
+              </div>
             </li>
             <li class="tsd-parameter">
               <h5>
@@ -520,16 +570,12 @@
             <li class="tsd-parameter">
               <h5>
                 <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code
-                ><span class="tsd-kind-property">shadows</span><span class="tsd-signature-symbol">?: </span
-                ><span class="tsd-signature-type">boolean</span>
-              </h5>
-            </li>
-            <li class="tsd-parameter">
-              <h5>
-                <code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code
                 ><span class="tsd-kind-property">smoothScrollDuration</span><span class="tsd-signature-symbol">?: </span
                 ><span class="tsd-signature-type">number</span>
               </h5>
+              <div class="tsd-comment tsd-typography">
+                <p>Smooth scroll duration (ms) used by virtual/compressed scrolling. Defaults to <code>0</code>.</p>
+              </div>
             </li>
           </ul>
           <ul>
@@ -673,8 +719,8 @@
             <li>
               Defined in
               <a
-                href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L40"
-                >src/virtual-tree.view.ts:40</a
+                href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L44"
+                >src/virtual-tree.view.ts:44</a
               >
             </li>
           </ul>
@@ -708,7 +754,7 @@
             <a href="https://embrajs.github.io/ui/stages/" class="tsd-nav-link">Stages</a>
           </nav>
           <nav class="tsd-navigation">
-            <a href="../modules.html">@embra/ui - v0.1.0-rc.0</a>
+            <a href="../modules.html">@embra/ui - v0.1.0-rc.1</a>
             <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
               <li>Loading...</li>
             </ul>

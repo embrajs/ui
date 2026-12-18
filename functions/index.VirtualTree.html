@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="IE=edge">
-    <title>VirtualTree | @embra/ui - v0.1.0-rc.0</title>
+    <title>VirtualTree | @embra/ui - v0.1.0-rc.1</title>
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
     <meta name="description" content="Documentation for @embra/ui">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     </script>
     <header class="tsd-page-toolbar">
       <div class="tsd-toolbar-contents container">
-        <a href="../index.html" class="title">@embra/ui - v0.1.0-rc.0</a>
+        <a href="../index.html" class="title">@embra/ui - v0.1.0-rc.1</a>
         <div id="tsd-toolbar-links"><a href="https://embrajs.github.io/ui/stages/">Stages</a></div>
         <button id="tsd-search-trigger" class="tsd-widget" aria-label="Search">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -100,8 +100,21 @@
                     Implements WAI-ARIA TreeView semantics (<code>role=&quot;tree&quot;</code>,
                     <code>role=&quot;treeitem&quot;</code>, <code>aria-level</code>,
                     <code>aria-expanded</code>, sibling <code>aria-posinset</code> / <code>aria-setsize</code>), VS
-                    Code-style keyboard navigation, key-based focus preservation across collapse/expand/filter, active
-                    scope tracking, and lazy sticky ancestor paths — without imposing any row layout or visual chrome.
+                    Code-style keyboard navigation (<code>ArrowRight</code>/<code>ArrowLeft</code> with
+                    <code>Alt</code> recursive toggle, <code>Space</code>, <code>*</code>), key-based focus preservation
+                    across collapse/expand/filter, active scope tracking, and lazy sticky ancestor paths — without
+                    imposing any row layout or visual chrome.
+                  </p>
+                  <p>
+                    DOM attributes: root <code>el</code> sets <code>data-embra-tree</code> alongside
+                    <a href="index.VirtualList.html" class="tsd-kind-function">VirtualList</a>'s
+                    <code>data-embra-list</code>,
+                    <code>data-compressed</code>, <code>data-overflow-top</code>, and <code>data-overflow-bottom</code>.
+                    Each row wrapper sets
+                    <code>data-depth</code>, <code>data-collapsible</code>, and <code>data-collapsed</code> (when
+                    collapsible) plus <code>VirtualList</code>'s
+                    <code>data-index</code>, <code>data-focused</code>, <code>data-selected</code>, and
+                    <code>aria-selected</code>.
                   </p>
                 </div>
                 <section class="tsd-panel">
@@ -140,8 +153,8 @@
                     <li>
                       Defined in
                       <a
-                        href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L437"
-                        >src/virtual-tree.view.ts:437</a
+                        href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L476"
+                        >src/virtual-tree.view.ts:476</a
                       >
                     </li>
                   </ul>
@@ -179,7 +192,7 @@
             <a href="https://embrajs.github.io/ui/stages/" class="tsd-nav-link">Stages</a>
           </nav>
           <nav class="tsd-navigation">
-            <a href="../modules.html">@embra/ui - v0.1.0-rc.0</a>
+            <a href="../modules.html">@embra/ui - v0.1.0-rc.1</a>
             <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
               <li>Loading...</li>
             </ul>

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="IE=edge">
-    <title>VirtualTree | @embra/ui - v0.1.0-rc.0</title>
+    <title>VirtualTree | @embra/ui - v0.1.0-rc.1</title>
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
     <meta name="description" content="Documentation for @embra/ui">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     </script>
     <header class="tsd-page-toolbar">
       <div class="tsd-toolbar-contents container">
-        <a href="../index.html" class="title">@embra/ui - v0.1.0-rc.0</a>
+        <a href="../index.html" class="title">@embra/ui - v0.1.0-rc.1</a>
         <div id="tsd-toolbar-links"><a href="https://embrajs.github.io/ui/stages/">Stages</a></div>
         <button id="tsd-search-trigger" class="tsd-widget" aria-label="Search">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -65,7 +65,20 @@
           <h1>Interface VirtualTree&lt;T&gt;</h1>
         </div>
         <section class="tsd-panel tsd-comment">
-          <div class="tsd-comment tsd-typography"><p>Headless virtualized tree view and controller.</p></div>
+          <div class="tsd-comment tsd-typography">
+            <p>Headless virtualized tree view and controller.</p>
+            <p>
+              Root <code>el</code> exposes <code>role=&quot;tree&quot;</code>, <code>data-embra-tree</code>, plus
+              <a href="../functions/index.VirtualList.html" class="tsd-kind-function">VirtualList</a>'s
+              <code>data-embra-list</code>,
+              <code>data-compressed</code>, <code>data-overflow-top</code>, and <code>data-overflow-bottom</code>. Each
+              <code>[role=&quot;treeitem&quot;]</code>
+              row wrapper exposes <code>aria-level</code>, <code>aria-expanded</code> (collapsible nodes), sibling
+              <code>aria-posinset</code> /
+              <code>aria-setsize</code>, <code>data-depth</code>, <code>data-collapsible</code>, and
+              <code>data-collapsed</code> alongside list row state.
+            </p>
+          </div>
         </section>
         <div class="tsd-signature">
           <span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">VirtualTree</span
@@ -213,7 +226,7 @@
             </li>
           </ul>
         </section>
-        <section class="tsd-panel tsd-hierarchy" data-refl="381">
+        <section class="tsd-panel tsd-hierarchy" data-refl="379">
           <h4>Hierarchy</h4>
           <ul class="tsd-hierarchy">
             <li class="tsd-hierarchy-item">
@@ -235,15 +248,15 @@
             <li>
               Defined in
               <a
-                href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L437"
-                >src/virtual-tree.view.ts:437</a
+                href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L476"
+                >src/virtual-tree.view.ts:476</a
               >
             </li>
             <li>
               Defined in
               <a
-                href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L95"
-                >src/virtual-tree.view.ts:95</a
+                href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L118"
+                >src/virtual-tree.view.ts:118</a
               >
             </li>
           </ul>
@@ -408,8 +421,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L105"
-                      >src/virtual-tree.view.ts:105</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L133"
+                      >src/virtual-tree.view.ts:133</a
                     >
                   </li>
                 </ul>
@@ -469,13 +482,16 @@
                 <span class="tsd-signature-type">Readable</span><span class="tsd-signature-symbol">&lt;</span
                 ><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">&gt;</span>
               </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Reactive focused flat row index (<code>-1</code> when unfocused).</p>
+              </div>
               <aside class="tsd-sources">
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L98"
-                      >src/virtual-tree.view.ts:98</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L124"
+                      >src/virtual-tree.view.ts:124</a
                     >
                   </li>
                 </ul>
@@ -497,13 +513,16 @@
                 <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span
                 ><span class="tsd-signature-symbol">&gt;</span>
               </div>
+              <div class="tsd-comment tsd-typography">
+                <p>Reactive key of the currently focused visible node, or <code>null</code> when unfocused.</p>
+              </div>
               <aside class="tsd-sources">
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L99"
-                      >src/virtual-tree.view.ts:99</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L126"
+                      >src/virtual-tree.view.ts:126</a
                     >
                   </li>
                 </ul>
@@ -522,13 +541,20 @@
                 <span class="tsd-kind-property">list</span><span class="tsd-signature-symbol">:</span>
                 <a href="index.VirtualList.html" class="tsd-signature-type tsd-kind-interface">VirtualList</a>
               </div>
+              <div class="tsd-comment tsd-typography">
+                <p>
+                  Underlying
+                  <a href="../functions/index.VirtualList.html" class="tsd-kind-function">VirtualList</a> managing
+                  virtualization, scroll, focus, and selection.
+                </p>
+              </div>
               <aside class="tsd-sources">
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L97"
-                      >src/virtual-tree.view.ts:97</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L122"
+                      >src/virtual-tree.view.ts:122</a
                     >
                   </li>
                 </ul>
@@ -551,13 +577,20 @@
                 ><a class="tsd-signature-type tsd-kind-type-parameter" href="#t">T</a
                 ><span class="tsd-signature-symbol">&gt;</span>
               </div>
+              <div class="tsd-comment tsd-typography">
+                <p>
+                  Underlying reactive
+                  <a href="primitives.TreeModel.html" class="tsd-kind-interface">TreeModel</a> projecting visible flat
+                  rows.
+                </p>
+              </div>
               <aside class="tsd-sources">
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L96"
-                      >src/virtual-tree.view.ts:96</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L120"
+                      >src/virtual-tree.view.ts:120</a
                     >
                   </li>
                 </ul>
@@ -580,13 +613,14 @@
                   >VirtualListKey</a
                 ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">&gt;</span>
               </div>
+              <div class="tsd-comment tsd-typography"><p>Reactive set of currently selected node keys.</p></div>
               <aside class="tsd-sources">
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L100"
-                      >src/virtual-tree.view.ts:100</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L128"
+                      >src/virtual-tree.view.ts:128</a
                     >
                   </li>
                 </ul>
@@ -623,8 +657,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L110"
-                      >src/virtual-tree.view.ts:110</a
+                      href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L138"
+                      >src/virtual-tree.view.ts:138</a
                     >
                   </li>
                 </ul>
@@ -673,6 +707,11 @@
                     >
                   </div>
                   <div class="tsd-description">
+                    <div class="tsd-comment tsd-typography">
+                      <p>
+                        Collapse <code>key</code> (optionally recursively). Returns <code>true</code> if state changed.
+                      </p>
+                    </div>
                     <div class="tsd-parameters">
                       <h4 class="tsd-parameters-title">Parameters</h4>
                       <ul class="tsd-parameter-list">
@@ -698,8 +737,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L113"
-                            >src/virtual-tree.view.ts:113</a
+                            href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L144"
+                            >src/virtual-tree.view.ts:144</a
                           >
                         </li>
                       </ul>
@@ -729,14 +768,15 @@
                     >
                   </div>
                   <div class="tsd-description">
+                    <div class="tsd-comment tsd-typography"><p>Collapse all collapsible nodes in the tree.</p></div>
                     <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
                     <aside class="tsd-sources">
                       <ul>
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L115"
-                            >src/virtual-tree.view.ts:115</a
+                            href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L148"
+                            >src/virtual-tree.view.ts:148</a
                           >
                         </li>
                       </ul>
@@ -774,6 +814,11 @@
                     >
                   </div>
                   <div class="tsd-description">
+                    <div class="tsd-comment tsd-typography">
+                      <p>
+                        Expand <code>key</code> (optionally recursively). Returns <code>true</code> if state changed.
+                      </p>
+                    </div>
                     <div class="tsd-parameters">
                       <h4 class="tsd-parameters-title">Parameters</h4>
                       <ul class="tsd-parameter-list">
@@ -799,8 +844,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L112"
-                            >src/virtual-tree.view.ts:112</a
+                            href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L142"
+                            >src/virtual-tree.view.ts:142</a
                           >
                         </li>
                       </ul>
@@ -830,14 +875,15 @@
                     >
                   </div>
                   <div class="tsd-description">
+                    <div class="tsd-comment tsd-typography"><p>Expand all collapsible nodes in the tree.</p></div>
                     <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
                     <aside class="tsd-sources">
                       <ul>
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L114"
-                            >src/virtual-tree.view.ts:114</a
+                            href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L146"
+                            >src/virtual-tree.view.ts:146</a
                           >
                         </li>
                       </ul>
@@ -907,8 +953,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L119"
-                            >src/virtual-tree.view.ts:119</a
+                            href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L152"
+                            >src/virtual-tree.view.ts:152</a
                           >
                         </li>
                       </ul>
@@ -945,6 +991,12 @@
                     >
                   </div>
                   <div class="tsd-description">
+                    <div class="tsd-comment tsd-typography">
+                      <p>
+                        Set or clear the tree visibility filter directly on
+                        <a href="#model" class="tsd-kind-property">model</a>.
+                      </p>
+                    </div>
                     <div class="tsd-parameters">
                       <h4 class="tsd-parameters-title">Parameters</h4>
                       <ul class="tsd-parameter-list">
@@ -967,8 +1019,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L120"
-                            >src/virtual-tree.view.ts:120</a
+                            href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L154"
+                            >src/virtual-tree.view.ts:154</a
                           >
                         </li>
                       </ul>
@@ -1030,8 +1082,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L117"
-                            >src/virtual-tree.view.ts:117</a
+                            href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L150"
+                            >src/virtual-tree.view.ts:150</a
                           >
                         </li>
                       </ul>
@@ -1069,6 +1121,12 @@
                     >
                   </div>
                   <div class="tsd-description">
+                    <div class="tsd-comment tsd-typography">
+                      <p>
+                        Toggle collapsed state for <code>key</code> (optionally recursively). Returns
+                        <code>true</code> if state changed.
+                      </p>
+                    </div>
                     <div class="tsd-parameters">
                       <h4 class="tsd-parameters-title">Parameters</h4>
                       <ul class="tsd-parameter-list">
@@ -1094,8 +1152,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L111"
-                            >src/virtual-tree.view.ts:111</a
+                            href="https://github.com/embrajs/ui/blob/52619b7f4ad76827a0f3f81f9684f52460c8856a/src/virtual-tree.view.ts#L140"
+                            >src/virtual-tree.view.ts:140</a
                           >
                         </li>
                       </ul>
@@ -1235,7 +1293,7 @@
             <a href="https://embrajs.github.io/ui/stages/" class="tsd-nav-link">Stages</a>
           </nav>
           <nav class="tsd-navigation">
-            <a href="../modules.html">@embra/ui - v0.1.0-rc.0</a>
+            <a href="../modules.html">@embra/ui - v0.1.0-rc.1</a>
             <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
               <li>Loading...</li>
             </ul>
