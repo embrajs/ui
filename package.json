@@ -1,6 +1,6 @@
 {
   "name": "@embra/ui",
-  "version": "0.1.0-rc.0",
+  "version": "0.1.0-rc.1",
   "description": "Foundational components and primitives for complex interfaces, built for AI agents.",
   "repository": {
     "type": "git",
