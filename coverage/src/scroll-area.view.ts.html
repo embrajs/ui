@@ -36,7 +36,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>77/77</span>
+                <span class='fraction'>79/79</span>
             </div>
         
             
@@ -50,14 +50,14 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>23/23</span>
+                <span class='fraction'>24/24</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>68/68</span>
+                <span class='fraction'>70/70</span>
             </div>
         
             
@@ -332,7 +332,8 @@
 <a name='L256'></a><a href='#L256'>256</a>
 <a name='L257'></a><a href='#L257'>257</a>
 <a name='L258'></a><a href='#L258'>258</a>
-<a name='L259'></a><a href='#L259'>259</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L259'></a><a href='#L259'>259</a>
+<a name='L260'></a><a href='#L260'>260</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -483,14 +484,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -509,14 +503,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -578,6 +565,21 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -741,14 +743,7 @@ class ScrollAreaImpl implements ScrollArea {
               size: scrollbarSize,
               minThumbSize: props.minThumbSize,
               controlsId: props.viewportId,
-              onScrollTo: (pos, smooth) =&gt; {
-                if (smooth &amp;&amp; typeof this.viewport.scrollTo === "function") {
-                  this.viewport.scrollTo({ top: pos, behavior: "smooth" });
-                } else {
-                  this.viewport.scrollTop = pos;
-                }
-                this.scrollTop$.set(this.viewport.scrollTop);
-              },
+              onScrollTo: (pos, smooth) =&gt; this.scrollAxis_("top", pos, smooth),
             }),
           )
         : null;
@@ -767,14 +762,7 @@ class ScrollAreaImpl implements ScrollArea {
               size: scrollbarSize,
               minThumbSize: props.minThumbSize,
               controlsId: props.viewportId,
-              onScrollTo: (pos, smooth) =&gt; {
-                if (smooth &amp;&amp; typeof this.viewport.scrollTo === "function") {
-                  this.viewport.scrollTo({ left: pos, behavior: "smooth" });
-                } else {
-                  this.viewport.scrollLeft = pos;
-                }
-                this.scrollLeft$.set(this.viewport.scrollLeft);
-              },
+              onScrollTo: (pos, smooth) =&gt; this.scrollAxis_("left", pos, smooth),
             }),
           )
         : null;
@@ -837,6 +825,21 @@ class ScrollAreaImpl implements ScrollArea {
   dispose(): void {
     this.scope_.dispose();
   }
+&nbsp;
+  scrollAxis_(axis: "top" | "left", pos: number, smooth?: boolean): void {
+    if (smooth &amp;&amp; typeof this.viewport.scrollTo === "function") {
+      this.viewport.scrollTo({ [axis]: pos, behavior: "smooth" });
+    } else if (axis === "top") {
+      this.viewport.scrollTop = pos;
+    } else {
+      this.viewport.scrollLeft = pos;
+    }
+    if (axis === "top") {
+      this.scrollTop$.set(this.viewport.scrollTop);
+    } else {
+      this.scrollLeft$.set(this.viewport.scrollLeft);
+    }
+  }
 }
 &nbsp;
 /**
@@ -855,7 +858,7 @@ export function ScrollArea(props: ScrollAreaProps, ...children: HChild[]): Scrol
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-18T18:08:43.595Z
+                at 2026-12-18T19:55:36.092Z
             </div>
         <script src="../prettify.js"></script>
         <script>

@@ -65,13 +65,21 @@
           <h1>Interface VirtualTree&lt;T&gt;</h1>
         </div>
         <section class="tsd-panel tsd-comment">
-          <div class="tsd-comment tsd-typography"><p>Virtualized tree view and controller.</p></div>
+          <div class="tsd-comment tsd-typography"><p>Headless virtualized tree view and controller.</p></div>
         </section>
         <div class="tsd-signature">
           <span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">VirtualTree</span
           ><span class="tsd-signature-symbol">&lt;</span
           ><a class="tsd-signature-type tsd-kind-type-parameter" href="#t">T</a
           ><span class="tsd-signature-symbol">&gt;</span> <span class="tsd-signature-symbol">{</span><br>    <a
+            class="tsd-kind-property"
+            href="#activescopekey"
+            >activeScopeKey$</a
+          ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Readable</span
+          ><span class="tsd-signature-symbol">&lt;</span
+          ><a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias">TreeKey</a>
+          <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span
+          ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br>    <a
             class="tsd-kind-property"
             href="#dispose"
             >dispose</a
@@ -82,6 +90,14 @@
             >focusedIndex$</a
           ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Readable</span
           ><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">number</span
+          ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br>    <a
+            class="tsd-kind-property"
+            href="#focusedkey"
+            >focusedKey$</a
+          ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Readable</span
+          ><span class="tsd-signature-symbol">&lt;</span
+          ><a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias">TreeKey</a>
+          <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span
           ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br>    <a
             class="tsd-kind-property"
             href="#list"
@@ -104,7 +120,18 @@
           ><span class="tsd-signature-symbol">&lt;</span
           ><a href="../types/index.VirtualListKey.html" class="tsd-signature-type tsd-kind-type-alias">VirtualListKey</a
           ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">&gt;</span
-          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-call-signature" href="#collapse-1"
+          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-property" href="#stickynodes"
+            >stickyNodes$</a
+          ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Readable</span
+          ><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-keyword">readonly</span>
+          <a href="primitives.FlatTreeNode.html" class="tsd-signature-type tsd-kind-interface">FlatTreeNode</a><span
+            class="tsd-signature-symbol"
+            >&lt;</span
+          ><a class="tsd-signature-type tsd-kind-type-parameter" href="#t">T</a
+          ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">[]</span
+          ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br>    <a
+            class="tsd-kind-call-signature"
+            href="#collapse-1"
             >collapse</a
           ><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">key</span
           ><span class="tsd-signature-symbol">:</span>
@@ -157,7 +184,16 @@
           ><span class="tsd-signature-symbol">&gt;</span> <span class="tsd-signature-symbol">|</span>
           <span class="tsd-signature-type">null</span><span class="tsd-signature-symbol">)</span
           ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span
-          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-call-signature" href="#toggle-1"
+          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-call-signature" href="#setfocusedkey-1"
+            >setFocusedKey</a
+          ><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">key</span
+          ><span class="tsd-signature-symbol">:</span>
+          <a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias">TreeKey</a>
+          <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span
+          ><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span>
+          <span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">;</span><br>    <a
+            class="tsd-kind-call-signature"
+            href="#toggle-1"
             >toggle</a
           ><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">key</span
           ><span class="tsd-signature-symbol">:</span>
@@ -177,7 +213,7 @@
             </li>
           </ul>
         </section>
-        <section class="tsd-panel tsd-hierarchy" data-refl="378">
+        <section class="tsd-panel tsd-hierarchy" data-refl="381">
           <h4>Hierarchy</h4>
           <ul class="tsd-hierarchy">
             <li class="tsd-hierarchy-item">
@@ -199,15 +235,15 @@
             <li>
               Defined in
               <a
-                href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L288"
-                >src/virtual-tree.view.ts:288</a
+                href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L437"
+                >src/virtual-tree.view.ts:437</a
               >
             </li>
             <li>
               Defined in
               <a
-                href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L58"
-                >src/virtual-tree.view.ts:58</a
+                href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L95"
+                >src/virtual-tree.view.ts:95</a
               >
             </li>
           </ul>
@@ -231,6 +267,11 @@
                     >
                   </h3>
                   <div class="tsd-index-list">
+                    <a href="#activescopekey" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>active<wbr>Scope<wbr>Key$</span></a
+                    >
                     <a href="#dispose" class="tsd-index-link"
                       ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
                         <use href="../assets/icons.svg#icon-1024"></use>
@@ -246,6 +287,11 @@
                         <use href="../assets/icons.svg#icon-1024"></use>
                       </svg><span>focused<wbr>Index$</span></a
                     >
+                    <a href="#focusedkey" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>focused<wbr>Key$</span></a
+                    >
                     <a href="#list" class="tsd-index-link"
                       ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
                         <use href="../assets/icons.svg#icon-1024"></use>
@@ -260,6 +306,11 @@
                       ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
                         <use href="../assets/icons.svg#icon-1024"></use>
                       </svg><span>selected<wbr>Keys$</span></a
+                    >
+                    <a href="#stickynodes" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>sticky<wbr>Nodes$</span></a
                     >
                   </div>
                 </section>
@@ -302,6 +353,11 @@
                         <use href="../assets/icons.svg#icon-2048"></use>
                       </svg><span>set<wbr>Filter</span></a
                     >
+                    <a href="#setfocusedkey" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
+                        <use href="../assets/icons.svg#icon-2048"></use>
+                      </svg><span>set<wbr>Focused<wbr>Key</span></a
+                    >
                     <a href="#toggle" class="tsd-index-link"
                       ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
                         <use href="../assets/icons.svg#icon-2048"></use>
@@ -325,6 +381,40 @@
             </h2>
           </summary>
           <section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="activescopekey">
+                <code class="tsd-tag">Readonly</code><span>active<wbr>Scope<wbr>Key$</span
+                ><a href="#activescopekey" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">activeScopeKey$</span><span class="tsd-signature-symbol">:</span>
+                <span class="tsd-signature-type">Readable</span><span class="tsd-signature-symbol">&lt;</span
+                ><a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias">TreeKey</a>
+                <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span
+                ><span class="tsd-signature-symbol">&gt;</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>
+                  Key of the currently active container scope (the focused node itself when expanded with visible
+                  children, otherwise its <code>parentKey</code>), or <code>null</code> when unfocused / at root.
+                </p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L105"
+                      >src/virtual-tree.view.ts:105</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
             <section class="tsd-panel tsd-member">
               <h3 class="tsd-anchor-link" id="dispose">
                 <code class="tsd-tag">Readonly</code><span>dispose</span
@@ -384,8 +474,36 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L61"
-                      >src/virtual-tree.view.ts:61</a
+                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L98"
+                      >src/virtual-tree.view.ts:98</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="focusedkey">
+                <code class="tsd-tag">Readonly</code><span>focused<wbr>Key$</span
+                ><a href="#focusedkey" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">focusedKey$</span><span class="tsd-signature-symbol">:</span>
+                <span class="tsd-signature-type">Readable</span><span class="tsd-signature-symbol">&lt;</span
+                ><a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias">TreeKey</a>
+                <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span
+                ><span class="tsd-signature-symbol">&gt;</span>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L99"
+                      >src/virtual-tree.view.ts:99</a
                     >
                   </li>
                 </ul>
@@ -409,8 +527,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L60"
-                      >src/virtual-tree.view.ts:60</a
+                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L97"
+                      >src/virtual-tree.view.ts:97</a
                     >
                   </li>
                 </ul>
@@ -438,8 +556,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L59"
-                      >src/virtual-tree.view.ts:59</a
+                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L96"
+                      >src/virtual-tree.view.ts:96</a
                     >
                   </li>
                 </ul>
@@ -467,8 +585,46 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L62"
-                      >src/virtual-tree.view.ts:62</a
+                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L100"
+                      >src/virtual-tree.view.ts:100</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="stickynodes">
+                <code class="tsd-tag">Readonly</code><span>sticky<wbr>Nodes$</span
+                ><a href="#stickynodes" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">stickyNodes$</span><span class="tsd-signature-symbol">:</span>
+                <span class="tsd-signature-type">Readable</span><span class="tsd-signature-symbol">&lt;</span
+                ><span class="tsd-signature-keyword">readonly</span>
+                <a href="primitives.FlatTreeNode.html" class="tsd-signature-type tsd-kind-interface"
+                  >FlatTreeNode</a
+                ><span class="tsd-signature-symbol">&lt;</span
+                ><a class="tsd-signature-type tsd-kind-type-parameter" href="#t">T</a
+                ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">[]</span
+                ><span class="tsd-signature-symbol">&gt;</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>
+                  Lazy ancestor chain of the top visible row when scrolled past <code>0</code> (for sticky scroll
+                  headers). Zero runtime cost when unread.
+                </p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L110"
+                      >src/virtual-tree.view.ts:110</a
                     >
                   </li>
                 </ul>
@@ -542,8 +698,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L65"
-                            >src/virtual-tree.view.ts:65</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L113"
+                            >src/virtual-tree.view.ts:113</a
                           >
                         </li>
                       </ul>
@@ -579,8 +735,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L67"
-                            >src/virtual-tree.view.ts:67</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L115"
+                            >src/virtual-tree.view.ts:115</a
                           >
                         </li>
                       </ul>
@@ -643,8 +799,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L64"
-                            >src/virtual-tree.view.ts:64</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L112"
+                            >src/virtual-tree.view.ts:112</a
                           >
                         </li>
                       </ul>
@@ -680,8 +836,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L66"
-                            >src/virtual-tree.view.ts:66</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L114"
+                            >src/virtual-tree.view.ts:114</a
                           >
                         </li>
                       </ul>
@@ -722,7 +878,7 @@
                   </div>
                   <div class="tsd-description">
                     <div class="tsd-comment tsd-typography">
-                      <p>Expand all ancestors of <code>key</code> and scroll it into view.</p>
+                      <p>Expand all ancestors of <code>key</code>, scroll it into view, and focus it.</p>
                     </div>
                     <div class="tsd-parameters">
                       <h4 class="tsd-parameters-title">Parameters</h4>
@@ -751,8 +907,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L69"
-                            >src/virtual-tree.view.ts:69</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L119"
+                            >src/virtual-tree.view.ts:119</a
                           >
                         </li>
                       </ul>
@@ -811,8 +967,71 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L70"
-                            >src/virtual-tree.view.ts:70</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L120"
+                            >src/virtual-tree.view.ts:120</a
+                          >
+                        </li>
+                      </ul>
+                    </aside>
+                  </div>
+                </li>
+              </ul>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="setfocusedkey">
+                <span>set<wbr>Focused<wbr>Key</span
+                ><a href="#setfocusedkey" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <ul class="tsd-signatures">
+                <li class="">
+                  <div class="tsd-signature tsd-anchor-link" id="setfocusedkey-1">
+                    <span class="tsd-kind-call-signature">setFocusedKey</span><span class="tsd-signature-symbol">(</span
+                    ><span class="tsd-kind-parameter">key</span><span class="tsd-signature-symbol">:</span>
+                    <a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias"
+                      >TreeKey</a
+                    >
+                    <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span
+                    ><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span>
+                    <span class="tsd-signature-type">void</span><a
+                      href="#setfocusedkey-1"
+                      aria-label="Permalink"
+                      class="tsd-anchor-icon"
+                      ><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="../assets/icons.svg#icon-anchor"></use>
+                      </svg></a
+                    >
+                  </div>
+                  <div class="tsd-description">
+                    <div class="tsd-comment tsd-typography">
+                      <p>Move keyboard focus to <code>key</code> (<code>null</code> or hidden key clears focus).</p>
+                    </div>
+                    <div class="tsd-parameters">
+                      <h4 class="tsd-parameters-title">Parameters</h4>
+                      <ul class="tsd-parameter-list">
+                        <li>
+                          <span
+                            ><span class="tsd-kind-parameter">key</span>:
+                            <a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias"
+                              >TreeKey</a
+                            >
+                            <span class="tsd-signature-symbol">|</span>
+                            <span class="tsd-signature-type">null</span></span
+                          >
+                        </li>
+                      </ul>
+                    </div>
+                    <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
+                    <aside class="tsd-sources">
+                      <ul>
+                        <li>
+                          Defined in
+                          <a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L117"
+                            >src/virtual-tree.view.ts:117</a
                           >
                         </li>
                       </ul>
@@ -875,8 +1094,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L63"
-                            >src/virtual-tree.view.ts:63</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L111"
+                            >src/virtual-tree.view.ts:111</a
                           >
                         </li>
                       </ul>
@@ -926,7 +1145,11 @@
                   >Properties
                 </summary>
                 <div>
-                  <a href="#dispose"
+                  <a href="#activescopekey"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>active<wbr>Scope<wbr>Key$</span></a
+                  ><a href="#dispose"
                     ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
                       <use href="../assets/icons.svg#icon-1024"></use>
                     </svg><span>dispose</span></a
@@ -938,6 +1161,10 @@
                     ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
                       <use href="../assets/icons.svg#icon-1024"></use>
                     </svg><span>focused<wbr>Index$</span></a
+                  ><a href="#focusedkey"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>focused<wbr>Key$</span></a
                   ><a href="#list"
                     ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
                       <use href="../assets/icons.svg#icon-1024"></use>
@@ -950,6 +1177,10 @@
                     ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
                       <use href="../assets/icons.svg#icon-1024"></use>
                     </svg><span>selected<wbr>Keys$</span></a
+                  ><a href="#stickynodes"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>sticky<wbr>Nodes$</span></a
                   >
                 </div>
               </details>
@@ -985,6 +1216,10 @@
                     ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
                       <use href="../assets/icons.svg#icon-2048"></use>
                     </svg><span>set<wbr>Filter</span></a
+                  ><a href="#setfocusedkey"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
+                      <use href="../assets/icons.svg#icon-2048"></use>
+                    </svg><span>set<wbr>Focused<wbr>Key</span></a
                   ><a href="#toggle"
                     ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
                       <use href="../assets/icons.svg#icon-2048"></use>

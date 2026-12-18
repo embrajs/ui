@@ -72,7 +72,7 @@
                 ><a class="tsd-signature-type tsd-kind-type-parameter" href="#virtualtreet">T</a
                 ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">(</span
                 ><span class="tsd-kind-parameter">props</span><span class="tsd-signature-symbol">:</span>
-                <a href="../interfaces/index.VirtualTreeProps.html" class="tsd-signature-type tsd-kind-interface"
+                <a href="../types/index.VirtualTreeProps.html" class="tsd-signature-type tsd-kind-type-alias"
                   >VirtualTreeProps</a
                 ><span class="tsd-signature-symbol">&lt;</span
                 ><a class="tsd-signature-type tsd-kind-type-parameter" href="#virtualtreet">T</a
@@ -92,16 +92,16 @@
               <div class="tsd-description">
                 <div class="tsd-comment tsd-typography">
                   <p>
-                    Virtualized tree view composing
+                    Headless virtualized tree view composing
                     <a href="../interfaces/primitives.TreeModel.html" class="tsd-kind-interface">TreeModel</a> with
                     <a href="index.VirtualList.html" class="tsd-kind-function">VirtualList</a>.
                   </p>
                   <p>
                     Implements WAI-ARIA TreeView semantics (<code>role=&quot;tree&quot;</code>,
                     <code>role=&quot;treeitem&quot;</code>, <code>aria-level</code>,
-                    <code>aria-expanded</code>, <code>aria-posinset</code>, <code>aria-setsize</code>) and VS Code-style
-                    keyboard navigation (<code>ArrowRight</code> expand/enter child,
-                    <code>ArrowLeft</code> collapse/jump parent, <code>*</code> expand siblings).
+                    <code>aria-expanded</code>, sibling <code>aria-posinset</code> / <code>aria-setsize</code>), VS
+                    Code-style keyboard navigation, key-based focus preservation across collapse/expand/filter, active
+                    scope tracking, and lazy sticky ancestor paths — without imposing any row layout or visual chrome.
                   </p>
                 </div>
                 <section class="tsd-panel">
@@ -118,9 +118,7 @@
                     <li>
                       <span
                         ><span class="tsd-kind-parameter">props</span>:
-                        <a
-                          href="../interfaces/index.VirtualTreeProps.html"
-                          class="tsd-signature-type tsd-kind-interface"
+                        <a href="../types/index.VirtualTreeProps.html" class="tsd-signature-type tsd-kind-type-alias"
                           >VirtualTreeProps</a
                         ><span class="tsd-signature-symbol">&lt;</span
                         ><a class="tsd-signature-type tsd-kind-type-parameter" href="#virtualtreet">T</a
@@ -142,8 +140,8 @@
                     <li>
                       Defined in
                       <a
-                        href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L288"
-                        >src/virtual-tree.view.ts:288</a
+                        href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L437"
+                        >src/virtual-tree.view.ts:437</a
                       >
                     </li>
                   </ul>

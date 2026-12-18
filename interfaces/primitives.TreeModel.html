@@ -113,6 +113,19 @@
             class="tsd-signature-symbol"
             >)</span
           ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span
+          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-call-signature" href="#getancestors-1"
+            >getAncestors</a
+          ><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">key</span
+          ><span class="tsd-signature-symbol">:</span>
+          <a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias">TreeKey</a><span
+            class="tsd-signature-symbol"
+            >)</span
+          ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-keyword">readonly</span>
+          <a href="primitives.FlatTreeNode.html" class="tsd-signature-type tsd-kind-interface">FlatTreeNode</a><span
+            class="tsd-signature-symbol"
+            >&lt;</span
+          ><a class="tsd-signature-type tsd-kind-type-parameter" href="#t">T</a
+          ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">[]</span
           ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-call-signature" href="#getindex-1"
             >getIndex</a
           ><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">key</span
@@ -146,6 +159,18 @@
           ><span class="tsd-signature-symbol">:</span>
           <a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias">TreeKey</a>
           <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span
+          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-call-signature" href="#isancestor-1"
+            >isAncestor</a
+          ><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">ancestorKey</span
+          ><span class="tsd-signature-symbol">:</span>
+          <a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias">TreeKey</a><span
+            class="tsd-signature-symbol"
+            >,</span
+          > <span class="tsd-kind-parameter">key</span><span class="tsd-signature-symbol">:</span>
+          <a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias">TreeKey</a><span
+            class="tsd-signature-symbol"
+            >)</span
+          ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span
           ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-call-signature" href="#iscollapsed-1"
             >isCollapsed</a
           ><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">key</span
@@ -219,7 +244,7 @@
             </li>
           </ul>
         </section>
-        <section class="tsd-panel tsd-hierarchy" data-refl="906">
+        <section class="tsd-panel tsd-hierarchy" data-refl="944">
           <h4>Hierarchy</h4>
           <ul class="tsd-hierarchy">
             <li class="tsd-hierarchy-item">
@@ -235,8 +260,8 @@
             <li>
               Defined in
               <a
-                href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/primitives/tree-model.ts#L54"
-                >src/primitives/tree-model.ts:54</a
+                href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L55"
+                >src/primitives/tree-model.ts:55</a
               >
             </li>
           </ul>
@@ -296,6 +321,11 @@
                         <use href="../assets/icons.svg#icon-2048"></use>
                       </svg><span>expand<wbr>Siblings</span></a
                     >
+                    <a href="#getancestors" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
+                        <use href="../assets/icons.svg#icon-2048"></use>
+                      </svg><span>get<wbr>Ancestors</span></a
+                    >
                     <a href="#getindex" class="tsd-index-link"
                       ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
                         <use href="../assets/icons.svg#icon-2048"></use>
@@ -310,6 +340,11 @@
                       ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
                         <use href="../assets/icons.svg#icon-2048"></use>
                       </svg><span>get<wbr>Parent<wbr>Key</span></a
+                    >
+                    <a href="#isancestor" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
+                        <use href="../assets/icons.svg#icon-2048"></use>
+                      </svg><span>is<wbr>Ancestor</span></a
                     >
                     <a href="#iscollapsed" class="tsd-index-link"
                       ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
@@ -387,8 +422,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/primitives/tree-model.ts#L56"
-                      >src/primitives/tree-model.ts:56</a
+                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L57"
+                      >src/primitives/tree-model.ts:57</a
                     >
                   </li>
                 </ul>
@@ -436,8 +471,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/primitives/tree-model.ts#L70"
-                            >src/primitives/tree-model.ts:70</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L71"
+                            >src/primitives/tree-model.ts:71</a
                           >
                         </li>
                       </ul>
@@ -506,8 +541,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/primitives/tree-model.ts#L68"
-                            >src/primitives/tree-model.ts:68</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L69"
+                            >src/primitives/tree-model.ts:69</a
                           >
                         </li>
                       </ul>
@@ -569,8 +604,77 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/primitives/tree-model.ts#L72"
-                            >src/primitives/tree-model.ts:72</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L73"
+                            >src/primitives/tree-model.ts:73</a
+                          >
+                        </li>
+                      </ul>
+                    </aside>
+                  </div>
+                </li>
+              </ul>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="getancestors">
+                <span>get<wbr>Ancestors</span
+                ><a href="#getancestors" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <ul class="tsd-signatures">
+                <li class="">
+                  <div class="tsd-signature tsd-anchor-link" id="getancestors-1">
+                    <span class="tsd-kind-call-signature">getAncestors</span><span class="tsd-signature-symbol">(</span
+                    ><span class="tsd-kind-parameter">key</span><span class="tsd-signature-symbol">:</span>
+                    <a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias"
+                      >TreeKey</a
+                    ><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span>
+                    <span class="tsd-signature-keyword">readonly</span>
+                    <a href="primitives.FlatTreeNode.html" class="tsd-signature-type tsd-kind-interface"
+                      >FlatTreeNode</a
+                    ><span class="tsd-signature-symbol">&lt;</span
+                    ><a class="tsd-signature-type tsd-kind-type-parameter" href="#t">T</a
+                    ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">[]</span
+                    ><a href="#getancestors-1" aria-label="Permalink" class="tsd-anchor-icon"
+                      ><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="../assets/icons.svg#icon-anchor"></use>
+                      </svg></a
+                    >
+                  </div>
+                  <div class="tsd-description">
+                    <div class="tsd-comment tsd-typography">
+                      <p>Return currently visible ancestors of <code>key</code> from root to parent.</p>
+                    </div>
+                    <div class="tsd-parameters">
+                      <h4 class="tsd-parameters-title">Parameters</h4>
+                      <ul class="tsd-parameter-list">
+                        <li>
+                          <span
+                            ><span class="tsd-kind-parameter">key</span>:
+                            <a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias"
+                              >TreeKey</a
+                            ></span
+                          >
+                        </li>
+                      </ul>
+                    </div>
+                    <h4 class="tsd-returns-title">
+                      Returns <span class="tsd-signature-keyword">readonly</span>
+                      <a href="primitives.FlatTreeNode.html" class="tsd-signature-type tsd-kind-interface"
+                        >FlatTreeNode</a
+                      ><span class="tsd-signature-symbol">&lt;</span
+                      ><a class="tsd-signature-type tsd-kind-type-parameter" href="#t">T</a
+                      ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">[]</span>
+                    </h4>
+                    <aside class="tsd-sources">
+                      <ul>
+                        <li>
+                          Defined in
+                          <a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L81"
+                            >src/primitives/tree-model.ts:81</a
                           >
                         </li>
                       </ul>
@@ -631,8 +735,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/primitives/tree-model.ts#L78"
-                            >src/primitives/tree-model.ts:78</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L83"
+                            >src/primitives/tree-model.ts:83</a
                           >
                         </li>
                       </ul>
@@ -703,8 +807,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/primitives/tree-model.ts#L80"
-                            >src/primitives/tree-model.ts:80</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L85"
+                            >src/primitives/tree-model.ts:85</a
                           >
                         </li>
                       </ul>
@@ -769,8 +873,81 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/primitives/tree-model.ts#L76"
-                            >src/primitives/tree-model.ts:76</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L77"
+                            >src/primitives/tree-model.ts:77</a
+                          >
+                        </li>
+                      </ul>
+                    </aside>
+                  </div>
+                </li>
+              </ul>
+            </section>
+            <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="isancestor">
+                <span>is<wbr>Ancestor</span
+                ><a href="#isancestor" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <ul class="tsd-signatures">
+                <li class="">
+                  <div class="tsd-signature tsd-anchor-link" id="isancestor-1">
+                    <span class="tsd-kind-call-signature">isAncestor</span><span class="tsd-signature-symbol">(</span
+                    ><span class="tsd-kind-parameter">ancestorKey</span><span class="tsd-signature-symbol">:</span>
+                    <a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias"
+                      >TreeKey</a
+                    ><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">key</span
+                    ><span class="tsd-signature-symbol">:</span>
+                    <a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias"
+                      >TreeKey</a
+                    ><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span>
+                    <span class="tsd-signature-type">boolean</span><a
+                      href="#isancestor-1"
+                      aria-label="Permalink"
+                      class="tsd-anchor-icon"
+                      ><svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="../assets/icons.svg#icon-anchor"></use>
+                      </svg></a
+                    >
+                  </div>
+                  <div class="tsd-description">
+                    <div class="tsd-comment tsd-typography">
+                      <p>
+                        Return whether <code>ancestorKey</code> is a strict ancestor of <code>key</code> in the tree.
+                      </p>
+                    </div>
+                    <div class="tsd-parameters">
+                      <h4 class="tsd-parameters-title">Parameters</h4>
+                      <ul class="tsd-parameter-list">
+                        <li>
+                          <span
+                            ><span class="tsd-kind-parameter">ancestorKey</span>:
+                            <a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias"
+                              >TreeKey</a
+                            ></span
+                          >
+                        </li>
+                        <li>
+                          <span
+                            ><span class="tsd-kind-parameter">key</span>:
+                            <a href="../types/primitives.TreeKey.html" class="tsd-signature-type tsd-kind-type-alias"
+                              >TreeKey</a
+                            ></span
+                          >
+                        </li>
+                      </ul>
+                    </div>
+                    <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">boolean</span></h4>
+                    <aside class="tsd-sources">
+                      <ul>
+                        <li>
+                          Defined in
+                          <a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L79"
+                            >src/primitives/tree-model.ts:79</a
                           >
                         </li>
                       </ul>
@@ -828,8 +1005,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/primitives/tree-model.ts#L62"
-                            >src/primitives/tree-model.ts:62</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L63"
+                            >src/primitives/tree-model.ts:63</a
                           >
                         </li>
                       </ul>
@@ -890,8 +1067,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/primitives/tree-model.ts#L74"
-                            >src/primitives/tree-model.ts:74</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L75"
+                            >src/primitives/tree-model.ts:75</a
                           >
                         </li>
                       </ul>
@@ -968,8 +1145,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/primitives/tree-model.ts#L64"
-                            >src/primitives/tree-model.ts:64</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L65"
+                            >src/primitives/tree-model.ts:65</a
                           >
                         </li>
                       </ul>
@@ -1031,8 +1208,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/primitives/tree-model.ts#L60"
-                            >src/primitives/tree-model.ts:60</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L61"
+                            >src/primitives/tree-model.ts:61</a
                           >
                         </li>
                       </ul>
@@ -1098,8 +1275,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/primitives/tree-model.ts#L58"
-                            >src/primitives/tree-model.ts:58</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L59"
+                            >src/primitives/tree-model.ts:59</a
                           >
                         </li>
                       </ul>
@@ -1165,8 +1342,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/primitives/tree-model.ts#L66"
-                            >src/primitives/tree-model.ts:66</a
+                            href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/primitives/tree-model.ts#L67"
+                            >src/primitives/tree-model.ts:67</a
                           >
                         </li>
                       </ul>
@@ -1247,6 +1424,10 @@
                     ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
                       <use href="../assets/icons.svg#icon-2048"></use>
                     </svg><span>expand<wbr>Siblings</span></a
+                  ><a href="#getancestors"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
+                      <use href="../assets/icons.svg#icon-2048"></use>
+                    </svg><span>get<wbr>Ancestors</span></a
                   ><a href="#getindex"
                     ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
                       <use href="../assets/icons.svg#icon-2048"></use>
@@ -1259,6 +1440,10 @@
                     ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
                       <use href="../assets/icons.svg#icon-2048"></use>
                     </svg><span>get<wbr>Parent<wbr>Key</span></a
+                  ><a href="#isancestor"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
+                      <use href="../assets/icons.svg#icon-2048"></use>
+                    </svg><span>is<wbr>Ancestor</span></a
                   ><a href="#iscollapsed"
                     ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
                       <use href="../assets/icons.svg#icon-2048"></use>

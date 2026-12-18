@@ -68,8 +68,7 @@
           <div class="tsd-comment tsd-typography">
             <p>
               Reactive row context passed to
-              <a href="index.VirtualTreeProps.html#rendernode" class="tsd-kind-property">VirtualTreeProps.renderNode</a
-              >.
+              <a href="../functions/index.VirtualTree.html" class="tsd-kind-function">VirtualTree</a> row renderers.
             </p>
           </div>
         </section>
@@ -78,6 +77,12 @@
           <span class="tsd-kind-interface">VirtualTreeRowContext</span><span class="tsd-signature-symbol">&lt;</span
           ><a class="tsd-signature-type tsd-kind-type-parameter" href="#t">T</a
           ><span class="tsd-signature-symbol">&gt;</span> <span class="tsd-signature-symbol">{</span><br>    <a
+            class="tsd-kind-property"
+            href="#activedepth"
+            >activeDepth$</a
+          ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Readable</span
+          ><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">number</span
+          ><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br>    <a
             class="tsd-kind-property"
             href="#focused"
             >focused$</a
@@ -125,8 +130,8 @@
             <li>
               Defined in
               <a
-                href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L16"
-                >src/virtual-tree.view.ts:16</a
+                href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L22"
+                >src/virtual-tree.view.ts:22</a
               >
             </li>
           </ul>
@@ -150,6 +155,11 @@
                     >
                   </h3>
                   <div class="tsd-index-list">
+                    <a href="#activedepth" class="tsd-index-link"
+                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                        <use href="../assets/icons.svg#icon-1024"></use>
+                      </svg><span>active<wbr>Depth$</span></a
+                    >
                     <a href="#focused" class="tsd-index-link"
                       ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
                         <use href="../assets/icons.svg#icon-1024"></use>
@@ -194,6 +204,40 @@
           </summary>
           <section>
             <section class="tsd-panel tsd-member">
+              <h3 class="tsd-anchor-link" id="activedepth">
+                <code class="tsd-tag">Readonly</code><span>active<wbr>Depth$</span
+                ><a href="#activedepth" aria-label="Permalink" class="tsd-anchor-icon"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="../assets/icons.svg#icon-anchor"></use>
+                  </svg></a
+                >
+              </h3>
+              <div class="tsd-signature">
+                <span class="tsd-kind-property">activeDepth$</span><span class="tsd-signature-symbol">:</span>
+                <span class="tsd-signature-type">Readable</span><span class="tsd-signature-symbol">&lt;</span
+                ><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">&gt;</span>
+              </div>
+              <div class="tsd-comment tsd-typography">
+                <p>
+                  Active ancestor depth (<code>0..node.depth - 1</code>) when this row lies inside
+                  <a href="index.VirtualTree.html#activescopekey" class="tsd-kind-property"
+                    >VirtualTree.activeScopeKey$</a
+                  >, or <code>-1</code> otherwise. Lazy — zero runtime cost when unread.
+                </p>
+              </div>
+              <aside class="tsd-sources">
+                <ul>
+                  <li>
+                    Defined in
+                    <a
+                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L31"
+                      >src/virtual-tree.view.ts:31</a
+                    >
+                  </li>
+                </ul>
+              </aside>
+            </section>
+            <section class="tsd-panel tsd-member">
               <h3 class="tsd-anchor-link" id="focused">
                 <code class="tsd-tag">Readonly</code><span>focused$</span
                 ><a href="#focused" aria-label="Permalink" class="tsd-anchor-icon"
@@ -212,8 +256,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L19"
-                      >src/virtual-tree.view.ts:19</a
+                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L25"
+                      >src/virtual-tree.view.ts:25</a
                     >
                   </li>
                 </ul>
@@ -238,8 +282,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L18"
-                      >src/virtual-tree.view.ts:18</a
+                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L24"
+                      >src/virtual-tree.view.ts:24</a
                     >
                   </li>
                 </ul>
@@ -267,8 +311,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L17"
-                      >src/virtual-tree.view.ts:17</a
+                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L23"
+                      >src/virtual-tree.view.ts:23</a
                     >
                   </li>
                 </ul>
@@ -293,8 +337,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L20"
-                      >src/virtual-tree.view.ts:20</a
+                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L26"
+                      >src/virtual-tree.view.ts:26</a
                     >
                   </li>
                 </ul>
@@ -316,14 +360,16 @@
                 ><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span>
                 <span class="tsd-signature-type">void</span>
               </div>
-              <div class="tsd-comment tsd-typography"><p>Toggle expand/collapse on the row's current node.</p></div>
+              <div class="tsd-comment tsd-typography">
+                <p>Toggle expand/collapse on the row's current node (safe across template pool reuse).</p>
+              </div>
               <aside class="tsd-sources">
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d44e2fb88d00a6d8bbbd916e9d2be35a3d8eba09/src/virtual-tree.view.ts#L22"
-                      >src/virtual-tree.view.ts:22</a
+                      href="https://github.com/embrajs/ui/blob/75f36afceb5a11c0c47ff32490c2dbc2cc0b3084/src/virtual-tree.view.ts#L33"
+                      >src/virtual-tree.view.ts:33</a
                     >
                   </li>
                 </ul>
@@ -370,7 +416,11 @@
                   >Properties
                 </summary>
                 <div>
-                  <a href="#focused"
+                  <a href="#activedepth"
+                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
+                      <use href="../assets/icons.svg#icon-1024"></use>
+                    </svg><span>active<wbr>Depth$</span></a
+                  ><a href="#focused"
                     ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property">
                       <use href="../assets/icons.svg#icon-1024"></use>
                     </svg><span>focused$</span></a
