@@ -1,6 +1,6 @@
 import { trackLeaks } from "@embra/disposable/debug";
 import { mount, view } from "@embra/dom";
-import { derived, flush, writable } from "@embra/reactivity";
+import { batch, derived, flush, writable } from "@embra/reactivity";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installMockResizeObserver } from "../test/helpers";
 import type { TreeFilter, TreeItem } from "./primitives";
@@ -51,7 +51,7 @@ describe("VirtualTree", () => {
         items$,
         itemHeight: 24,
         filter$,
-        initialHeight: 96,
+        initialHeight: 48,
         ariaLabel: "Explorer",
         className: "my-tree",
         getRowAttrs: (n) => ({ "data-key": String(n.key) }),
@@ -106,12 +106,25 @@ describe("VirtualTree", () => {
       expect(tree.el.querySelector('[data-key="a-1"] .node-label')?.getAttribute("data-active-depth")).toBe("0");
       expect(tree.el.querySelector('[data-key="root-b"] .node-label')?.getAttribute("data-active-depth")).toBe("-1");
 
-      // ArrowRight on expanded parent moves to first child (index 1: a-1)
+      // ArrowRight on expanded parent moves to first child (index 1: a-1) and syncs single selection
       tree.el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", cancelable: true }));
       flush();
       expect(tree.focusedKey$.peek()).toBe("a-1");
+      expect([...tree.selectedKeys$.peek()]).toEqual(["a-1"]);
       expect(tree.activeScopeKey$.peek()).toBe("a-1");
       expect(tree.el.querySelector('[data-key="a-1-1"] .node-label')?.getAttribute("data-active-depth")).toBe("1");
+
+      // batch() setFocusedKey (actually changing focusedIndex$ 0 -> 1) + collapse converges cleanly onto root-a!
+      tree.setFocusedKey("root-a");
+      batch(() => {
+        tree.setFocusedKey("a-1");
+        tree.collapse("root-a");
+      });
+      flush();
+      expect(tree.focusedKey$.peek()).toBe("root-a");
+      expect(tree.focusedIndex$.peek()).toBe(0);
+      tree.expand("root-a");
+      flush();
 
       // Focus moves to deeply nested child a-1-1, then collapsing ancestor root-a converges focus onto root-a!
       tree.setFocusedKey("a-1-1");
@@ -142,9 +155,10 @@ describe("VirtualTree", () => {
       expect(tree.model.isCollapsed("a-1")).toBe(true);
       expect(onToggle).toHaveBeenCalledTimes(1);
 
-      // ArrowLeft on collapsed child jumps to parent (index 0: root-a)
+      // ArrowLeft on collapsed child jumps to parent (index 0: root-a) and syncs single selection
       tree.el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", cancelable: true }));
       expect(tree.focusedKey$.peek()).toBe("root-a");
+      expect([...tree.selectedKeys$.peek()]).toEqual(["root-a"]);
 
       // ArrowLeft on root collapses root-a; another ArrowLeft on collapsed root with no parent is no-op
       tree.el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", cancelable: true }));
@@ -174,19 +188,29 @@ describe("VirtualTree", () => {
       tree.el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", cancelable: true }));
       expect(onActivate).toHaveBeenCalledTimes(1);
 
-      // Imperative APIs + stickyNodes$ while scrolled down
+      // Imperative APIs + stickyNodes$ deduplication across siblings under same parent
       tree.expandAll();
       flush();
+      const stickySpy = vi.fn();
+      const stopSticky = tree.stickyNodes$.subscribe(stickySpy, { sync: true, immediate: false });
       expect(tree.stickyNodes$.value).toEqual([]);
       tree.list.scrollTo(12, false); // still on root-a (depth 0 -> no ancestors)
       flush();
       expect(tree.stickyNodes$.value).toEqual([]);
-      tree.list.scrollTo(48, false); // row 2: a-1-1 (ancestors: root-a, a-1)
+      expect(stickySpy).toHaveBeenCalledTimes(0);
+      tree.list.scrollTo(24, false); // row 1: a-1 (ancestors: [root-a])
+      flush();
+      expect(tree.stickyNodes$.value.map((n) => n.key)).toEqual(["root-a"]);
+      expect(stickySpy).toHaveBeenCalledTimes(1);
+      tree.list.scrollTo(72, false); // row 3: a-2 (same ancestor [root-a] -> deduped!)
+      flush();
+      expect(tree.stickyNodes$.value.map((n) => n.key)).toEqual(["root-a"]);
+      expect(stickySpy).toHaveBeenCalledTimes(1);
+      tree.list.scrollTo(48, false); // row 2: a-1-1 (ancestors: [root-a, a-1])
       flush();
       expect(tree.stickyNodes$.value.map((n) => n.key)).toEqual(["root-a", "a-1"]);
-      tree.list.scrollTo(120, false); // row 5: b-1 (ancestor: root-b) or clamped to bottom
-      flush();
-      expect(tree.stickyNodes$.value.length).toBeGreaterThanOrEqual(0);
+      expect(stickySpy).toHaveBeenCalledTimes(2);
+      stopSticky();
       tree.list.scrollTo(0, false);
       flush();
 
@@ -293,11 +317,12 @@ describe("VirtualTree", () => {
       expect(tree.list.indexAt(32)).toBe(1);
       expect(tree.list.indexAt(60)).toBe(2);
 
-      // Multi-template without fallback renderRow
+      // Multi-template without fallback renderRow + selectionMode="none" + variable-height stickyNodes$ refresh
       const noFallback = VirtualTree<KindNode>({
         items$,
-        itemHeight: 24,
-        initialHeight: 100,
+        itemHeight: (n) => (n.data.kind === "folder" ? 32 : 24),
+        selectionMode: "none",
+        initialHeight: 40,
         getTemplateId: () => "only",
         templates: {
           only: (s, { node$ }) =>
@@ -310,6 +335,52 @@ describe("VirtualTree", () => {
       const u2 = mount(document.body, noFallback);
       flush();
       expect(noFallback.el.querySelectorAll('[role="treeitem"]').length).toBe(3);
+      noFallback.setFocusedKey("f1");
+      noFallback.el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", cancelable: true }));
+      expect(noFallback.focusedKey$.peek()).toBe("s1");
+      expect(noFallback.selectedKeys$.peek().size).toBe(0);
+      // Variable-height stickyNodes$ updates when heights change at constant scrollTop
+      // (row 0 height 32 -> 15 while scrollTop=20 stays constant -> y=20 shifts from f1 to s1!)
+      noFallback.list.scrollTo(20, false);
+      flush();
+      expect(noFallback.stickyNodes$.value).toEqual([]);
+      noFallback.list.updateItemHeight(0, 15);
+      flush();
+      expect(noFallback.list.scrollTop$.peek()).toBe(20);
+      expect(noFallback.stickyNodes$.value.map((n) => n.key)).toEqual(["f1"]);
+      // Distinct same-length ancestor chains trigger nodesEqual mismatch branch
+      const twoFolders$ = writable<readonly TreeItem<KindNode>[]>([
+        {
+          key: "g1",
+          data: { kind: "folder", label: "G1" },
+          children: [{ key: "c1", data: { kind: "scene", label: "C1" } }],
+        },
+        {
+          key: "g2",
+          data: { kind: "folder", label: "G2" },
+          children: [{ key: "c2", data: { kind: "scene", label: "C2" } }],
+        },
+      ]);
+      const stickyTwo = VirtualTree<KindNode>({
+        items$: twoFolders$,
+        itemHeight: 30,
+        initialHeight: 30,
+        renderRow: (s, { node$ }) =>
+          s.h(
+            "span",
+            derived(node$, (n) => n.data.label),
+          ),
+      });
+      const u3 = mount(document.body, stickyTwo);
+      flush();
+      stickyTwo.list.scrollTo(30, false); // c1 -> [g1]
+      flush();
+      expect(stickyTwo.stickyNodes$.value.map((n) => n.key)).toEqual(["g1"]);
+      stickyTwo.list.scrollTo(90, false); // c2 -> [g2] (same length 1, different node!)
+      flush();
+      expect(stickyTwo.stickyNodes$.value.map((n) => n.key)).toEqual(["g2"]);
+      u3();
+      twoFolders$.dispose();
 
       u2();
       unmount();

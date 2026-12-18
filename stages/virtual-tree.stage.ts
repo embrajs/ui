@@ -40,11 +40,13 @@ function buildWorkspaceTree(folders = 12, filesPerFolder = 12): TreeItem<FileNod
   return roots;
 }
 
-/** VS Code Explorer-style row: linear indent + live active indent guides + left twistie. */
+const DEFAULT_INDENT$ = writable(16);
+
+/** VS Code Explorer-style row: reactive linear indent + live active indent guides + non-focusable twistie. */
 function renderExplorerRow(
   rs: ViewScope,
   ctx: VirtualTreeRowContext<FileNode>,
-  indent: number,
+  indent$: Readable<number>,
   boldDirs = true,
 ): HTMLDivElement {
   const guides$ = derived([ctx.node$, ctx.activeDepth$], (n, activeDepth) =>
@@ -61,7 +63,7 @@ function renderExplorerRow(
         gap: "4px",
         width: "100%",
         height: "100%",
-        paddingInlineStart: derived(ctx.node$, (n) => `${n.depth * indent}px`),
+        paddingInlineStart: derived([ctx.node$, indent$], (n, px) => `${n.depth * px}px`),
       },
     },
     rs.h(
@@ -75,7 +77,7 @@ function renderExplorerRow(
               position: "absolute",
               top: "0",
               bottom: "0",
-              left: derived(g$, (g) => `${g.depth * indent + 7}px`),
+              left: derived([g$, indent$], (g, px) => `${g.depth * px + 7}px`),
               width: "1px",
               pointerEvents: "none",
               background: derived(g$, (g) =>
@@ -86,11 +88,9 @@ function renderExplorerRow(
           }),
       ),
     ),
-    rs.h("button", {
-      type: "button",
+    rs.h("span", {
       className: "embra-tree-twistie",
       attrs: {
-        tabindex: "-1",
         "aria-hidden": "true",
         "data-embra-tree-twistie": "",
         "data-collapsible": derived(ctx.node$, (n) => String(n.collapsible)),
@@ -177,7 +177,7 @@ export default defineStage({
             items$,
             itemHeight: 26,
             ariaLabel: "Workspace files",
-            renderRow: (rs, ctx) => renderExplorerRow(rs, ctx, 16),
+            renderRow: (rs, ctx) => renderExplorerRow(rs, ctx, DEFAULT_INDENT$),
           }),
         );
 
@@ -260,19 +260,34 @@ export default defineStage({
         const items$ = s.use(writable<readonly TreeItem<SidebarNode>[]>(buildSidebarTree()));
         const activeKey$ = s.use(writable<string>("scene:VirtualList/Overview"));
 
+        const activateNode = (node: FlatTreeNode<SidebarNode>, toggle: () => void) => {
+          if (node.data.kind === "folder") {
+            toggle();
+          } else if (node.data.kind === "stage") {
+            if (activeKey$.peek() === node.key) {
+              toggle();
+            } else {
+              activeKey$.set(String(node.key));
+              if (node.collapsed) toggle();
+            }
+          } else {
+            activeKey$.set(String(node.key));
+          }
+        };
+
         const tree = s.use(
           VirtualTree<SidebarNode>({
             items$,
             itemHeight: (n) => (n.data.kind === "folder" ? 32 : n.data.kind === "stage" ? 28 : 26),
             selectionMode: "none",
             ariaLabel: "Stage sidebar tree",
+            onActivate: (node) => activateNode(node, () => tree.toggle(node.key)),
             getTemplateId: (n) => n.data.kind,
             templates: {
               folder: (rs, { node$, toggle }) =>
                 rs.h(
-                  "button",
+                  "div",
                   {
-                    type: "button",
                     attrs: { "data-sidebar-kind": "folder" },
                     style: {
                       display: "flex",
@@ -281,17 +296,14 @@ export default defineStage({
                       width: "100%",
                       height: "100%",
                       padding: "6px 6px 0",
-                      border: "0",
-                      background: "transparent",
                       color: "var(--embra-text-muted, #838383)",
-                      font: "inherit",
                       fontSize: "10.5px",
                       fontWeight: "600",
                       letterSpacing: "0.06em",
                       textTransform: "uppercase",
                       cursor: "pointer",
                     },
-                    on: { click: () => toggle() },
+                    on: { click: () => activateNode(node$.peek(), toggle) },
                   },
                   rs.h(
                     "span",
@@ -300,6 +312,7 @@ export default defineStage({
                   rs.h(
                     "span",
                     {
+                      attrs: { "aria-hidden": "true" },
                       style: {
                         fontSize: "11px",
                         transform: derived(node$, (n) => (n.collapsed ? "rotate(0deg)" : "rotate(90deg)")),
@@ -312,9 +325,8 @@ export default defineStage({
               stage: (rs, { node$, toggle }) => {
                 const isActive$ = derived([node$, activeKey$], (n, a) => a === n.key);
                 return rs.h(
-                  "button",
+                  "div",
                   {
-                    type: "button",
                     attrs: {
                       "data-sidebar-kind": "stage",
                       "data-active": derived(isActive$, String),
@@ -326,31 +338,18 @@ export default defineStage({
                       width: "100%",
                       height: "26px",
                       padding: "0 6px",
-                      border: "0",
                       borderRadius: "6px",
                       background: derived(isActive$, (a) => (a ? "var(--embra-fill-hover, #e8e8e8)" : "transparent")),
-                      color: "inherit",
-                      font: "inherit",
                       fontSize: "13px",
                       fontWeight: derived(isActive$, (a) => (a ? "550" : "450")),
-                      textAlign: "left",
                       cursor: "pointer",
                     },
-                    on: {
-                      click: () => {
-                        const node = node$.peek();
-                        if (activeKey$.peek() === node.key) {
-                          toggle();
-                        } else {
-                          activeKey$.set(String(node.key));
-                          if (node.collapsed) toggle();
-                        }
-                      },
-                    },
+                    on: { click: () => activateNode(node$.peek(), toggle) },
                   },
                   rs.h(
                     "span",
                     {
+                      attrs: { "aria-hidden": "true" },
                       style: {
                         width: "12px",
                         fontSize: "11px",
@@ -383,9 +382,8 @@ export default defineStage({
                     },
                   },
                   rs.h(
-                    "button",
+                    "div",
                     {
-                      type: "button",
                       attrs: { "data-active": derived(isActive$, String) },
                       style: {
                         display: "flex",
@@ -393,7 +391,6 @@ export default defineStage({
                         width: "100%",
                         height: "24px",
                         padding: "0 8px 0 10px",
-                        border: "0",
                         borderLeft: derived(
                           activeDepth$,
                           (d) =>
@@ -402,10 +399,8 @@ export default defineStage({
                         borderRadius: "0 6px 6px 0",
                         background: derived(isActive$, (a) => (a ? "var(--embra-fill-hover, #e8e8e8)" : "transparent")),
                         color: derived(isActive$, (a) => (a ? "var(--embra-accent, #fb4a1b)" : "inherit")),
-                        font: "inherit",
                         fontSize: "12.5px",
                         fontWeight: derived(isActive$, (a) => (a ? "500" : "400")),
-                        textAlign: "left",
                         cursor: "pointer",
                       },
                       on: { click: () => activeKey$.set(String(node$.peek().key)) },
@@ -423,7 +418,7 @@ export default defineStage({
           { style: { display: "flex", flexDirection: "column", gap: "8px", width: "240px", height: "380px" } },
           s.h(
             "div",
-            { style: { fontSize: "12px", opacity: "0.7" } },
+            { attrs: { "data-sidebar-active": "" }, style: { fontSize: "12px", opacity: "0.7" } },
             derived(activeKey$, (k) => `Active: ${k}`),
           ),
           s.h("div", { style: { flex: "1", minHeight: "0" } }, tree.el),
@@ -450,7 +445,7 @@ export default defineStage({
               itemHeight: 26,
               filter$,
               ariaLabel: "Filterable workspace tree",
-              renderRow: (rs, ctx) => renderExplorerRow(rs, ctx, indent.peek(), false),
+              renderRow: (rs, ctx) => renderExplorerRow(rs, ctx, indent, false),
             }),
           );
 

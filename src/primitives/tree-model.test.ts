@@ -138,10 +138,20 @@ describe("TreeModel", () => {
     // Descendant of hidden node cannot be revealed
     expect(model.reveal("docs/readme.md")).toBe(false);
 
+    // Filter matching parent ("ui") with 0 visible children marks it non-collapsible during filter
+    model.setFilter((data) => (data === "ui" ? "visible" : "recurse"));
+    const uiFiltered = model.getNode("src/ui");
+    expect(uiFiltered?.collapsible).toBe(false);
+    expect(uiFiltered?.hasChildren).toBe(false);
+    expect(model.toggle("src/ui")).toBe(false);
+    expect(model.setCollapsed("src/ui", true)).toBe(false);
+
     // Clear filter losslessly restores pre-filter collapsed state (all collapsed by default)
     model.setFilter(null);
     expect(model.isCollapsed("src")).toBe(true);
     expect(model.visibleNodes$.peek().map((n) => n.key)).toEqual(["src", "docs", "empty-folder"]);
+    // Unfiltered empty collapsible folder stays collapsible (supports lazy loading)
+    expect(model.getNode("empty-folder")?.collapsible).toBe(true);
 
     // Replacing items drops removed keys cleanly without stale indices
     model.setItems([SAMPLE[0]]);

@@ -37,6 +37,7 @@ export interface FlatTreeNode<T> {
   readonly visibleChildIndex: number;
   /** Count of visible siblings (`aria-setsize`). */
   readonly visibleSiblingCount: number;
+  /** Projected visible children exist (matches raw children when unfiltered). */
   readonly hasChildren: boolean;
 }
 
@@ -94,6 +95,7 @@ interface InternalNode<T> {
   collapsed_: boolean;
   filterCollapsed_: boolean;
   visible_: boolean;
+  hasVisibleChildren_: boolean;
   index_: number;
 }
 
@@ -146,6 +148,7 @@ class TreeModelImpl<T> implements TreeModel<T> {
           collapsed_: collapsed,
           filterCollapsed_: false,
           visible_: true,
+          hasVisibleChildren_: hasChildren,
           index_: -1,
         };
 
@@ -176,7 +179,7 @@ class TreeModelImpl<T> implements TreeModel<T> {
 
   setCollapsed(key: TreeKey, collapsed: boolean, recursive = false): boolean {
     const node = this.nodes_.get(key);
-    if (!node || !node.collapsible_) return false;
+    if (!node || !this.isNodeCollapsible_(node)) return false;
 
     let changed = false;
     const visit = (n: InternalNode<T>) => {
@@ -199,7 +202,7 @@ class TreeModelImpl<T> implements TreeModel<T> {
 
   toggle(key: TreeKey, recursive = false): boolean {
     const node = this.nodes_.get(key);
-    if (!node || !node.collapsible_) return false;
+    if (!node || !this.isNodeCollapsible_(node)) return false;
     return this.setCollapsed(key, !this.isNodeCollapsed_(node), recursive);
   }
 
@@ -283,13 +286,17 @@ class TreeModelImpl<T> implements TreeModel<T> {
     this.scope_.dispose();
   }
 
+  isNodeCollapsible_(node: InternalNode<T>): boolean {
+    return node.collapsible_ && (!this.filter_ || node.hasVisibleChildren_);
+  }
+
   isNodeCollapsed_(node: InternalNode<T>): boolean {
-    if (!node.collapsible_) return false;
+    if (!this.isNodeCollapsible_(node)) return false;
     return this.filter_ ? node.filterCollapsed_ : node.collapsed_;
   }
 
   setNodeCollapsed_(node: InternalNode<T>, collapsed: boolean): boolean {
-    if (!node.collapsible_ || this.isNodeCollapsed_(node) === collapsed) return false;
+    if (!this.isNodeCollapsible_(node) || this.isNodeCollapsed_(node) === collapsed) return false;
     if (this.filter_) {
       node.filterCollapsed_ = collapsed;
     } else {
@@ -314,6 +321,7 @@ class TreeModelImpl<T> implements TreeModel<T> {
     const filter = this.filter_;
     const hideSubtree = (node: InternalNode<T>) => {
       node.visible_ = false;
+      node.hasVisibleChildren_ = false;
       node.filterCollapsed_ = false;
       for (let i = 0; i < node.children_.length; i++) {
         hideSubtree(node.children_[i]);
@@ -326,7 +334,7 @@ class TreeModelImpl<T> implements TreeModel<T> {
         node.filterCollapsed_ = false;
         if (!filter) {
           node.visible_ = true;
-          visit(node.children_);
+          node.hasVisibleChildren_ = visit(node.children_);
           anyVisible = true;
         } else {
           const mode = resolveFilterResult(filter(node.data_, node.key_));
@@ -334,11 +342,12 @@ class TreeModelImpl<T> implements TreeModel<T> {
             hideSubtree(node);
           } else if (mode === "visible") {
             node.visible_ = true;
-            visit(node.children_);
+            node.hasVisibleChildren_ = visit(node.children_);
             anyVisible = true;
           } else {
             const childVisible = visit(node.children_);
             node.visible_ = childVisible;
+            node.hasVisibleChildren_ = childVisible;
             if (childVisible) anyVisible = true;
           }
         }
@@ -367,6 +376,7 @@ class TreeModelImpl<T> implements TreeModel<T> {
       for (let i = 0; i < nodes.length; i++) {
         const node = nodes[i];
         if (!node.visible_) continue;
+        const collapsible = this.isNodeCollapsible_(node);
         const collapsed = this.isNodeCollapsed_(node);
         node.index_ = flat.length;
         flat.push({
@@ -374,13 +384,13 @@ class TreeModelImpl<T> implements TreeModel<T> {
           data: node.data_,
           depth: node.depth_,
           parentKey: node.parent_ ? node.parent_.key_ : null,
-          collapsible: node.collapsible_,
+          collapsible,
           collapsed,
           visibleChildIndex: visibleIdx++,
           visibleSiblingCount: siblingCount,
-          hasChildren: node.children_.length > 0,
+          hasChildren: node.hasVisibleChildren_,
         });
-        if (!collapsed && node.children_.length > 0) {
+        if (!collapsed && node.hasVisibleChildren_) {
           visit(node.children_);
         }
       }

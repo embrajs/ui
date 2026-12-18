@@ -85,6 +85,15 @@ async function runDevSuite(browser: Browser, baseUrl: string): Promise<void> {
     const filteredText = await page.locator('[role="tree"]').textContent();
     assert(filteredText?.includes("component-10.view.ts"), "Expected matching file visible");
     assert(!filteredText?.includes("package.json"), "Expected non-matching sibling hidden");
+
+    // Searching "src" shows src as non-collapsible since its children are filtered out
+    await filterInput.fill("src");
+    await page.waitForFunction(
+      () => document.querySelector('[role="treeitem"][data-index="1"]')?.textContent === "src",
+    );
+    const filteredSrc = page.locator('[role="treeitem"][data-index="1"]');
+    assert.equal(await filteredSrc.getAttribute("data-collapsible"), "false");
+    assert.equal(await filteredSrc.getAttribute("aria-expanded"), null);
     await filterInput.fill("");
 
     // Click twistie to collapse first root package
@@ -93,13 +102,21 @@ async function runDevSuite(browser: Browser, baseUrl: string): Promise<void> {
     await firstRow.locator("[data-embra-tree-twistie]").click();
     assert.equal(await firstRow.getAttribute("aria-expanded"), "false");
 
-    // 3b. VirtualTree Sidebar: 3 heterogeneous templates (folder / stage / scene)
+    // 3b. VirtualTree Sidebar: 3 heterogeneous templates + single Tab stop + Enter activation
     await page.goto(`${baseUrl}?canvas=1&stage=virtual-tree&scene=Sidebar&g.theme=light`, {
       waitUntil: "domcontentloaded",
     });
     await page.locator('[data-sidebar-kind="folder"]').first().waitFor({ state: "visible" });
     assert((await page.locator('[data-sidebar-kind="stage"]').count()) >= 1, "Expected stage template rows");
     assert((await page.locator('[data-sidebar-kind="scene"]').count()) >= 1, "Expected scene template rows");
+    // Clicking a stage row keeps DOM focus on [role="tree"] so ArrowDown + Enter works cleanly
+    await page.locator('[data-sidebar-kind="stage"]').first().click();
+    const focusedRole = await page.evaluate(() => document.activeElement?.getAttribute("role"));
+    assert.equal(focusedRole, "tree", "Expected DOM focus to stay on role=tree");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    assert.equal(await page.locator("[data-sidebar-active]").textContent(), "Active: scene:VirtualList/Playground");
 
     // 4. ScrollArea: native scroll + top shadow + overlay scrollbar thumb drag
     await page.goto(`${baseUrl}?canvas=1&stage=scroll-area&scene=Playground&g.theme=light`, {

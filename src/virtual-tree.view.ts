@@ -1,5 +1,5 @@
 import { type View, type ViewScope, viewScope } from "@embra/dom";
-import { derived, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
+import { batch, derived, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 import {
   type FlatTreeNode,
   type ScrollbarVisibility,
@@ -122,6 +122,15 @@ export interface VirtualTree<T> extends View<HTMLDivElement> {
 
 const EMPTY_NODES: readonly never[] = [];
 
+function nodesEqual<T>(a: readonly FlatTreeNode<T>[], b: readonly FlatTreeNode<T>[]): boolean {
+  if (a === b) return true;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
 class VirtualTreeImpl<T> implements VirtualTree<T> {
   readonly el: HTMLDivElement;
   readonly model: TreeModel<T>;
@@ -133,10 +142,13 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
   readonly stickyNodes$: Owned<Readable<readonly FlatTreeNode<T>[]>>;
 
   readonly scope_ = viewScope();
+  readonly selectionMode_: "none" | "single" | "multiple";
   readonly onToggle_: ((node: FlatTreeNode<T>, collapsed: boolean) => void) | undefined;
+  reconciled_: readonly FlatTreeNode<T>[];
 
   constructor(props: VirtualTreeProps<T>) {
     const s = this.scope_;
+    this.selectionMode_ = props.selectionMode ?? "single";
     this.onToggle_ = props.onToggle;
 
     this.model = s.use(
@@ -159,25 +171,22 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
       );
     }
 
+    this.reconciled_ = this.model.visibleNodes$.peek();
     this.focusedKey$ = s.use(writable<TreeKey | null>(null));
 
     this.activeScopeKey$ = s.use(
-      derived([this.focusedKey$, this.model.visibleNodes$], (key, nodes) => {
+      derived([this.focusedKey$, this.model.visibleNodes$], (key) => {
         const node = key !== null ? this.model.getNode(key) : undefined;
         if (!node) return null;
-        const idx = this.model.getIndex(node.key);
-        if (node.collapsible && !node.collapsed && idx + 1 < nodes.length && nodes[idx + 1].depth > node.depth) {
-          return node.key;
-        }
-        return node.parentKey;
+        return node.collapsible && !node.collapsed && node.hasChildren ? node.key : node.parentKey;
       }),
     );
 
     const wrap = (renderer: VirtualTreeRowRenderer<T>): VirtualRowRenderer<FlatTreeNode<T>> => {
       return (rowScope, ctx) => {
         const activeDepth$ = derived([ctx.item$, ctx.index$, this.activeScopeKey$], (node, idx, scopeKey) => {
-          const scope = scopeKey !== null ? this.model.getNode(scopeKey) : undefined;
-          return idx >= 0 && scope && this.model.isAncestor(scope.key, node.key) ? scope.depth : -1;
+          if (idx < 0 || scopeKey === null || !this.model.isAncestor(scopeKey, node.key)) return -1;
+          return (this.model.getNode(scopeKey) as FlatTreeNode<T>).depth;
         });
         return renderer(rowScope, {
           node$: ctx.item$,
@@ -260,8 +269,7 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
               if (node.collapsible && node.collapsed) {
                 this.toggleNode_(node, e.altKey);
               } else if (focusedIdx + 1 < visible.length && visible[focusedIdx + 1].depth > node.depth) {
-                this.list.setFocusedIndex(focusedIdx + 1);
-                this.list.reveal(focusedIdx + 1, "auto");
+                this.focusNode_(visible[focusedIdx + 1], focusedIdx + 1);
               }
               return true;
             }
@@ -272,8 +280,7 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
                 this.toggleNode_(node, e.altKey);
               } else if (node.parentKey !== null) {
                 const parentIdx = this.model.getIndex(node.parentKey);
-                this.list.setFocusedIndex(parentIdx);
-                this.list.reveal(parentIdx, "auto");
+                this.focusNode_(visible[parentIdx], parentIdx);
               }
               return true;
             }
@@ -300,11 +307,12 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
       throw err;
     }
 
-    // Track focusedKey$ from list focus changes
+    // Track focusedKey$ from list focus changes (ignore stale indices while visibleNodes$ awaits reconciliation)
     s.use(
       this.list.focusedIndex$.subscribe(
         (idx) => {
           const nodes = this.model.visibleNodes$.peek();
+          if (nodes !== this.reconciled_) return;
           this.focusedKey$.set(idx >= 0 && idx < nodes.length ? nodes[idx].key : null);
         },
         { sync: true, immediate: false },
@@ -314,7 +322,8 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
     // Reconcile focus after visibleNodes$ changes: stay on same key or converge onto nearest visible ancestor
     s.use(
       this.model.visibleNodes$.subscribe(
-        () => {
+        (nodes) => {
+          this.reconciled_ = nodes;
           let cur = this.focusedKey$.peek();
           let nextIdx = -1;
           while (cur !== null) {
@@ -329,13 +338,21 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
       ),
     );
 
-    const topIdx$ = s.use(derived(this.list.scrollTop$, (st) => (st > 0 ? this.list.indexAt(st) : -1)));
+    const topIdx$ = s.use(
+      derived([this.list.scrollTop$, this.model.visibleNodes$, this.list.logicalHeight$], (st) =>
+        st > 0 ? this.list.indexAt(st) : -1,
+      ),
+    );
     this.stickyNodes$ = s.use(
-      derived([topIdx$, this.model.visibleNodes$], (idx, nodes) => {
-        if (idx < 0 || idx >= nodes.length) return EMPTY_NODES;
-        const ancestors = this.model.getAncestors(nodes[idx].key);
-        return ancestors.length > 0 ? ancestors : EMPTY_NODES;
-      }),
+      derived(
+        [topIdx$, this.model.visibleNodes$],
+        (idx, nodes) => {
+          if (idx < 0 || idx >= nodes.length) return EMPTY_NODES;
+          const ancestors = this.model.getAncestors(nodes[idx].key);
+          return ancestors.length > 0 ? ancestors : EMPTY_NODES;
+        },
+        { equal: nodesEqual },
+      ),
     );
 
     this.el = this.list.el;
@@ -365,14 +382,21 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
   }
 
   setFocusedKey(key: TreeKey | null): void {
-    this.list.setFocusedIndex(key === null ? -1 : this.model.getIndex(key));
+    const idx = key === null ? -1 : this.model.getIndex(key);
+    batch(() => {
+      this.focusedKey$.set(idx >= 0 ? key : null);
+      this.list.setFocusedIndex(idx);
+    });
   }
 
   reveal(key: TreeKey, align?: RevealAlign): boolean {
     if (!this.model.reveal(key)) return false;
     const idx = this.model.getIndex(key);
     this.list.reveal(idx, align);
-    this.list.setFocusedIndex(idx);
+    batch(() => {
+      this.focusedKey$.set(key);
+      this.list.setFocusedIndex(idx);
+    });
     return true;
   }
 
@@ -382,6 +406,17 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
 
   dispose(): void {
     this.scope_.dispose();
+  }
+
+  focusNode_(node: FlatTreeNode<T>, index: number): void {
+    batch(() => {
+      this.focusedKey$.set(node.key);
+      this.list.setFocusedIndex(index);
+      if (this.selectionMode_ !== "none") {
+        this.list.setSelection([node.key]);
+      }
+    });
+    this.list.reveal(index, "auto");
   }
 
   toggleNode_(node: FlatTreeNode<T>, recursive = false): void {
