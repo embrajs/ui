@@ -12,9 +12,17 @@
       "types": "./dist/index.d.mts",
       "development": "./dist/index.dev.mjs",
       "default": "./dist/index.mjs"
-    }
+    },
+    "./primitives": {
+      "types": "./dist/primitives.d.mts",
+      "development": "./dist/primitives.dev.mjs",
+      "default": "./dist/primitives.mjs"
+    },
+    "./styles.css": "./dist/styles.css"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "files": [
     "src",
     "dist"
@@ -30,12 +38,26 @@
     "test": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:ci": "vitest run --coverage --coverage.reportsDirectory='./docs/coverage'",
+    "test:browser": "npm run build && node scripts/test-browser.ts",
     "build": "node scripts/build.ts",
-    "build:min": "MINIFY=true node scripts/build.ts && echo '' && gzip-size dist/index.mjs",
-    "check": "npm run lint:fix && npm run ts-check && npm run test:coverage && npm run build",
+    "build:min": "MINIFY=true node scripts/build.ts && echo '' && gzip-size dist/index.mjs && gzip-size dist/primitives.mjs",
+    "check": "npm run lint:fix && npm run ts-check && npm run test:coverage && npm run build && tsc --ignoreConfig --noEmit --strict --target esnext --module nodenext test/public-types.mts",
+    "stage": "vite stages --open",
+    "stage:build": "npm run build && vite build stages",
+    "stage:preview": "vite preview stages --open",
     "release": "commit-and-tag-version"
   },
-  "keywords": [],
+  "keywords": [
+    "ui",
+    "virtual-list",
+    "virtual-tree",
+    "scrollbar",
+    "tooltip",
+    "splitview",
+    "overlay",
+    "primitives",
+    "embra"
+  ],
   "maintainers": [
     {
       "name": "CRIMX",
@@ -46,15 +68,27 @@
   "license": "MIT",
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
+    "@embra/disposable": "^0.1.7",
+    "@embra/dom": "^0.2.0-rc.1",
     "@embra/esbuild-plugin-prune-branches": "^0.1.0",
+    "@embra/reactivity": "^1.0.0-rc.7",
+    "@embra/stage": "file:../stage",
     "@hyrious/dts": "^0.3.9",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "@wopjs/gzip-size": "^0.1.5",
     "commit-and-tag-version": "^13.5.0",
     "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
+    "playwright": "^1.59.0",
     "typedoc": "^0.28.20",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vite": "^8.0.0",
     "vitest": "^5.1.0"
+  },
+  "peerDependencies": {
+    "@embra/disposable": "^0.1.7",
+    "@embra/dom": "^0.2.0-rc.1",
+    "@embra/reactivity": "^1.0.0-rc.7"
   }
 }

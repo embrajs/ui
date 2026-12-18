@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pruneBranchesPlugin } from "@embra/esbuild-plugin-prune-branches";
@@ -10,6 +10,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const outdir = join(root, "dist");
 const entryPoints = {
   index: join(root, "src/index.ts"),
+  primitives: join(root, "src/primitives/index.ts"),
 };
 const { name: packageName } = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
 const cachePath = join(root, "mangle-cache.json");
@@ -49,15 +50,22 @@ for (const [extension, isDev] of [
 await buildDts({
   entryPoints,
   outdir,
-  exclude: [packageName],
+  exclude: [packageName, `${packageName}/primitives`],
   outputOptions: {
     entryFileNames: "[name].d.mts",
   },
 });
 
-const prodBundle = await readFile(join(outdir, "index.mjs"), "utf8");
-const devBundle = await readFile(join(outdir, "index.dev.mjs"), "utf8");
-assert(!/process\.env|__DEV__/.test(prodBundle), "Dev token leaked into index.mjs");
-assert(!/process\.env|__DEV__/.test(devBundle), "Unresolved env token leaked into index.dev.mjs");
+await copyFile(join(root, "src/styles.css"), join(outdir, "styles.css"));
+
+for (const name of ["index", "primitives"] as const) {
+  const prodBundle = await readFile(join(outdir, `${name}.mjs`), "utf8");
+  const devBundle = await readFile(join(outdir, `${name}.dev.mjs`), "utf8");
+  assert(!/process\.env|__DEV__/.test(prodBundle), `Dev token leaked into ${name}.mjs`);
+  assert(!/process\.env|__DEV__/.test(devBundle), `Unresolved env token leaked into ${name}.dev.mjs`);
+  assert(!/\.css["']/.test(prodBundle), `CSS import leaked into ${name}.mjs`);
+}
+const indexProd = await readFile(join(outdir, "index.mjs"), "utf8");
+assert(indexProd.includes('"@embra/ui/primitives"'), "index.mjs must externally import @embra/ui/primitives");
 
 await writeFile(cachePath, `${JSON.stringify(mangleCache, null, 2)}\n`);

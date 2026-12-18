@@ -1,0 +1,276 @@
+/* @embra/ui optional visual skin (Radix Pure Gray 12-Step + #fb4a1b Ember accent).
+ * Never imported by JS — opt in explicitly via `import "@embra/ui/styles.css"`. */
+
+:root {
+  --embra-bg: #ffffff;
+  --embra-surface: #f9f9f9;
+  --embra-surface-elevated: #ffffff;
+  --embra-fill: #f0f0f0;
+  --embra-fill-hover: #e8e8e8;
+  --embra-border: #d9d9d9;
+  --embra-border-strong: #bbbbbb;
+  --embra-text: #202020;
+  --embra-text-secondary: #646464;
+  --embra-text-muted: #838383;
+  --embra-accent: #fb4a1b;
+  --embra-accent-subtle: rgba(251, 74, 27, 0.12);
+  --embra-selection-bg: rgba(251, 74, 27, 0.14);
+  --embra-scrollbar-thumb: rgba(32, 32, 32, 0.22);
+  --embra-scrollbar-thumb-hover: rgba(32, 32, 32, 0.42);
+  --embra-scrollbar-thumb-active: rgba(32, 32, 32, 0.56);
+  --embra-shadow-color: rgba(0, 0, 0, 0.12);
+  --embra-elevated-shadow: 0 4px 16px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --embra-radius-sm: 6px;
+  --embra-radius-md: 8px;
+}
+
+:root[data-theme="dark"] {
+  --embra-bg: #161616;
+  --embra-surface: #191919;
+  --embra-surface-elevated: #242424;
+  --embra-fill: #222222;
+  --embra-fill-hover: #2a2a2a;
+  --embra-border: #3a3a3a;
+  --embra-border-strong: #606060;
+  --embra-text: #eeeeee;
+  --embra-text-secondary: #b4b4b4;
+  --embra-text-muted: #7b7b7b;
+  --embra-accent: #fb4a1b;
+  --embra-accent-subtle: rgba(251, 74, 27, 0.18);
+  --embra-selection-bg: rgba(251, 74, 27, 0.22);
+  --embra-scrollbar-thumb: rgba(238, 238, 238, 0.2);
+  --embra-scrollbar-thumb-hover: rgba(238, 238, 238, 0.36);
+  --embra-scrollbar-thumb-active: rgba(238, 238, 238, 0.52);
+  --embra-shadow-color: rgba(0, 0, 0, 0.48);
+  --embra-elevated-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* Hide native WebKit scrollbars on ScrollArea / VirtualList viewports */
+.embra-scroll-viewport::-webkit-scrollbar,
+.embra-list-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+/* Overlay Scrollbar */
+.embra-scrollbar {
+  transition: opacity 150ms ease;
+  z-index: 10;
+}
+
+.embra-scrollbar-thumb {
+  border-radius: 9999px;
+  background: var(--embra-scrollbar-thumb);
+  transition: background-color 120ms ease;
+}
+
+.embra-scrollbar:hover .embra-scrollbar-thumb {
+  background: var(--embra-scrollbar-thumb-hover);
+}
+
+.embra-scrollbar[data-dragging="true"] .embra-scrollbar-thumb {
+  background: var(--embra-scrollbar-thumb-active);
+}
+
+/* Edge Scroll Shadows */
+.embra-scroll-shadow {
+  opacity: 0;
+  transition: opacity 120ms ease;
+  z-index: 5;
+}
+
+.embra-scroll-shadow[data-visible="true"] {
+  opacity: 1;
+}
+
+.embra-scroll-shadow-top {
+  height: 6px;
+  background: linear-gradient(to bottom, var(--embra-shadow-color), transparent);
+}
+
+.embra-scroll-shadow-left {
+  width: 6px;
+  background: linear-gradient(to right, var(--embra-shadow-color), transparent);
+}
+
+/* VirtualList & VirtualTree */
+.embra-list {
+  background: var(--embra-surface);
+  color: var(--embra-text);
+  border: 1px solid var(--embra-border);
+  border-radius: var(--embra-radius-sm);
+  font-size: 13px;
+}
+
+.embra-list:focus-visible {
+  outline: 1px solid var(--embra-accent);
+  outline-offset: -1px;
+}
+
+.embra-list-row {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  cursor: default;
+  user-select: none;
+}
+
+.embra-list-row:hover {
+  background: var(--embra-fill);
+}
+
+.embra-list-row[data-selected="true"] {
+  background: var(--embra-selection-bg);
+}
+
+.embra-list-row[data-focused="true"] {
+  box-shadow: inset 0 0 0 1px var(--embra-accent);
+}
+
+/* Tree Twistie */
+.embra-tree-row-content {
+  width: 100%;
+  gap: 4px;
+}
+
+.embra-tree-twistie {
+  width: 16px;
+  height: 16px;
+  color: var(--embra-text-secondary);
+}
+
+.embra-tree-twistie[data-collapsible="true"]::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 120ms ease;
+}
+
+.embra-tree-twistie[data-collapsible="true"][data-collapsed="true"]::before {
+  transform: rotate(-45deg);
+}
+
+/* Sash */
+.embra-sash {
+  z-index: 20;
+}
+
+.embra-sash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: transparent;
+  transition: background-color 120ms ease;
+}
+
+.embra-sash[data-orientation="vertical"]::before {
+  width: 2px;
+  height: 100%;
+}
+
+.embra-sash[data-orientation="horizontal"]::before {
+  height: 2px;
+  width: 100%;
+}
+
+.embra-sash[data-hover="true"]::before,
+.embra-sash[data-dragging="true"]::before,
+.embra-sash:focus-visible::before {
+  background: var(--embra-accent);
+}
+
+.embra-sash:focus-visible {
+  outline: none;
+}
+
+/* SplitView & Resizable */
+.embra-split-view {
+  background: var(--embra-bg);
+  border: 1px solid var(--embra-border);
+  border-radius: var(--embra-radius-sm);
+}
+
+.embra-split-pane {
+  background: var(--embra-surface);
+  color: var(--embra-text);
+}
+
+.embra-split-view[data-orientation="horizontal"] > .embra-split-pane + .embra-split-pane[data-visible="true"] {
+  border-left: 1px solid var(--embra-border);
+}
+
+.embra-split-view[data-orientation="vertical"] > .embra-split-pane + .embra-split-pane[data-visible="true"] {
+  border-top: 1px solid var(--embra-border);
+}
+
+.embra-resizable {
+  background: var(--embra-surface);
+  color: var(--embra-text);
+  border: 1px solid var(--embra-border);
+  border-radius: var(--embra-radius-sm);
+}
+
+/* Overlay & Popover */
+.embra-overlay {
+  padding: 8px 10px;
+  background: var(--embra-surface-elevated);
+  color: var(--embra-text);
+  border: 1px solid var(--embra-border);
+  border-radius: var(--embra-radius-sm);
+  box-shadow: var(--embra-elevated-shadow);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow: visible;
+}
+
+/* Tooltip */
+.embra-tooltip {
+  padding: 5px 8px;
+  max-width: 300px;
+  font-size: 12px;
+}
+
+.embra-tooltip-body {
+  position: relative;
+}
+
+.embra-tooltip-arrow {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--embra-surface-elevated);
+  border: 1px solid var(--embra-border);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.embra-overlay[data-side="top"] .embra-tooltip-arrow {
+  bottom: -10px;
+  left: calc(var(--embra-arrow-offset, 50%) - 12px);
+  border-top: none;
+  border-left: none;
+}
+
+.embra-overlay[data-side="bottom"] .embra-tooltip-arrow {
+  top: -10px;
+  left: calc(var(--embra-arrow-offset, 50%) - 12px);
+  border-bottom: none;
+  border-right: none;
+}
+
+.embra-overlay[data-side="left"] .embra-tooltip-arrow {
+  right: -14px;
+  top: calc(var(--embra-arrow-offset, 50%) - 9px);
+  border-bottom: none;
+  border-left: none;
+}
+
+.embra-overlay[data-side="right"] .embra-tooltip-arrow {
+  left: -14px;
+  top: calc(var(--embra-arrow-offset, 50%) - 9px);
+  border-top: none;
+  border-right: none;
+}

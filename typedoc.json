@@ -2,7 +2,7 @@
   "$schema": "https://typedoc.org/schema.json",
   "cleanOutputDir": true,
   "customCss": "./assets/docs.css",
-  "entryPoints": ["./src/index.ts"],
+  "entryPoints": ["./src/index.ts", "./src/primitives/index.ts"],
   "excludeInternal": true,
   "excludePrivate": true,
   "excludeProtected": true,
@@ -10,5 +10,11 @@
   "hideGenerator": true,
   "includeVersion": true,
   "out": "docs",
+  "externalSymbolLinkMappings": {
+    "@embra/dom": {
+      "View": "https://embrajs.github.io/dom/interfaces/View.html",
+      "ViewScope": "https://embrajs.github.io/dom/interfaces/ViewScope.html"
+    }
+  },
   "visibilityFilters": {}
 }
