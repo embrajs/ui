@@ -125,6 +125,8 @@ export interface VirtualList extends View<HTMLDivElement> {
   setFocusedIndex(index: number): void;
   /** Replace the active selection set. */
   setSelection(keys: Iterable<VirtualListKey>): void;
+  /** Return the item index covering logical `offset`, or `-1` if empty / before `0`. */
+  indexAt(offset: number): number;
   /** Re-render visible rows immediately (e.g. after external height/attribute change). */
   refresh(): void;
 }
@@ -132,12 +134,13 @@ export interface VirtualList extends View<HTMLDivElement> {
 interface RowSlotData<T> {
   readonly item$_: Writable<T>;
   readonly index$_: Writable<number>;
-  readonly attrs_: Set<string>;
+  attrs_: string[] | null;
   item_: T;
   index_: number;
   total_: number;
   y_: number;
   height_: number;
+  gen_: number;
 }
 
 const DEFAULT_TEMPLATE_ID = "default";
@@ -180,10 +183,10 @@ class VirtualListImpl<T> implements VirtualList {
   readonly rows_: HTMLDivElement;
   readonly canvas_: HTMLDivElement;
   readonly rendered_ = new Map<VirtualListKey, TemplatePoolHandle<RowSlotData<T>>>();
-  readonly nextIndex_ = new Map<VirtualListKey, number>();
   readonly keys_: VirtualListKey[] = [];
   items_: readonly T[] = [];
   anchorIndex_ = -1;
+  gen_ = 0;
   lastTop_ = 0;
   lastPhys_ = -1;
   lastComp_ = false;
@@ -246,7 +249,6 @@ class VirtualListImpl<T> implements VirtualList {
             [item$, index$, this.selectedKeys$],
             (item, idx, sel) => idx >= 0 && sel.has(this.getKey_(item, idx)),
           );
-          const attrs = new Set<string>();
 
           const renderer = this.renderer_(templateId);
           let contentNode: Node;
@@ -286,12 +288,13 @@ class VirtualListImpl<T> implements VirtualList {
             data: {
               item$_: item$,
               index$_: index$,
-              attrs_: attrs,
+              attrs_: null,
               item_: initialItem,
               index_: -1,
               total_: -1,
               y_: NaN,
               height_: NaN,
+              gen_: 0,
             },
             dispose: rowScope.dispose,
           };
@@ -592,13 +595,16 @@ class VirtualListImpl<T> implements VirtualList {
     this.selectedKeys$.set(new Set(keys));
   }
 
+  indexAt(offset: number): number {
+    return this.rangeMap_.indexAt(offset);
+  }
+
   refresh(): void {
     this.sync_(true);
   }
 
   dispose(): void {
     this.rendered_.clear();
-    this.nextIndex_.clear();
     this.keys_.length = 0;
     this.scope_.dispose();
   }
@@ -637,56 +643,55 @@ class VirtualListImpl<T> implements VirtualList {
     this.lastStart_ = start;
     this.lastEnd_ = end;
 
-    const nextIndex = this.nextIndex_;
     const keys = this.keys_;
-    let k = 0;
+    const keepGen = (this.gen_ += 2);
+    const applyGen = keepGen + 1;
     for (let i = start; i < end; i++) {
-      const key = this.getKey_(this.items_[i], i);
-      if (__DEV__ && nextIndex.has(key)) {
-        nextIndex.clear();
-        throw new Error(`VirtualList: duplicate key "${String(key)}"`);
+      const item = this.items_[i];
+      const key = this.getKey_(item, i);
+      keys[i - start] = key;
+      const existing = this.rendered_.get(key);
+      if (existing && existing.data.gen_ !== keepGen && this.getTemplateId_(item, i) === existing.templateId) {
+        existing.data.gen_ = keepGen;
       }
-      nextIndex.set(key, i);
-      keys[k++] = key;
     }
 
-    try {
-      batch(() => {
-        this.pool_.transact(() => {
-          // Release rows outside the visible range or whose templateId changed
-          for (const [key, handle] of this.rendered_) {
-            const idx = nextIndex.get(key);
-            if (idx === undefined || this.getTemplateId_(this.items_[idx], idx) !== handle.templateId) {
-              this.rendered_.delete(key);
-              handle.data.index_ = -1;
-              handle.data.index$_.set(-1);
-              this.pool_.release(handle);
-            }
+    batch(() => {
+      this.pool_.transact(() => {
+        // Release rows outside the visible range or whose templateId changed
+        for (const [key, handle] of this.rendered_) {
+          if (handle.data.gen_ !== keepGen) {
+            this.rendered_.delete(key);
+            handle.data.index_ = -1;
+            handle.data.index$_.set(-1);
+            this.pool_.release(handle);
           }
+        }
 
-          // Acquire & position rows inside [start, end) with O(1) incremental offset accumulation
-          let top = start < end ? this.rangeMap_.positionAt(start) : 0;
-          const origin = this.origin_;
-          for (let i = start; i < end; i++) {
-            const item = this.items_[i];
-            const height = this.rangeMap_.sizeAt(i);
-            const key = keys[i - start];
-            let handle = this.rendered_.get(key);
-            if (!handle) {
-              handle = this.pool_.acquire(this.getTemplateId_(item, i), i);
-              this.rendered_.set(key, handle);
-              if (!handle.connected) {
-                this.canvas_.appendChild(handle.el);
-              }
-            }
-            this.applyRow_(handle, i, item, total, top - origin, height, force);
-            top += height;
+        // Acquire & position rows inside [start, end) with O(1) incremental offset accumulation
+        let top = start < end ? this.rangeMap_.positionAt(start) : 0;
+        const origin = this.origin_;
+        for (let i = start; i < end; i++) {
+          const item = this.items_[i];
+          const height = this.rangeMap_.sizeAt(i);
+          const key = keys[i - start];
+          let handle = this.rendered_.get(key);
+          if (__DEV__ && handle && handle.data.gen_ === applyGen) {
+            throw new Error(`VirtualList: duplicate key "${String(key)}"`);
           }
-        });
+          if (!handle) {
+            handle = this.pool_.acquire(this.getTemplateId_(item, i), i);
+            this.rendered_.set(key, handle);
+            if (!handle.connected) {
+              this.canvas_.appendChild(handle.el);
+            }
+          }
+          handle.data.gen_ = applyGen;
+          this.applyRow_(handle, i, item, total, top - origin, height, force);
+          top += height;
+        }
       });
-    } finally {
-      nextIndex.clear();
-    }
+    });
   }
 
   renderer_(templateId: string): VirtualRowRenderer<T> {
@@ -750,17 +755,23 @@ class VirtualListImpl<T> implements VirtualList {
 
     if (this.opts_.getRowAttrs && (forceAttrs || indexChanged || itemChanged || totalChanged)) {
       const attrs = this.opts_.getRowAttrs(item, index, total);
-      for (const oldKey of data.attrs_) {
-        if (!(oldKey in attrs) || attrs[oldKey] === undefined) {
-          rowEl.removeAttribute(oldKey);
-          data.attrs_.delete(oldKey);
+      const prev = data.attrs_;
+      if (prev) {
+        for (let i = prev.length - 1; i >= 0; i--) {
+          const oldKey = prev[i];
+          if (attrs[oldKey] === undefined) {
+            rowEl.removeAttribute(oldKey);
+          }
         }
+        prev.length = 0;
       }
+      let next = prev;
       for (const attrName in attrs) {
         const val = attrs[attrName];
         if (val !== undefined) {
           rowEl.setAttribute(attrName, val);
-          data.attrs_.add(attrName);
+          if (!next) next = data.attrs_ = [];
+          next.push(attrName);
         }
       }
     }

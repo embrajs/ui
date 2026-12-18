@@ -54,6 +54,13 @@ describe("TreeModel", () => {
       expect(model.getParentKey("src/ui/list.ts")).toBe("src/ui");
       expect(model.getParentKey("src")).toBeNull();
       expect(model.getParentKey("missing")).toBeNull();
+      expect(model.isAncestor("src", "src/ui/list.ts")).toBe(true);
+      expect(model.isAncestor("src/ui", "src/ui/list.ts")).toBe(true);
+      expect(model.isAncestor("docs", "src/ui/list.ts")).toBe(false);
+      expect(model.isAncestor("src", "missing")).toBe(false);
+      expect(model.getAncestors("src/ui/list.ts").map((n) => n.key)).toEqual(["src", "src/ui"]);
+      expect(model.getAncestors("src")).toEqual([]);
+      expect(model.getAncestors("missing")).toEqual([]);
       expect(model.getIndex("src/index.ts")).toBe(4);
       expect(model.getIndex("docs/readme.md")).toBe(-1);
       expect(model.getNode("src/index.ts")?.data).toBe("index.ts");
@@ -111,8 +118,10 @@ describe("TreeModel", () => {
 
     model.setItems(SAMPLE);
     expect(model.isCollapsed("src")).toBe(true);
-    model.expandAll();
+    // Ancestors of a deeply nested node under collapsed parents only include visible ancestors
+    expect(model.getAncestors("src/ui/list.ts").map((n) => n.key)).toEqual(["src"]);
 
+    // Filtering auto-expands collapsed folders to reveal matches without mutating persistent collapse state
     model.setFilter((data, key) => {
       if (key === "docs") return false; // hidden subtree
       if (data === "tree.ts") return true; // visible
@@ -121,11 +130,26 @@ describe("TreeModel", () => {
     });
 
     expect(model.visibleNodes$.peek().map((n) => n.key)).toEqual(["src", "src/ui", "src/ui/tree.ts"]);
+    expect(model.isCollapsed("src")).toBe(false);
+    // Manual collapse during filter works via temporary overlay
+    expect(model.toggle("src/ui")).toBe(true);
+    expect(model.isCollapsed("src/ui")).toBe(true);
+    expect(model.visibleNodes$.peek().map((n) => n.key)).toEqual(["src", "src/ui"]);
     // Descendant of hidden node cannot be revealed
     expect(model.reveal("docs/readme.md")).toBe(false);
 
-    // Clear filter restores everything
+    // Clear filter losslessly restores pre-filter collapsed state (all collapsed by default)
     model.setFilter(null);
+    expect(model.isCollapsed("src")).toBe(true);
+    expect(model.visibleNodes$.peek().map((n) => n.key)).toEqual(["src", "docs", "empty-folder"]);
+
+    // Replacing items drops removed keys cleanly without stale indices
+    model.setItems([SAMPLE[0]]);
+    expect(model.getIndex("docs")).toBe(-1);
+    expect(model.getNode("docs")).toBeUndefined();
+
+    model.setItems(SAMPLE);
+    model.expandAll();
     expect(model.visibleNodes$.peek().length).toBe(8);
     model.dispose();
   });

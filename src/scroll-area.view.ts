@@ -149,14 +149,7 @@ class ScrollAreaImpl implements ScrollArea {
               size: scrollbarSize,
               minThumbSize: props.minThumbSize,
               controlsId: props.viewportId,
-              onScrollTo: (pos, smooth) => {
-                if (smooth && typeof this.viewport.scrollTo === "function") {
-                  this.viewport.scrollTo({ top: pos, behavior: "smooth" });
-                } else {
-                  this.viewport.scrollTop = pos;
-                }
-                this.scrollTop$.set(this.viewport.scrollTop);
-              },
+              onScrollTo: (pos, smooth) => this.scrollAxis_("top", pos, smooth),
             }),
           )
         : null;
@@ -175,14 +168,7 @@ class ScrollAreaImpl implements ScrollArea {
               size: scrollbarSize,
               minThumbSize: props.minThumbSize,
               controlsId: props.viewportId,
-              onScrollTo: (pos, smooth) => {
-                if (smooth && typeof this.viewport.scrollTo === "function") {
-                  this.viewport.scrollTo({ left: pos, behavior: "smooth" });
-                } else {
-                  this.viewport.scrollLeft = pos;
-                }
-                this.scrollLeft$.set(this.viewport.scrollLeft);
-              },
+              onScrollTo: (pos, smooth) => this.scrollAxis_("left", pos, smooth),
             }),
           )
         : null;
@@ -244,6 +230,21 @@ class ScrollAreaImpl implements ScrollArea {
 
   dispose(): void {
     this.scope_.dispose();
+  }
+
+  scrollAxis_(axis: "top" | "left", pos: number, smooth?: boolean): void {
+    if (smooth && typeof this.viewport.scrollTo === "function") {
+      this.viewport.scrollTo({ [axis]: pos, behavior: "smooth" });
+    } else if (axis === "top") {
+      this.viewport.scrollTop = pos;
+    } else {
+      this.viewport.scrollLeft = pos;
+    }
+    if (axis === "top") {
+      this.scrollTop$.set(this.viewport.scrollTop);
+    } else {
+      this.scrollLeft$.set(this.viewport.scrollLeft);
+    }
   }
 }
 

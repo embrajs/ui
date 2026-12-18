@@ -39,4 +39,5 @@ export {
   VirtualTree,
   type VirtualTreeProps,
   type VirtualTreeRowContext,
+  type VirtualTreeRowRenderer,
 } from "./virtual-tree.view";

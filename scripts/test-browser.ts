@@ -70,14 +70,18 @@ async function runDevSuite(browser: Browser, baseUrl: string): Promise<void> {
     const endDomRows = await page.locator("[data-embra-list-row]").count();
     assert(endDomRows < 35, `Expected pooled DOM rows < 35 at bottom, got ${endDomRows}`);
 
-    // 3. VirtualTree: filter + twistie toggle + keyboard ArrowLeft/ArrowRight
+    // 3. VirtualTree: filter auto-expands collapsed folders + twistie toggle + Sidebar multi-template scene
     await page.goto(`${baseUrl}?canvas=1&stage=virtual-tree&scene=Playground&g.theme=light`, {
       waitUntil: "domcontentloaded",
     });
     await page.locator('[role="tree"]').waitFor({ state: "visible" });
+    await page.locator('[role="treeitem"]').first().waitFor({ state: "visible" });
     const filterInput = page.getByRole("searchbox", { name: "Filter files" });
     await filterInput.fill("component-10");
-    await page.waitForFunction(() => document.querySelectorAll('[role="treeitem"]').length <= 20);
+    await page.waitForFunction(() => {
+      const text = document.querySelector('[role="tree"]')?.textContent ?? "";
+      return text.includes("component-10.view.ts") && !text.includes("package.json");
+    });
     const filteredText = await page.locator('[role="tree"]').textContent();
     assert(filteredText?.includes("component-10.view.ts"), "Expected matching file visible");
     assert(!filteredText?.includes("package.json"), "Expected non-matching sibling hidden");
@@ -88,6 +92,14 @@ async function runDevSuite(browser: Browser, baseUrl: string): Promise<void> {
     assert.equal(await firstRow.getAttribute("aria-expanded"), "true");
     await firstRow.locator("[data-embra-tree-twistie]").click();
     assert.equal(await firstRow.getAttribute("aria-expanded"), "false");
+
+    // 3b. VirtualTree Sidebar: 3 heterogeneous templates (folder / stage / scene)
+    await page.goto(`${baseUrl}?canvas=1&stage=virtual-tree&scene=Sidebar&g.theme=light`, {
+      waitUntil: "domcontentloaded",
+    });
+    await page.locator('[data-sidebar-kind="folder"]').first().waitFor({ state: "visible" });
+    assert((await page.locator('[data-sidebar-kind="stage"]').count()) >= 1, "Expected stage template rows");
+    assert((await page.locator('[data-sidebar-kind="scene"]').count()) >= 1, "Expected scene template rows");
 
     // 4. ScrollArea: native scroll + top shadow + overlay scrollbar thumb drag
     await page.goto(`${baseUrl}?canvas=1&stage=scroll-area&scene=Playground&g.theme=light`, {

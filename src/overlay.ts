@@ -98,12 +98,16 @@ function getShadowRoot(node: Node | null): ShadowRoot | null {
   return root && root.nodeType === 11 && "host" in root ? (root as ShadowRoot) : null;
 }
 
-function collectClosedHosts(node: Node | null, hosts: Set<Element>): void {
+function collectClosedHosts(node: Node | null, hosts: Element[] | null): Element[] | null {
   let shadow = getShadowRoot(node);
   while (shadow) {
-    if (shadow.mode === "closed") hosts.add(shadow.host);
+    if (shadow.mode === "closed") {
+      if (!hosts) hosts = [];
+      if (!hosts.includes(shadow.host)) hosts.push(shadow.host);
+    }
     shadow = getShadowRoot(shadow.host);
   }
+  return hosts;
 }
 
 function resolveDefaultHost(anchor: HTMLElement | null): Element | ShadowRoot {
@@ -375,14 +379,12 @@ class OverlayImpl implements Overlay {
       }
 
       if (opts.closeOnOutsideClick ?? true) {
-        const closedHosts = new Set<Element>();
-        collectClosedHosts(surface, closedHosts);
-        collectClosedHosts(elementAnchor, closedHosts);
+        const closedHosts = collectClosedHosts(elementAnchor, collectClosedHosts(surface, null));
 
         const isInside = (path: EventTarget[]) =>
           path.includes(surface) || (elementAnchor !== null && path.includes(elementAnchor));
 
-        if (closedHosts.size === 0) {
+        if (!closedHosts) {
           openScope.use(
             listen(
               doc,
@@ -400,8 +402,8 @@ class OverlayImpl implements Overlay {
             insideEvent = e;
           };
           const hitsClosed = (path: EventTarget[]) => {
-            for (const h of closedHosts) {
-              if (path.includes(h)) return true;
+            for (let i = 0; i < closedHosts.length; i++) {
+              if (path.includes(closedHosts[i])) return true;
             }
             return false;
           };

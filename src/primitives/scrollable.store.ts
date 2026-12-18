@@ -232,7 +232,7 @@ class ScrollableImpl implements Scrollable {
 
   setPosition(pos: Partial<ScrollPosition>, opts?: { smooth?: boolean; reuseAnimation?: boolean }): void {
     if (!opts?.smooth || this.duration_ <= 0) {
-      this.stop_();
+      if (this.anim_) this.stop_();
       const cur = this.state$.peek();
       this.state$.set(
         clampPosition(
@@ -292,11 +292,14 @@ class ScrollableImpl implements Scrollable {
   }
 
   scrollBy(delta: Partial<ScrollPosition>, opts?: { smooth?: boolean }): void {
-    const base = this.anim_ ? { scrollLeft: this.anim_.toLeft_, scrollTop: this.anim_.toTop_ } : this.state$.peek();
+    const anim = this.anim_;
+    const cur = anim ? null : this.state$.peek();
+    const baseLeft = anim ? anim.toLeft_ : (cur as ScrollState).scrollLeft;
+    const baseTop = anim ? anim.toTop_ : (cur as ScrollState).scrollTop;
     this.setPosition(
       {
-        scrollLeft: delta.scrollLeft !== undefined ? base.scrollLeft + delta.scrollLeft : undefined,
-        scrollTop: delta.scrollTop !== undefined ? base.scrollTop + delta.scrollTop : undefined,
+        scrollLeft: delta.scrollLeft !== undefined ? baseLeft + delta.scrollLeft : undefined,
+        scrollTop: delta.scrollTop !== undefined ? baseTop + delta.scrollTop : undefined,
       },
       opts,
     );

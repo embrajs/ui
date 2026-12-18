@@ -45,18 +45,20 @@ export interface TemplatePool<TData, TInit = void> extends IDisposable {
   transact(fn: () => void): void;
 }
 
-interface PoolEntry<TData> {
-  readonly id_: string;
-  readonly item_: PooledTemplate<TData>;
+interface PoolEntry<TData> extends TemplatePoolHandle<TData> {
+  reused: boolean;
+  connected: boolean;
+  readonly dispose_: () => void;
+  index_: number;
+  pending_: boolean;
 }
 
 class TemplatePoolImpl<TData, TInit = void> implements TemplatePool<TData, TInit> {
   readonly create_: (templateId: string, init: TInit) => PooledTemplate<TData>;
   readonly max_: number;
-  readonly idle_ = new Map<string, PoolEntry<TData>[]>();
-  readonly active_ = new Set<PoolEntry<TData>>();
-  readonly handles_ = new Map<TemplatePoolHandle<TData>, PoolEntry<TData>>();
-  readonly pending_ = new Set<PoolEntry<TData>>();
+  readonly idle_: Record<string, PoolEntry<TData>[]> = Object.create(null);
+  readonly active_: PoolEntry<TData>[] = [];
+  readonly pending_: PoolEntry<TData>[] = [];
   inTx_ = false;
   disposed_ = false;
 
@@ -66,13 +68,13 @@ class TemplatePoolImpl<TData, TInit = void> implements TemplatePool<TData, TInit
   }
 
   get activeCount(): number {
-    return this.active_.size;
+    return this.active_.length;
   }
 
   get idleCount(): number {
     let total = 0;
-    for (const bucket of this.idle_.values()) {
-      total += bucket.length;
+    for (const id in this.idle_) {
+      total += this.idle_[id].length;
     }
     return total;
   }
@@ -81,50 +83,58 @@ class TemplatePoolImpl<TData, TInit = void> implements TemplatePool<TData, TInit
     if (__DEV__ && this.disposed_) {
       throw new ReferenceError("TemplatePool: cannot acquire after dispose()");
     }
-    const bucket = this.idle_.get(templateId);
+    const bucket = this.idle_[templateId];
     let entry = bucket?.pop();
-    let reused = false;
-    let connected = false;
 
     if (entry) {
-      reused = true;
-      connected = this.pending_.delete(entry);
+      entry.reused = true;
+      entry.connected = entry.pending_;
+      entry.pending_ = false;
     } else {
-      entry = { id_: templateId, item_: this.create_(templateId, init as TInit) };
+      const item = this.create_(templateId, init as TInit);
+      entry = {
+        templateId,
+        el: item.el,
+        data: item.data,
+        reused: false,
+        connected: false,
+        dispose_: item.dispose,
+        index_: -1,
+        pending_: false,
+      };
     }
 
-    this.active_.add(entry);
-    const handle: TemplatePoolHandle<TData> = {
-      templateId,
-      el: entry.item_.el,
-      data: entry.item_.data,
-      reused,
-      connected,
-    };
-    this.handles_.set(handle, entry);
-    return handle;
+    entry.index_ = this.active_.length;
+    this.active_.push(entry);
+    return entry;
   }
 
   release(handle: TemplatePoolHandle<TData>): void {
-    const entry = this.handles_.get(handle);
-    if (!entry) {
+    const entry = handle as PoolEntry<TData>;
+    const idx = entry.index_;
+    if (idx < 0 || this.active_[idx] !== entry) {
       if (__DEV__) {
         throw new Error("TemplatePool: handle is not active");
       }
       return;
     }
-    this.handles_.delete(handle);
-    this.active_.delete(entry);
+    const last = this.active_.pop() as PoolEntry<TData>;
+    if (idx < this.active_.length) {
+      this.active_[idx] = last;
+      last.index_ = idx;
+    }
+    entry.index_ = -1;
 
     if (this.inTx_) {
-      this.pending_.add(entry);
+      entry.pending_ = true;
+      this.pending_.push(entry);
       this.pushIdle_(entry);
       return;
     }
 
-    entry.item_.el.remove();
-    if ((this.idle_.get(entry.id_)?.length ?? 0) >= this.max_) {
-      entry.item_.dispose();
+    entry.el.remove();
+    if ((this.idle_[entry.templateId]?.length ?? 0) >= this.max_) {
+      entry.dispose_();
     } else {
       this.pushIdle_(entry);
     }
@@ -139,10 +149,14 @@ class TemplatePoolImpl<TData, TInit = void> implements TemplatePool<TData, TInit
       fn();
     } finally {
       this.inTx_ = false;
-      for (const entry of this.pending_) {
-        entry.item_.el.remove();
+      for (let i = 0; i < this.pending_.length; i++) {
+        const entry = this.pending_[i];
+        if (entry.pending_) {
+          entry.pending_ = false;
+          entry.el.remove();
+        }
       }
-      this.pending_.clear();
+      this.pending_.length = 0;
       this.trimIdle_();
     }
   }
@@ -150,39 +164,43 @@ class TemplatePoolImpl<TData, TInit = void> implements TemplatePool<TData, TInit
   dispose(): void {
     if (this.disposed_) return;
     this.disposed_ = true;
-    for (const entry of this.active_) {
-      entry.item_.el.remove();
-      entry.item_.dispose();
+    for (let i = 0; i < this.active_.length; i++) {
+      const entry = this.active_[i];
+      entry.index_ = -1;
+      entry.el.remove();
+      entry.dispose_();
     }
-    this.active_.clear();
-    this.handles_.clear();
-    for (const bucket of this.idle_.values()) {
+    this.active_.length = 0;
+    for (const id in this.idle_) {
+      const bucket = this.idle_[id];
       for (let i = 0; i < bucket.length; i++) {
-        bucket[i].item_.el.remove();
-        bucket[i].item_.dispose();
+        bucket[i].el.remove();
+        bucket[i].dispose_();
       }
+      delete this.idle_[id];
     }
-    this.idle_.clear();
-    this.pending_.clear();
+    this.pending_.length = 0;
   }
 
   pushIdle_(entry: PoolEntry<TData>): void {
-    let bucket = this.idle_.get(entry.id_);
+    let bucket = this.idle_[entry.templateId];
     if (!bucket) {
       bucket = [];
-      this.idle_.set(entry.id_, bucket);
+      this.idle_[entry.templateId] = bucket;
     }
     bucket.push(entry);
   }
 
   trimIdle_(): void {
-    for (const bucket of this.idle_.values()) {
+    for (const id in this.idle_) {
+      const bucket = this.idle_[id];
       if (bucket.length > this.max_) {
-        const excess = bucket.splice(0, bucket.length - this.max_);
-        for (let i = 0; i < excess.length; i++) {
-          excess[i].item_.el.remove();
-          excess[i].item_.dispose();
+        const cut = bucket.length - this.max_;
+        for (let i = 0; i < cut; i++) {
+          bucket[i].el.remove();
+          bucket[i].dispose_();
         }
+        bucket.splice(0, cut);
       }
     }
   }

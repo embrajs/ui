@@ -1,5 +1,5 @@
-import { isView, type View, type ViewScope, viewScope } from "@embra/dom";
-import { derived, type Readable } from "@embra/reactivity";
+import { type View, type ViewScope, viewScope } from "@embra/dom";
+import { derived, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 import {
   type FlatTreeNode,
   type ScrollbarVisibility,
@@ -10,28 +10,38 @@ import {
   treeModel,
 } from "@embra/ui/primitives";
 import { boolStr, cx } from "./shared";
-import { type RevealAlign, VirtualList, type VirtualListKey, type VirtualScrollMode } from "./virtual-list.view";
+import {
+  type RevealAlign,
+  VirtualList,
+  type VirtualListKey,
+  type VirtualRowRenderer,
+  type VirtualScrollMode,
+} from "./virtual-list.view";
 
-/** Reactive row context passed to {@link VirtualTreeProps.renderNode}. */
+/** Reactive row context passed to {@link VirtualTree} row renderers. */
 export interface VirtualTreeRowContext<T> {
   readonly node$: Readable<FlatTreeNode<T>>;
   readonly index$: Readable<number>;
   readonly focused$: Readable<boolean>;
   readonly selected$: Readable<boolean>;
-  /** Toggle expand/collapse on the row's current node. */
+  /**
+   * Active ancestor depth (`0..node.depth - 1`) when this row lies inside {@link VirtualTree.activeScopeKey$},
+   * or `-1` otherwise. Lazy — zero runtime cost when unread.
+   */
+  readonly activeDepth$: Readable<number>;
+  /** Toggle expand/collapse on the row's current node (safe across template pool reuse). */
   readonly toggle: (recursive?: boolean) => void;
 }
 
+/** Renderer function constructing a reusable tree row template inside its long-lived {@link ViewScope}. */
+export type VirtualTreeRowRenderer<T> = (s: ViewScope, ctx: VirtualTreeRowContext<T>) => Node | View<Node>;
+
 /** Props for {@link VirtualTree}. */
-export interface VirtualTreeProps<T> {
+export type VirtualTreeProps<T> = {
   /** Reactive hierarchical items. */
   readonly items$: Readable<readonly TreeItem<T>[]>;
-  /** Fixed pixel height or per-node height estimator. */
+  /** Fixed pixel height (O(1) uniform path) or per-node height estimator. */
   readonly itemHeight: number | ((node: FlatTreeNode<T>, index: number) => number);
-  /** Render the interior content of a pooled tree row (twistie + indentation are handled automatically). */
-  readonly renderNode: (s: ViewScope, ctx: VirtualTreeRowContext<T>) => Node | View<Node>;
-  /** Indentation in pixels per depth level. Defaults to `16`. */
-  readonly indent?: number;
   /** Collapse newly discovered collapsible nodes by default. Defaults to `false`. */
   readonly collapseByDefault?: boolean;
   /** Optional reactive filter predicate (`visible` / `hidden` / `recurse` / boolean). */
@@ -39,50 +49,94 @@ export interface VirtualTreeProps<T> {
   /** Selection mode. Defaults to `"single"`. */
   readonly selectionMode?: "none" | "single" | "multiple";
   readonly overscan?: number;
+  readonly paddingTop?: number;
+  readonly paddingBottom?: number;
   readonly scrollMode?: VirtualScrollMode;
   readonly smoothScrollDuration?: number;
   readonly maxPhysicalHeight?: number;
+  readonly maxIdleTemplates?: number;
   readonly initialHeight?: number;
   readonly scrollbarVisibility?: ScrollbarVisibility;
   readonly scrollbarSize?: number;
+  readonly autoHideDelay?: number;
   readonly shadows?: boolean;
   readonly ariaLabel?: string;
   readonly className?: string;
+  /** Optional extra ARIA/data attributes merged onto each `[role="treeitem"]` wrapper. */
+  readonly getRowAttrs?: (
+    node: FlatTreeNode<T>,
+    index: number,
+    total: number,
+  ) => Readonly<Record<string, string | undefined>>;
   /** Callback when a node is activated (Enter or double-click). */
   readonly onActivate?: (node: FlatTreeNode<T>, event: Event) => void;
   /** Callback when a node's collapsed state changes via user interaction. */
   readonly onToggle?: (node: FlatTreeNode<T>, collapsed: boolean) => void;
-}
+  /** Optional keydown hook invoked before default tree navigation; return `true` to consume the event. */
+  readonly onKeyDown?: (event: KeyboardEvent, focusedNode: FlatTreeNode<T> | null) => boolean | undefined;
+} & (
+  | {
+      /** Row template renderer for single-template trees. */
+      readonly renderRow: VirtualTreeRowRenderer<T>;
+      readonly templates?: never;
+      readonly getTemplateId?: never;
+    }
+  | {
+      /** Multi-template renderer map keyed by `getTemplateId(node, index)` (e.g. heterogeneous sidebar trees). */
+      readonly templates: Readonly<Record<string, VirtualTreeRowRenderer<T>>>;
+      /** Resolve template ID per visible node when using `templates`. */
+      readonly getTemplateId: (node: FlatTreeNode<T>, index: number) => string;
+      /** Optional fallback renderer when `getTemplateId` returns an unmapped key. */
+      readonly renderRow?: VirtualTreeRowRenderer<T>;
+    }
+);
 
-/** Virtualized tree view and controller. */
+/** Headless virtualized tree view and controller. */
 export interface VirtualTree<T> extends View<HTMLDivElement> {
   readonly model: TreeModel<T>;
   readonly list: VirtualList;
   readonly focusedIndex$: Readable<number>;
+  readonly focusedKey$: Readable<TreeKey | null>;
   readonly selectedKeys$: Readable<ReadonlySet<VirtualListKey>>;
+  /**
+   * Key of the currently active container scope (the focused node itself when expanded with
+   * visible children, otherwise its `parentKey`), or `null` when unfocused / at root.
+   */
+  readonly activeScopeKey$: Readable<TreeKey | null>;
+  /**
+   * Lazy ancestor chain of the top visible row when scrolled past `0` (for sticky scroll headers).
+   * Zero runtime cost when unread.
+   */
+  readonly stickyNodes$: Readable<readonly FlatTreeNode<T>[]>;
   toggle(key: TreeKey, recursive?: boolean): boolean;
   expand(key: TreeKey, recursive?: boolean): boolean;
   collapse(key: TreeKey, recursive?: boolean): boolean;
   expandAll(): void;
   collapseAll(): void;
-  /** Expand all ancestors of `key` and scroll it into view. */
+  /** Move keyboard focus to `key` (`null` or hidden key clears focus). */
+  setFocusedKey(key: TreeKey | null): void;
+  /** Expand all ancestors of `key`, scroll it into view, and focus it. */
   reveal(key: TreeKey, align?: RevealAlign): boolean;
   setFilter(filter: TreeFilter<T> | null): void;
 }
+
+const EMPTY_NODES: readonly never[] = [];
 
 class VirtualTreeImpl<T> implements VirtualTree<T> {
   readonly el: HTMLDivElement;
   readonly model: TreeModel<T>;
   readonly list: VirtualList;
   readonly focusedIndex$: Readable<number>;
+  readonly focusedKey$: Owned<Writable<TreeKey | null>>;
   readonly selectedKeys$: Readable<ReadonlySet<VirtualListKey>>;
+  readonly activeScopeKey$: Owned<Readable<TreeKey | null>>;
+  readonly stickyNodes$: Owned<Readable<readonly FlatTreeNode<T>[]>>;
 
   readonly scope_ = viewScope();
   readonly onToggle_: ((node: FlatTreeNode<T>, collapsed: boolean) => void) | undefined;
 
   constructor(props: VirtualTreeProps<T>) {
     const s = this.scope_;
-    const indent = props.indent ?? 16;
     this.onToggle_ = props.onToggle;
 
     this.model = s.use(
@@ -105,127 +159,182 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
       );
     }
 
-    this.list = s.use(
-      VirtualList<FlatTreeNode<T>>({
-        items$: this.model.visibleNodes$,
-        itemHeight: props.itemHeight,
-        getKey: (node) => node.key,
-        selectionMode: props.selectionMode,
-        overscan: props.overscan,
-        scrollMode: props.scrollMode,
-        smoothScrollDuration: props.smoothScrollDuration,
-        maxPhysicalHeight: props.maxPhysicalHeight,
-        initialHeight: props.initialHeight,
-        scrollbarVisibility: props.scrollbarVisibility,
-        scrollbarSize: props.scrollbarSize,
-        shadows: props.shadows,
-        role: "tree",
-        rowRole: "treeitem",
-        ariaLabel: props.ariaLabel,
-        className: cx("embra-tree", props.className),
-        getRowAttrs: (node) => ({
-          "aria-level": String(node.depth + 1),
-          "aria-expanded": node.collapsible ? boolStr(!node.collapsed) : undefined,
-          "aria-setsize": String(node.visibleSiblingCount),
-          "aria-posinset": String(node.visibleChildIndex + 1),
-          "data-depth": String(node.depth),
-          "data-collapsible": boolStr(node.collapsible),
-          "data-collapsed": node.collapsible ? boolStr(node.collapsed) : undefined,
-        }),
-        onActivate: (node, _index, event) => {
-          props.onActivate?.(node, event);
-        },
-        onKeyDown: (e, focusedIdx) => {
-          const visible = this.model.visibleNodes$.peek();
-          if (focusedIdx < 0 || focusedIdx >= visible.length) return false;
-          const node = visible[focusedIdx];
+    this.focusedKey$ = s.use(writable<TreeKey | null>(null));
 
-          if (e.key === "ArrowRight") {
-            e.preventDefault();
-            if (node.collapsible && node.collapsed) {
-              this.toggleNode_(node, e.altKey);
-            } else if (focusedIdx + 1 < visible.length && visible[focusedIdx + 1].depth > node.depth) {
-              this.list.setFocusedIndex(focusedIdx + 1);
-              this.list.reveal(focusedIdx + 1, "auto");
-            }
-            return true;
-          }
+    this.activeScopeKey$ = s.use(
+      derived([this.focusedKey$, this.model.visibleNodes$], (key, nodes) => {
+        const node = key !== null ? this.model.getNode(key) : undefined;
+        if (!node) return null;
+        const idx = this.model.getIndex(node.key);
+        if (node.collapsible && !node.collapsed && idx + 1 < nodes.length && nodes[idx + 1].depth > node.depth) {
+          return node.key;
+        }
+        return node.parentKey;
+      }),
+    );
 
-          if (e.key === "ArrowLeft") {
-            e.preventDefault();
-            if (node.collapsible && !node.collapsed) {
-              this.toggleNode_(node, e.altKey);
-            } else if (node.parentKey !== null) {
-              const parentIdx = this.model.getIndex(node.parentKey);
-              this.list.setFocusedIndex(parentIdx);
-              this.list.reveal(parentIdx, "auto");
-            }
-            return true;
-          }
+    const wrap = (renderer: VirtualTreeRowRenderer<T>): VirtualRowRenderer<FlatTreeNode<T>> => {
+      return (rowScope, ctx) => {
+        const activeDepth$ = derived([ctx.item$, ctx.index$, this.activeScopeKey$], (node, idx, scopeKey) => {
+          const scope = scopeKey !== null ? this.model.getNode(scopeKey) : undefined;
+          return idx >= 0 && scope && this.model.isAncestor(scope.key, node.key) ? scope.depth : -1;
+        });
+        return renderer(rowScope, {
+          node$: ctx.item$,
+          index$: ctx.index$,
+          focused$: ctx.focused$,
+          selected$: ctx.selected$,
+          activeDepth$,
+          toggle: (recursive) => this.toggleNode_(ctx.item$.peek(), recursive),
+        });
+      };
+    };
 
-          if (e.key === "*") {
-            e.preventDefault();
-            this.model.expandSiblings(node.key);
-            return true;
-          }
+    let rendererProps:
+      | {
+          readonly templates: Readonly<Record<string, VirtualRowRenderer<FlatTreeNode<T>>>>;
+          readonly getTemplateId: (node: FlatTreeNode<T>, index: number) => string;
+          readonly renderRow?: VirtualRowRenderer<FlatTreeNode<T>>;
+        }
+      | { readonly renderRow: VirtualRowRenderer<FlatTreeNode<T>> };
+    if (props.templates) {
+      const wrapped: Record<string, VirtualRowRenderer<FlatTreeNode<T>>> = Object.create(null);
+      for (const id in props.templates) {
+        wrapped[id] = wrap(props.templates[id]);
+      }
+      rendererProps = {
+        templates: wrapped,
+        getTemplateId: props.getTemplateId,
+        renderRow: props.renderRow ? wrap(props.renderRow) : undefined,
+      };
+    } else {
+      rendererProps = { renderRow: wrap(props.renderRow) };
+    }
 
-          if (e.key === " " && node.collapsible) {
-            e.preventDefault();
-            this.toggleNode_(node, e.altKey);
-            return true;
-          }
+    try {
+      this.list = s.use(
+        VirtualList<FlatTreeNode<T>>({
+          items$: this.model.visibleNodes$,
+          itemHeight: props.itemHeight,
+          getKey: (node) => node.key,
+          selectionMode: props.selectionMode,
+          overscan: props.overscan,
+          paddingTop: props.paddingTop,
+          paddingBottom: props.paddingBottom,
+          scrollMode: props.scrollMode,
+          smoothScrollDuration: props.smoothScrollDuration,
+          maxPhysicalHeight: props.maxPhysicalHeight,
+          maxIdleTemplates: props.maxIdleTemplates,
+          initialHeight: props.initialHeight,
+          scrollbarVisibility: props.scrollbarVisibility,
+          scrollbarSize: props.scrollbarSize,
+          autoHideDelay: props.autoHideDelay,
+          shadows: props.shadows,
+          role: "tree",
+          rowRole: "treeitem",
+          ariaLabel: props.ariaLabel,
+          className: cx("embra-tree", props.className),
+          getRowAttrs: (node, index, total) => {
+            const base: Record<string, string | undefined> = {
+              "aria-level": String(node.depth + 1),
+              "aria-expanded": node.collapsible ? boolStr(!node.collapsed) : undefined,
+              "aria-setsize": String(node.visibleSiblingCount),
+              "aria-posinset": String(node.visibleChildIndex + 1),
+              "data-depth": String(node.depth),
+              "data-collapsible": boolStr(node.collapsible),
+              "data-collapsed": node.collapsible ? boolStr(node.collapsed) : undefined,
+            };
+            return props.getRowAttrs ? Object.assign(base, props.getRowAttrs(node, index, total)) : base;
+          },
+          onActivate: (node, _index, event) => {
+            props.onActivate?.(node, event);
+          },
+          onKeyDown: (e, focusedIdx) => {
+            const visible = this.model.visibleNodes$.peek();
+            const node = focusedIdx >= 0 && focusedIdx < visible.length ? visible[focusedIdx] : null;
+            if (props.onKeyDown?.(e, node)) return true;
+            if (!node) return false;
 
-          return false;
-        },
-        renderRow: (rowScope, ctx) => {
-          const twistie = rowScope.h("span", {
-            className: "embra-tree-twistie",
-            attrs: {
-              "aria-hidden": "true",
-              "data-embra-tree-twistie": "",
-              "data-collapsible": derived(ctx.item$, (n) => boolStr(n.collapsible)),
-              "data-collapsed": derived(ctx.item$, (n) => boolStr(n.collapsible && n.collapsed)),
-            },
-            style: {
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: "0",
-            },
-            on: {
-              click: (e) => {
-                const node = ctx.item$.peek();
-                if (!node.collapsible) return;
-                e.stopPropagation();
+            if (e.key === "ArrowRight") {
+              e.preventDefault();
+              if (node.collapsible && node.collapsed) {
                 this.toggleNode_(node, e.altKey);
-              },
-            },
-          });
+              } else if (focusedIdx + 1 < visible.length && visible[focusedIdx + 1].depth > node.depth) {
+                this.list.setFocusedIndex(focusedIdx + 1);
+                this.list.reveal(focusedIdx + 1, "auto");
+              }
+              return true;
+            }
 
-          const content = props.renderNode(rowScope, {
-            node$: ctx.item$,
-            index$: ctx.index$,
-            focused$: ctx.focused$,
-            selected$: ctx.selected$,
-            toggle: (recursive) => this.toggleNode_(ctx.item$.peek(), recursive),
-          });
+            if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              if (node.collapsible && !node.collapsed) {
+                this.toggleNode_(node, e.altKey);
+              } else if (node.parentKey !== null) {
+                const parentIdx = this.model.getIndex(node.parentKey);
+                this.list.setFocusedIndex(parentIdx);
+                this.list.reveal(parentIdx, "auto");
+              }
+              return true;
+            }
 
-          return rowScope.h(
-            "div",
-            {
-              className: "embra-tree-row-content",
-              attrs: { "data-embra-tree-row-content": "" },
-              style: {
-                display: "flex",
-                alignItems: "center",
-                height: "100%",
-                paddingInlineStart: derived(ctx.item$, (n) => `${n.depth * indent}px`),
-              },
-            },
-            twistie,
-            isView(content) ? rowScope.h(content) : content,
-          );
+            if (e.key === "*") {
+              e.preventDefault();
+              this.model.expandSiblings(node.key);
+              return true;
+            }
+
+            if (e.key === " " && node.collapsible) {
+              e.preventDefault();
+              this.toggleNode_(node, e.altKey);
+              return true;
+            }
+
+            return false;
+          },
+          ...rendererProps,
+        }),
+      );
+    } catch (err) {
+      this.dispose();
+      throw err;
+    }
+
+    // Track focusedKey$ from list focus changes
+    s.use(
+      this.list.focusedIndex$.subscribe(
+        (idx) => {
+          const nodes = this.model.visibleNodes$.peek();
+          this.focusedKey$.set(idx >= 0 && idx < nodes.length ? nodes[idx].key : null);
         },
+        { sync: true, immediate: false },
+      ),
+    );
+
+    // Reconcile focus after visibleNodes$ changes: stay on same key or converge onto nearest visible ancestor
+    s.use(
+      this.model.visibleNodes$.subscribe(
+        () => {
+          let cur = this.focusedKey$.peek();
+          let nextIdx = -1;
+          while (cur !== null) {
+            nextIdx = this.model.getIndex(cur);
+            if (nextIdx >= 0) break;
+            cur = this.model.getParentKey(cur);
+          }
+          this.focusedKey$.set(nextIdx >= 0 ? cur : null);
+          this.list.setFocusedIndex(nextIdx);
+        },
+        { sync: true, immediate: false },
+      ),
+    );
+
+    const topIdx$ = s.use(derived(this.list.scrollTop$, (st) => (st > 0 ? this.list.indexAt(st) : -1)));
+    this.stickyNodes$ = s.use(
+      derived([topIdx$, this.model.visibleNodes$], (idx, nodes) => {
+        if (idx < 0 || idx >= nodes.length) return EMPTY_NODES;
+        const ancestors = this.model.getAncestors(nodes[idx].key);
+        return ancestors.length > 0 ? ancestors : EMPTY_NODES;
       }),
     );
 
@@ -255,6 +364,10 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
     this.model.collapseAll();
   }
 
+  setFocusedKey(key: TreeKey | null): void {
+    this.list.setFocusedIndex(key === null ? -1 : this.model.getIndex(key));
+  }
+
   reveal(key: TreeKey, align?: RevealAlign): boolean {
     if (!this.model.reveal(key)) return false;
     const idx = this.model.getIndex(key);
@@ -279,11 +392,12 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
 }
 
 /**
- * Virtualized tree view composing {@link TreeModel} with {@link VirtualList}.
+ * Headless virtualized tree view composing {@link TreeModel} with {@link VirtualList}.
  *
  * Implements WAI-ARIA TreeView semantics (`role="tree"`, `role="treeitem"`, `aria-level`,
- * `aria-expanded`, `aria-posinset`, `aria-setsize`) and VS Code-style keyboard navigation
- * (`ArrowRight` expand/enter child, `ArrowLeft` collapse/jump parent, `*` expand siblings).
+ * `aria-expanded`, sibling `aria-posinset` / `aria-setsize`), VS Code-style keyboard navigation,
+ * key-based focus preservation across collapse/expand/filter, active scope tracking, and
+ * lazy sticky ancestor paths — without imposing any row layout or visual chrome.
  */
 export function VirtualTree<T>(props: VirtualTreeProps<T>): VirtualTree<T> {
   return new VirtualTreeImpl(props);

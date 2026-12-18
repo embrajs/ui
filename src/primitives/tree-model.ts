@@ -74,6 +74,10 @@ export interface TreeModel<T> extends IDisposable {
   reveal(key: TreeKey): boolean;
   /** Return the parent key of `key`, or `null` for root/unknown keys. */
   getParentKey(key: TreeKey): TreeKey | null;
+  /** Return whether `ancestorKey` is a strict ancestor of `key` in the tree. */
+  isAncestor(ancestorKey: TreeKey, key: TreeKey): boolean;
+  /** Return currently visible ancestors of `key` from root to parent. */
+  getAncestors(key: TreeKey): readonly FlatTreeNode<T>[];
   /** Return the current flat row index of `key`, or `-1` if not currently revealed. */
   getIndex(key: TreeKey): number;
   /** Return the flat projected node for `key` if currently revealed. */
@@ -88,7 +92,9 @@ interface InternalNode<T> {
   readonly children_: InternalNode<T>[];
   readonly collapsible_: boolean;
   collapsed_: boolean;
+  filterCollapsed_: boolean;
   visible_: boolean;
+  index_: number;
 }
 
 function resolveFilterResult(result: TreeFilterResult): "visible" | "hidden" | "recurse" {
@@ -102,9 +108,7 @@ class TreeModelImpl<T> implements TreeModel<T> {
 
   readonly scope_ = scope();
   readonly collapseByDefault_: boolean;
-  readonly collapsed_ = new Map<TreeKey, boolean>();
-  readonly nodes_ = new Map<TreeKey, InternalNode<T>>();
-  readonly indices_ = new Map<TreeKey, number>();
+  nodes_ = new Map<TreeKey, InternalNode<T>>();
   roots_: InternalNode<T>[] = [];
   filter_: TreeFilter<T> | null;
 
@@ -118,9 +122,9 @@ class TreeModelImpl<T> implements TreeModel<T> {
   }
 
   setItems(items: readonly TreeItem<T>[]): void {
-    const prevCollapsed = new Map(this.collapsed_);
-    this.collapsed_.clear();
-    this.nodes_.clear();
+    const prevNodes = this.nodes_;
+    const nextNodes = new Map<TreeKey, InternalNode<T>>();
+    this.nodes_ = nextNodes;
 
     const build = (list: readonly TreeItem<T>[], parent: InternalNode<T> | null, depth: number): InternalNode<T>[] => {
       const nodes: InternalNode<T>[] = [];
@@ -128,7 +132,8 @@ class TreeModelImpl<T> implements TreeModel<T> {
         const item = list[i];
         const hasChildren = Boolean(item.children && item.children.length > 0);
         const collapsible = item.collapsible ?? hasChildren;
-        const saved = prevCollapsed.get(item.key);
+        const prev = prevNodes.get(item.key);
+        const saved = prev?.collapsible_ ? prev.collapsed_ : undefined;
         const collapsed = collapsible ? (saved ?? item.collapsed ?? this.collapseByDefault_) : false;
 
         const node: InternalNode<T> = {
@@ -139,13 +144,12 @@ class TreeModelImpl<T> implements TreeModel<T> {
           children_: [],
           collapsible_: collapsible,
           collapsed_: collapsed,
+          filterCollapsed_: false,
           visible_: true,
+          index_: -1,
         };
 
-        if (collapsible) {
-          this.collapsed_.set(item.key, collapsed);
-        }
-        this.nodes_.set(item.key, node);
+        nextNodes.set(item.key, node);
         if (item.children && item.children.length > 0) {
           node.children_.push(...build(item.children, node, depth + 1));
         }
@@ -155,16 +159,19 @@ class TreeModelImpl<T> implements TreeModel<T> {
     };
 
     this.roots_ = build(items, null, 0);
-    this.update_();
+    this.applyFilter_();
+    this.flatten_();
   }
 
   setFilter(filter: TreeFilter<T> | null): void {
     this.filter_ = filter;
-    this.update_();
+    this.applyFilter_();
+    this.flatten_();
   }
 
   isCollapsed(key: TreeKey): boolean {
-    return this.nodes_.get(key)?.collapsed_ ?? false;
+    const node = this.nodes_.get(key);
+    return node ? this.isNodeCollapsed_(node) : false;
   }
 
   setCollapsed(key: TreeKey, collapsed: boolean, recursive = false): boolean {
@@ -173,9 +180,7 @@ class TreeModelImpl<T> implements TreeModel<T> {
 
     let changed = false;
     const visit = (n: InternalNode<T>) => {
-      if (n.collapsible_ && n.collapsed_ !== collapsed) {
-        n.collapsed_ = collapsed;
-        this.collapsed_.set(n.key_, collapsed);
+      if (this.setNodeCollapsed_(n, collapsed)) {
         changed = true;
       }
       if (recursive) {
@@ -187,7 +192,7 @@ class TreeModelImpl<T> implements TreeModel<T> {
 
     visit(node);
     if (changed) {
-      this.update_();
+      this.flatten_();
     }
     return changed;
   }
@@ -195,7 +200,7 @@ class TreeModelImpl<T> implements TreeModel<T> {
   toggle(key: TreeKey, recursive = false): boolean {
     const node = this.nodes_.get(key);
     if (!node || !node.collapsible_) return false;
-    return this.setCollapsed(key, !node.collapsed_, recursive);
+    return this.setCollapsed(key, !this.isNodeCollapsed_(node), recursive);
   }
 
   expandAll(): void {
@@ -213,14 +218,12 @@ class TreeModelImpl<T> implements TreeModel<T> {
     let changed = false;
     for (let i = 0; i < siblings.length; i++) {
       const sibling = siblings[i];
-      if (sibling.visible_ && sibling.collapsible_ && sibling.collapsed_) {
-        sibling.collapsed_ = false;
-        this.collapsed_.set(sibling.key_, false);
+      if (sibling.visible_ && this.setNodeCollapsed_(sibling, false)) {
         changed = true;
       }
     }
     if (changed) {
-      this.update_();
+      this.flatten_();
     }
     return changed;
   }
@@ -231,15 +234,13 @@ class TreeModelImpl<T> implements TreeModel<T> {
     let changed = false;
     let cur = node.parent_;
     while (cur) {
-      if (cur.collapsible_ && cur.collapsed_) {
-        cur.collapsed_ = false;
-        this.collapsed_.set(cur.key_, false);
+      if (this.setNodeCollapsed_(cur, false)) {
         changed = true;
       }
       cur = cur.parent_;
     }
     if (changed) {
-      this.update_();
+      this.flatten_();
     }
     return true;
   }
@@ -248,48 +249,84 @@ class TreeModelImpl<T> implements TreeModel<T> {
     return this.nodes_.get(key)?.parent_?.key_ ?? null;
   }
 
+  isAncestor(ancestorKey: TreeKey, key: TreeKey): boolean {
+    let cur = this.nodes_.get(key)?.parent_ ?? null;
+    while (cur) {
+      if (cur.key_ === ancestorKey) return true;
+      cur = cur.parent_;
+    }
+    return false;
+  }
+
+  getAncestors(key: TreeKey): readonly FlatTreeNode<T>[] {
+    const ancestors: FlatTreeNode<T>[] = [];
+    const visible = this.visibleNodes$.peek();
+    let cur = this.nodes_.get(key)?.parent_ ?? null;
+    while (cur) {
+      if (cur.index_ >= 0) ancestors.push(visible[cur.index_]);
+      cur = cur.parent_;
+    }
+    ancestors.reverse();
+    return ancestors;
+  }
+
   getIndex(key: TreeKey): number {
-    return this.indices_.get(key) ?? -1;
+    return this.nodes_.get(key)?.index_ ?? -1;
   }
 
   getNode(key: TreeKey): FlatTreeNode<T> | undefined {
-    const idx = this.indices_.get(key);
-    return idx === undefined ? undefined : this.visibleNodes$.peek()[idx];
+    const idx = this.getIndex(key);
+    return idx < 0 ? undefined : this.visibleNodes$.peek()[idx];
   }
 
   dispose(): void {
     this.scope_.dispose();
   }
 
+  isNodeCollapsed_(node: InternalNode<T>): boolean {
+    if (!node.collapsible_) return false;
+    return this.filter_ ? node.filterCollapsed_ : node.collapsed_;
+  }
+
+  setNodeCollapsed_(node: InternalNode<T>, collapsed: boolean): boolean {
+    if (!node.collapsible_ || this.isNodeCollapsed_(node) === collapsed) return false;
+    if (this.filter_) {
+      node.filterCollapsed_ = collapsed;
+    } else {
+      node.collapsed_ = collapsed;
+    }
+    return true;
+  }
+
   setAll_(collapsed: boolean): void {
     let changed = false;
     for (const node of this.nodes_.values()) {
-      if (node.collapsible_ && node.collapsed_ !== collapsed) {
-        node.collapsed_ = collapsed;
-        this.collapsed_.set(node.key_, collapsed);
+      if (this.setNodeCollapsed_(node, collapsed)) {
         changed = true;
       }
     }
     if (changed) {
-      this.update_();
+      this.flatten_();
     }
   }
 
-  update_(): void {
+  applyFilter_(): void {
     const filter = this.filter_;
     const hideSubtree = (node: InternalNode<T>) => {
       node.visible_ = false;
+      node.filterCollapsed_ = false;
       for (let i = 0; i < node.children_.length; i++) {
         hideSubtree(node.children_[i]);
       }
     };
-    const applyFilter = (nodes: InternalNode<T>[]): boolean => {
+    const visit = (nodes: InternalNode<T>[]): boolean => {
       let anyVisible = false;
       for (let i = 0; i < nodes.length; i++) {
         const node = nodes[i];
+        node.filterCollapsed_ = false;
         if (!filter) {
           node.visible_ = true;
-          applyFilter(node.children_);
+          visit(node.children_);
           anyVisible = true;
         } else {
           const mode = resolveFilterResult(filter(node.data_, node.key_));
@@ -297,10 +334,10 @@ class TreeModelImpl<T> implements TreeModel<T> {
             hideSubtree(node);
           } else if (mode === "visible") {
             node.visible_ = true;
-            applyFilter(node.children_);
+            visit(node.children_);
             anyVisible = true;
           } else {
-            const childVisible = applyFilter(node.children_);
+            const childVisible = visit(node.children_);
             node.visible_ = childVisible;
             if (childVisible) anyVisible = true;
           }
@@ -309,12 +346,18 @@ class TreeModelImpl<T> implements TreeModel<T> {
       return anyVisible;
     };
 
-    applyFilter(this.roots_);
+    visit(this.roots_);
+  }
+
+  flatten_(): void {
+    const prev = this.visibleNodes$.peek();
+    for (let i = 0; i < prev.length; i++) {
+      const n = this.nodes_.get(prev[i].key);
+      if (n) n.index_ = -1;
+    }
 
     const flat: FlatTreeNode<T>[] = [];
-    this.indices_.clear();
-
-    const flatten = (nodes: InternalNode<T>[]) => {
+    const visit = (nodes: InternalNode<T>[]) => {
       let siblingCount = 0;
       for (let i = 0; i < nodes.length; i++) {
         if (nodes[i].visible_) siblingCount++;
@@ -324,25 +367,26 @@ class TreeModelImpl<T> implements TreeModel<T> {
       for (let i = 0; i < nodes.length; i++) {
         const node = nodes[i];
         if (!node.visible_) continue;
-        this.indices_.set(node.key_, flat.length);
+        const collapsed = this.isNodeCollapsed_(node);
+        node.index_ = flat.length;
         flat.push({
           key: node.key_,
           data: node.data_,
           depth: node.depth_,
           parentKey: node.parent_ ? node.parent_.key_ : null,
           collapsible: node.collapsible_,
-          collapsed: node.collapsed_,
+          collapsed,
           visibleChildIndex: visibleIdx++,
           visibleSiblingCount: siblingCount,
           hasChildren: node.children_.length > 0,
         });
-        if (!node.collapsed_ && node.children_.length > 0) {
-          flatten(node.children_);
+        if (!collapsed && node.children_.length > 0) {
+          visit(node.children_);
         }
       }
     };
 
-    flatten(this.roots_);
+    visit(this.roots_);
     this.visibleNodes$.set(flat);
   }
 }
