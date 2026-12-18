@@ -51,7 +51,8 @@ const _tri = safeTriangle(0, 0, { top: 10, left: 10, width: 50, height: 24 });
 const _inTri: boolean = _tri.contains(15, 15);
 
 const rm = rangeMap();
-rm.resetUniform(100, 24);
+rm.reset(100, 24);
+rm.reset(10, (i) => 20 + i);
 const _pos: number = rm.positionAt(10);
 
 const pool = templatePool<string>({

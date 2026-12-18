@@ -18,9 +18,9 @@ export interface TemplatePoolHandle<TData> {
 }
 
 /** Options for {@link templatePool}. */
-export interface TemplatePoolOptions<TData> {
+export interface TemplatePoolOptions<TData, TInit = void> {
   /** Factory creating a new template DOM subtree and associated data for `templateId`. */
-  readonly create: (templateId: string) => PooledTemplate<TData>;
+  readonly create: (templateId: string, init: TInit) => PooledTemplate<TData>;
   /** Maximum idle templates retained per `templateId`. Defaults to `16`. */
   readonly maxIdle?: number;
 }
@@ -29,13 +29,13 @@ export interface TemplatePoolOptions<TData> {
  * Transactional DOM template pool combining same-frame connected reuse (`transact`)
  * with bounded idle capacity (`maxIdle`) and deterministic disposal.
  */
-export interface TemplatePool<TData> extends IDisposable {
+export interface TemplatePool<TData, TInit = void> extends IDisposable {
   /** Number of currently checked-out templates. */
   readonly activeCount: number;
   /** Total number of idle templates cached across all template IDs. */
   readonly idleCount: number;
   /** Acquire a template for `templateId`, reusing an idle instance when available. */
-  acquire(templateId: string): TemplatePoolHandle<TData>;
+  acquire(templateId: string, ...args: TInit extends void ? [init?: TInit] : [init: TInit]): TemplatePoolHandle<TData>;
   /** Release a previously acquired handle back to the pool. */
   release(handle: TemplatePoolHandle<TData>): void;
   /**
@@ -50,8 +50,8 @@ interface PoolEntry<TData> {
   readonly item_: PooledTemplate<TData>;
 }
 
-class TemplatePoolImpl<TData> implements TemplatePool<TData> {
-  readonly create_: (templateId: string) => PooledTemplate<TData>;
+class TemplatePoolImpl<TData, TInit = void> implements TemplatePool<TData, TInit> {
+  readonly create_: (templateId: string, init: TInit) => PooledTemplate<TData>;
   readonly max_: number;
   readonly idle_ = new Map<string, PoolEntry<TData>[]>();
   readonly active_ = new Set<PoolEntry<TData>>();
@@ -60,7 +60,7 @@ class TemplatePoolImpl<TData> implements TemplatePool<TData> {
   inTx_ = false;
   disposed_ = false;
 
-  constructor(options: TemplatePoolOptions<TData>) {
+  constructor(options: TemplatePoolOptions<TData, TInit>) {
     this.create_ = options.create;
     this.max_ = options.maxIdle ?? 16;
   }
@@ -77,7 +77,7 @@ class TemplatePoolImpl<TData> implements TemplatePool<TData> {
     return total;
   }
 
-  acquire(templateId: string): TemplatePoolHandle<TData> {
+  acquire(templateId: string, init?: TInit): TemplatePoolHandle<TData> {
     if (__DEV__ && this.disposed_) {
       throw new ReferenceError("TemplatePool: cannot acquire after dispose()");
     }
@@ -90,7 +90,7 @@ class TemplatePoolImpl<TData> implements TemplatePool<TData> {
       reused = true;
       connected = this.pending_.delete(entry);
     } else {
-      entry = { id_: templateId, item_: this.create_(templateId) };
+      entry = { id_: templateId, item_: this.create_(templateId, init as TInit) };
     }
 
     this.active_.add(entry);
@@ -192,6 +192,8 @@ class TemplatePoolImpl<TData> implements TemplatePool<TData> {
  * Create a transactional DOM template pool combining same-frame connected reuse (`transact`)
  * with bounded idle capacity (`maxIdle`) and deterministic disposal.
  */
-export function templatePool<TData>(options: TemplatePoolOptions<TData>): TemplatePool<TData> {
+export function templatePool<TData, TInit = void>(
+  options: TemplatePoolOptions<TData, TInit>,
+): TemplatePool<TData, TInit> {
   return new TemplatePoolImpl(options);
 }

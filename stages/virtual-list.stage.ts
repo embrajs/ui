@@ -91,7 +91,7 @@ export default defineStage({
         count: ctrl.number(5000, { min: 0, max: 100_000, step: 500 }),
         itemHeight: ctrl.number(28, { min: 20, max: 60, step: 4 }),
         selectionMode: ctrl.select(["single", "multiple", "none"] as const, "single"),
-        scrollMode: ctrl.select(["auto", "native", "virtual"] as const, "auto"),
+        scrollMode: ctrl.select(["native", "virtual"] as const, "native"),
       },
       render: ({ count, itemHeight, selectionMode, scrollMode }) =>
         view((s) => {

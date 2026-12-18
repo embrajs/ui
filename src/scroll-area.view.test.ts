@@ -74,8 +74,16 @@ describe("ScrollArea", () => {
       expect(vBar.getAttribute("data-visible")).toBe("true");
       expect(hBar.getAttribute("data-visible")).toBe("true");
 
-      // Auto-hide after delay
-      vi.advanceTimersByTime(200);
+      // Subsequent scroll extends deadline via scrollReveal re-arm without churn
+      vi.advanceTimersByTime(100);
+      area.viewport.scrollTop = 120;
+      area.viewport.dispatchEvent(new Event("scroll"));
+      vi.advanceTimersByTime(100);
+      flush();
+      expect(vBar.getAttribute("data-visible")).toBe("true");
+
+      // Auto-hide after extended delay elapses
+      vi.advanceTimersByTime(100);
       flush();
       expect(vBar.getAttribute("data-visible")).toBe("false");
 

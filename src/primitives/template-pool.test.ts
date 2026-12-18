@@ -100,6 +100,14 @@ describe("TemplatePool", () => {
     pool.dispose();
     expect(() => pool.acquire("a")).toThrow(ReferenceError);
 
+    // Typed init parameter forwarded to create()
+    const initPool = templatePool<string, number>({
+      create: (id, idx) => ({ el: el("div"), data: `${id}:${idx}`, dispose: () => {} }),
+    });
+    const ih = initPool.acquire("row", 42);
+    expect(ih.data).toBe("row:42");
+    initPool.dispose();
+
     setDevMode(false);
     const prodPool = templatePool<null>({ create });
     const p = prodPool.acquire("a");

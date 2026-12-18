@@ -1,8 +1,7 @@
-import { type ScopeOne, scopeOne, timeout } from "@embra/disposable";
 import { type HChild, listen, trackSize, type View, viewScope } from "@embra/dom";
 import { batch, derived, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 import { Scrollbar, type ScrollbarVisibility } from "@embra/ui/primitives";
-import { boolAttr, cx, SCROLLBAR_VISIBILITY, scrollShadow } from "./shared";
+import { boolAttr, cx, SCROLLBAR_VISIBILITY, type ScrollReveal, scrollReveal, scrollShadow } from "./shared";
 
 /** Props for {@link ScrollArea}. */
 export interface ScrollAreaProps {
@@ -47,9 +46,7 @@ class ScrollAreaImpl implements ScrollArea {
   readonly height$_: Owned<Writable<number>>;
   readonly scrollWidth$_: Owned<Writable<number>>;
   readonly scrollHeight$_: Owned<Writable<number>>;
-  readonly scrolling$_: Owned<Writable<boolean>>;
-  readonly timer_: ScopeOne;
-  readonly delay_: number;
+  readonly reveal_: ScrollReveal;
 
   constructor(props: ScrollAreaProps, children: HChild[]) {
     const s = this.scope_;
@@ -57,7 +54,6 @@ class ScrollAreaImpl implements ScrollArea {
     const horizontalMode = props.horizontal ?? "hidden";
     const shadows = props.shadows ?? true;
     const scrollbarSize = props.scrollbarSize ?? 10;
-    this.delay_ = props.autoHideDelay ?? 800;
 
     this.width$_ = s.use(writable(0));
     this.height$_ = s.use(writable(0));
@@ -67,14 +63,13 @@ class ScrollAreaImpl implements ScrollArea {
     this.scrollLeft$ = s.use(writable(0));
 
     const hovered$ = s.use(writable(false));
-    this.scrolling$_ = s.use(writable(false));
-    this.timer_ = s.use(scopeOne());
+    this.reveal_ = scrollReveal(s, props.autoHideDelay ?? 800);
 
     const vNeeded$ = derived([this.height$_, this.scrollHeight$_], (h, sh) => verticalMode !== "hidden" && sh > h);
     const hNeeded$ = derived([this.width$_, this.scrollWidth$_], (w, sw) => horizontalMode !== "hidden" && sw > w);
     const vOpposite$ = derived(hNeeded$, (needed) => (needed ? scrollbarSize : 0));
     const hOpposite$ = derived(vNeeded$, (needed) => (needed ? scrollbarSize : 0));
-    const active$ = derived([hovered$, this.scrolling$_], (h, sc) => h || sc);
+    const active$ = derived([hovered$, this.reveal_.active$], (h, sc) => h || sc);
 
     const hasTopShadow$ = derived(this.scrollTop$, (top) => top > 0);
     const hasBottomShadow$ = derived(
@@ -129,7 +124,7 @@ class ScrollAreaImpl implements ScrollArea {
                   this.scrollTop$.set(top);
                   this.scrollLeft$.set(left);
                 });
-                this.revealBar_();
+                this.reveal_.pulse_();
                 props.onScroll?.({ scrollTop: top, scrollLeft: left });
               },
               { passive: true },
@@ -249,11 +244,6 @@ class ScrollAreaImpl implements ScrollArea {
 
   dispose(): void {
     this.scope_.dispose();
-  }
-
-  revealBar_(): void {
-    this.scrolling$_.set(true);
-    this.timer_.use(timeout(() => this.scrolling$_.set(false), this.delay_));
   }
 }
 

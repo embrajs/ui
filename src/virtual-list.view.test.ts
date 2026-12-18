@@ -71,6 +71,13 @@ describe("VirtualList", () => {
       list.viewport.scrollTop = 300; // row 10 at top
       list.viewport.dispatchEvent(new Event("scroll"));
       flush();
+      // Small scroll staying inside the same rendered window does zero row churn
+      list.viewport.scrollTop = 304;
+      list.viewport.dispatchEvent(new Event("scroll"));
+      flush();
+      list.viewport.scrollTop = 300;
+      list.viewport.dispatchEvent(new Event("scroll"));
+      flush();
 
       expect(list.scrollTop$.value).toBe(300);
       expect(createdTemplates.length).toBeLessThanOrEqual(11);
@@ -191,11 +198,29 @@ describe("VirtualList", () => {
       });
       vBar.dispatchEvent(makePointerEvent("pointerdown", { button: 0, clientY: 200 }));
 
-      // Shrinking items clamps focusedIndex
-      list.setFocusedIndex(500);
-      items$.set([{ id: "a", label: "Only" }]);
+      // Shrinking items clamps focusedIndex AND anchorIndex (subsequent Shift+Click stays in bounds)
+      list.el.dispatchEvent(new KeyboardEvent("keydown", { key: "End", cancelable: true }));
+      expect(list.focusedIndex$.peek()).toBe(999);
+      items$.set([
+        { id: "a", label: "Only A" },
+        { id: "b", label: "Only B" },
+      ]);
       flush();
-      expect(list.focusedIndex$.peek()).toBe(0);
+      expect(list.focusedIndex$.peek()).toBe(1);
+      const rowA = list.el.querySelector('[data-index="0"]') as HTMLElement;
+      rowA.dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey: true }));
+      flush();
+      expect([...list.selectedKeys$.peek()]).toEqual(["a", "b"]);
+
+      // Prepending preserves existing keyed DOM nodes instead of shifting content across wrappers
+      const rowABefore = list.el.querySelector('[data-index="0"]') as HTMLElement;
+      items$.set([
+        { id: "pre", label: "Prepended" },
+        { id: "a", label: "Only A" },
+        { id: "b", label: "Only B" },
+      ]);
+      flush();
+      expect(list.el.querySelector('[data-index="1"]')).toBe(rowABefore);
 
       // Empty items
       items$.set([]);
@@ -254,6 +279,12 @@ describe("VirtualList", () => {
     const lastRow = list.el.querySelector('[data-index="999999"]') as HTMLElement;
     expect(lastRow).not.toBeNull();
     expect(lastRow.textContent).toBe("999999");
+
+    // Shrinking below maxPhysicalHeight cleanly switches back from virtual layer to native flow
+    items$.set([0, 1, 2]);
+    flush();
+    expect(list.compressed$.value).toBe(false);
+    expect(list.el.querySelectorAll("[data-embra-list-row]").length).toBe(3);
 
     unmount();
     items$.dispose();
@@ -366,16 +397,46 @@ describe("VirtualList", () => {
     rafSpy.mockRestore();
     cafSpy.mockRestore();
 
+    // Emptying a virtual-mode list clears canvas cleanly (start === end === 0)
+    const savedItems = items$.peek();
+    items$.set([]);
+    flush();
+    expect(list.el.querySelectorAll("[data-embra-list-row]").length).toBe(0);
+    items$.set(savedItems);
+    flush();
+
     unmount();
 
-    // Missing renderer throws cleanly
+    // Missing template renderer throws cleanly
     expect(() =>
       VirtualList({
         items$,
         itemHeight: 20,
         initialHeight: 100,
+        templates: {},
+        getTemplateId: () => "missing",
       }),
     ).toThrow(/no renderer found/);
+
+    // Duplicate visible keys throw in __DEV__
+    const dupItems$ = writable<RowItem[]>([
+      { id: "dup", label: "A" },
+      { id: "dup", label: "B" },
+    ]);
+    expect(() =>
+      VirtualList({
+        items$: dupItems$,
+        itemHeight: 20,
+        initialHeight: 100,
+        getKey: (it) => it.id,
+        renderRow: (s, { item$ }) =>
+          s.h(
+            "div",
+            derived(item$, (i) => i.label),
+          ),
+      }),
+    ).toThrow(/duplicate key/);
+    dupItems$.dispose();
 
     // Throwing renderer cleans up rowScope without leaking
     const leakReport = trackLeaks(() => {
@@ -412,9 +473,35 @@ describe("VirtualList", () => {
     const nativeWheel = new WheelEvent("wheel", { deltaY: 10, bubbles: true, cancelable: true });
     single.viewport.dispatchEvent(nativeWheel);
     expect(nativeWheel.defaultPrevented).toBe(false);
-    // Sync scroll event ignored while syncingNativeScroll
+    // Echoed native scroll event matching lastTop_ is ignored cleanly
+    single.scrollTo(20, false);
+    single.viewport.dispatchEvent(new Event("scroll"));
     single.scrollTo(0, false);
     uSingle();
+
+    // Synchronous spacer height update lets scrollTo immediately follow items$.set() before flush()
+    const growItems$ = writable<RowItem[]>([]);
+    const growList = VirtualList({
+      items$: growItems$,
+      itemHeight: 28,
+      initialHeight: 200,
+      renderRow: (s, { item$ }) =>
+        s.h(
+          "div",
+          derived(item$, (i) => i.label),
+        ),
+    });
+    const uGrow = mount(document.body, growList);
+    flush();
+    growItems$.set(Array.from({ length: 100 }, (_, i) => ({ id: `g-${i}`, label: `G ${i}` })));
+    const spacer = growList.viewport.querySelector("[data-embra-list-spacer]") as HTMLElement;
+    expect(spacer.style.height).toBe("2800px");
+    growList.scrollTo(1000, false);
+    expect(growList.viewport.scrollTop).toBe(1000);
+    // Repeated scrollTo within < 1px skips redundant DOM write
+    growList.scrollTo(1000, false);
+    uGrow();
+    growItems$.dispose();
 
     items$.dispose();
   });

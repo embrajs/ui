@@ -57,29 +57,33 @@ export function Scrollbar(props: ScrollbarProps): View<HTMLDivElement> {
     const hovered$ = s.use(writable(false));
     const dragging$ = s.use(writable(false));
 
-    const metrics$ = derived(
-      [props.visibleSize$, props.scrollSize$, props.scrollPosition$, opposite$],
-      (visibleSize, scrollSize, scrollPosition, oppositeSize) =>
+    const track$ = derived(
+      [props.visibleSize$, props.scrollSize$, opposite$],
+      (visibleSize, scrollSize, oppositeSize) =>
         computeScrollbarMetrics({
           visibleSize,
           scrollSize,
-          scrollPosition,
+          scrollPosition: 0,
           oppositeSize,
           minThumbSize: props.minThumbSize,
         }),
     );
 
-    const visible$ = derived([metrics$, visibility$, active$, hovered$, dragging$], (m, vis, active, hov, drag) => {
+    const thumbPos$ = derived([track$, props.scrollPosition$], (m, pos) =>
+      Math.round(Math.max(0, Math.min(pos, m.maxScroll)) * m.ratio),
+    );
+
+    const visible$ = derived([track$, visibility$, active$, hovered$, dragging$], (m, vis, active, hov, drag) => {
       if (!m.needed || vis === "hidden") return false;
       if (vis === "visible") return true;
       return active || hov || drag;
     });
 
-    const thumbStyleTransform$ = derived(metrics$, (m) =>
-      isVertical ? `translate3d(0, ${m.thumbPosition}px, 0)` : `translate3d(${m.thumbPosition}px, 0, 0)`,
+    const thumbStyleTransform$ = derived(thumbPos$, (pos) =>
+      isVertical ? `translate3d(0, ${pos}px, 0)` : `translate3d(${pos}px, 0, 0)`,
     );
-    const thumbMainSize$ = derived(metrics$, (m) => `${m.thumbSize}px`);
-    const trackMainSize$ = derived(metrics$, (m) => `${m.trackSize}px`);
+    const thumbMainSize$ = derived(track$, (m) => `${m.thumbSize}px`);
+    const trackMainSize$ = derived(track$, (m) => `${m.trackSize}px`);
 
     let dragStartCoord = 0;
     let dragStartScroll = 0;
@@ -111,7 +115,7 @@ export function Scrollbar(props: ScrollbarProps): View<HTMLDivElement> {
             },
             onMove(e) {
               const delta = (isVertical ? e.clientY : e.clientX) - dragStartCoord;
-              const next = scrollPositionFromThumbDelta(dragStartScroll, delta, metrics$.peek());
+              const next = scrollPositionFromThumbDelta(dragStartScroll, delta, track$.peek());
               props.onScrollTo(next, false);
             },
             onEnd() {
@@ -132,12 +136,12 @@ export function Scrollbar(props: ScrollbarProps): View<HTMLDivElement> {
           "aria-orientation": props.orientation,
           "aria-controls": props.controlsId,
           "aria-valuemin": "0",
-          "aria-valuemax": derived(metrics$, (m) => String(Math.round(m.maxScroll))),
+          "aria-valuemax": derived(track$, (m) => String(Math.round(m.maxScroll))),
           "aria-valuenow": derived(props.scrollPosition$, (p) => String(Math.round(p))),
-          "aria-hidden": derived(metrics$, (m) => (m.needed ? undefined : "true")),
+          "aria-hidden": derived(track$, (m) => (m.needed ? undefined : "true")),
           "data-embra-scrollbar": "",
           "data-orientation": props.orientation,
-          "data-needed": derived(metrics$, (m) => boolStr(m.needed)),
+          "data-needed": derived(track$, (m) => boolStr(m.needed)),
           "data-visible": boolAttr(visible$),
           "data-dragging": boolAttr(dragging$),
         },
@@ -151,7 +155,7 @@ export function Scrollbar(props: ScrollbarProps): View<HTMLDivElement> {
           height: isVertical ? trackMainSize$ : `${thickness}px`,
           userSelect: "none",
           touchAction: "none",
-          pointerEvents: derived(metrics$, (m) => (m.needed ? "auto" : "none")),
+          pointerEvents: derived(track$, (m) => (m.needed ? "auto" : "none")),
           opacity: derived(visible$, (v) => (v ? "1" : "0")),
         },
         on: {
@@ -159,7 +163,7 @@ export function Scrollbar(props: ScrollbarProps): View<HTMLDivElement> {
           pointerleave: () => hovered$.set(false),
           pointerdown: (e) => {
             if (e.button !== 0 || e.target === thumb) return;
-            const m = metrics$.peek();
+            const m = track$.peek();
             if (!m.needed) return;
             e.preventDefault();
             const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
@@ -167,7 +171,10 @@ export function Scrollbar(props: ScrollbarProps): View<HTMLDivElement> {
             const directJump = !pageJump || e.altKey || e.shiftKey;
             const next = directJump
               ? scrollPositionFromTrackOffset(offset, m)
-              : scrollPositionFromTrackPage(props.scrollPosition$.peek(), props.visibleSize$.peek(), offset, m);
+              : scrollPositionFromTrackPage(props.scrollPosition$.peek(), props.visibleSize$.peek(), offset, {
+                  ...m,
+                  thumbPosition: thumbPos$.peek(),
+                });
             props.onScrollTo(next, true);
           },
         },

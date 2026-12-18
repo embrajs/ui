@@ -1,3 +1,4 @@
+import { type Scope, scopeOne, timeout } from "@embra/disposable";
 import type { ViewScope } from "@embra/dom";
 import { derived, isReadable, type Readable, writable } from "@embra/reactivity";
 import type { Rect, ScrollbarVisibility, Size } from "@embra/ui/primitives";
@@ -68,6 +69,35 @@ export function getViewportRect(doc: Document): Rect {
     left: 0,
     width: win.innerWidth,
     height: win.innerHeight,
+  };
+}
+
+export interface ScrollReveal {
+  readonly active$: Readable<boolean>;
+  readonly pulse_: () => void;
+}
+
+export function scrollReveal(s: Scope, delay: number): ScrollReveal {
+  const active$ = s.use(writable(false));
+  const timer = s.use(scopeOne());
+  let hideAt = 0;
+  const check = () => {
+    const remaining = hideAt - Date.now();
+    if (remaining > 0) {
+      timer.use(timeout(check, remaining));
+    } else {
+      active$.set(false);
+    }
+  };
+  return {
+    active$,
+    pulse_: () => {
+      hideAt = Date.now() + delay;
+      if (!active$.peek()) {
+        active$.set(true);
+        timer.use(timeout(check, delay));
+      }
+    },
   };
 }
 

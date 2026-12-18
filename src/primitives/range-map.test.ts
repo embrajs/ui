@@ -21,7 +21,7 @@ describe("RangeMap", () => {
 
   it("supports O(1) uniform reset and queries", () => {
     const map = rangeMap(8);
-    map.resetUniform(100_000, 28);
+    map.reset(100_000, 28);
     expect(map.count).toBe(100_000);
     expect(map.totalSize).toBe(8 + 2_800_000);
     expect(map.positionAt(0)).toBe(8);
@@ -38,7 +38,23 @@ describe("RangeMap", () => {
     map.paddingTop = 0;
     expect(map.positionAt(0)).toBe(0);
 
-    map.resetUniform(0, 28);
+    map.reset(0, 28);
+    expect(map.count).toBe(0);
+    expect(map.totalSize).toBe(0);
+
+    // Variable reset (zero-copy single pass), geometric growth, buffer reuse, and shrink
+    map.reset(5, (i) => (i % 2 === 0 ? 20 : 40));
+    expect(map.count).toBe(5);
+    expect(map.totalSize).toBe(140);
+    expect(map.positionAt(3)).toBe(80);
+    map.reset(6, (i) => (i === 0 ? 10 : 20)); // grows buffer (2x)
+    expect(map.totalSize).toBe(110);
+    map.reset(5, (i) => (i === 0 ? 30 : 20)); // reuses buffer
+    expect(map.totalSize).toBe(110);
+    map.reset(300, (i) => (i % 2 === 0 ? 20 : 30)); // large allocation
+    map.reset(2, (i) => (i === 0 ? 15 : 25)); // shrinks oversized buffer (> 4x + 64)
+    expect(map.totalSize).toBe(40);
+    map.reset(0, () => 10); // empty function reset
     expect(map.count).toBe(0);
     expect(map.totalSize).toBe(0);
   });
@@ -80,7 +96,30 @@ describe("RangeMap", () => {
     expect(map.count).toBe(5);
     expect([0, 1, 2, 3, 4].map((i) => map.sizeAt(i))).toEqual([20, 15, 30, 30, 50]);
 
+    // Uniform splice stays O(1), single-item setSize, uniform -> variable promotion, and clearing splice
+    map.reset(1, 20);
+    expect(map.setSize(0, 20)).toBe(false);
+    expect(map.setSize(0, 30)).toBe(true);
+    expect(map.totalSize).toBe(30);
+    map.splice(1, 0, [30, 30]);
+    expect(map.count).toBe(3);
+    expect(map.totalSize).toBe(90);
+    expect(map.setSize(1, 50)).toBe(true);
+    expect(map.positionAt(2)).toBe(80);
+    // In-place same-length replace inside reused buffer (ins === cd)
+    map.splice(1, 1, [40]);
+    expect(map.positionAt(2)).toBe(70);
+    // Splice growing buffer via ensureBuf with prefix & suffix
+    map.splice(1, 0, [10, 20, 30, 40, 50, 60]);
+    expect(map.count).toBe(9);
+    expect(map.sizeAt(0)).toBe(30);
+    expect(map.sizeAt(8)).toBe(30);
+    map.splice(0, 9);
+    expect(map.count).toBe(0);
+    expect(map.totalSize).toBe(0);
+
     // Range edge cases
+    map.splice(0, 0, [20, 15, 30, 30, 50]);
     expect(map.range(50, 50)).toEqual({ start: 0, end: 0 });
     expect(map.range(1000, 1200)).toEqual({ start: 0, end: 0 });
     expect(map.range(-10, 25)).toEqual({ start: 0, end: 2 });

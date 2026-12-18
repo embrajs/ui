@@ -51,6 +51,7 @@ async function runDevSuite(browser: Browser, baseUrl: string): Promise<void> {
     assert.equal(await millionList.getAttribute("data-compressed"), "true");
 
     // Verify only visible + overscan DOM rows are rendered (not 1,000,000!)
+    await page.locator("[data-embra-list-row]").first().waitFor({ state: "visible" });
     const initialDomRows = await page.locator("[data-embra-list-row]").count();
     assert(initialDomRows > 5 && initialDomRows < 35, `Expected ~20 pooled DOM rows, got ${initialDomRows}`);
 
@@ -230,6 +231,7 @@ async function runProdSuite(browser: Browser, baseUrl: string): Promise<void> {
       waitUntil: "domcontentloaded",
     });
     await page.locator("[data-embra-list]").waitFor({ state: "visible" });
+    await page.locator("[data-embra-list-row]").first().waitFor({ state: "visible" });
     const unstyled = await page.evaluate(() => ({
       styles: document.querySelectorAll("style").length,
       links: document.querySelectorAll('link[rel="stylesheet"]').length,
