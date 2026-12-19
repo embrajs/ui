@@ -197,8 +197,8 @@
           <ul>
             <li>
               Defined in
-              <a href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L480"
-                >src/overlay.ts:480</a
+              <a href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L500"
+                >src/overlay.ts:500</a
               >
             </li>
           </ul>
@@ -379,7 +379,7 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L40"
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L40"
                       >src/overlay.ts:40</a
                     >
                   </li>
@@ -413,8 +413,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L64"
-                      >src/overlay.ts:64</a
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L70"
+                      >src/overlay.ts:70</a
                     >
                   </li>
                 </ul>
@@ -447,8 +447,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L66"
-                      >src/overlay.ts:66</a
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L72"
+                      >src/overlay.ts:72</a
                     >
                   </li>
                 </ul>
@@ -482,7 +482,7 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L50"
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L50"
                       >src/overlay.ts:50</a
                     >
                   </li>
@@ -517,7 +517,7 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L52"
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L52"
                       >src/overlay.ts:52</a
                     >
                   </li>
@@ -545,8 +545,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L484"
-                      >src/overlay.ts:484</a
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L504"
+                      >src/overlay.ts:504</a
                     >
                   </li>
                 </ul>
@@ -581,7 +581,7 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L46"
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L46"
                       >src/overlay.ts:46</a
                     >
                   </li>
@@ -604,8 +604,12 @@
               </div>
               <div class="tsd-comment tsd-typography">
                 <p>
-                  Host element or ShadowRoot receiving the Top Layer node. Defaults to the anchor's ShadowRoot or
-                  <code>document.body</code>.
+                  Host element or ShadowRoot receiving the Top Layer node. For element anchors, defaults to the nearest
+                  ancestor carrying <code>[data-theme]</code> or <code>[data-density]</code>
+                  (so Top Layer overlays inherit subtree theme/density tokens), then the anchor's
+                  <code>ShadowRoot</code>, or
+                  <code>document.body</code>. Virtual <code>Rect</code> anchors default to <code>document.body</code>;
+                  pass <code>host</code> explicitly inside Shadow DOM or themed subtrees.
                 </p>
               </div>
               <aside class="tsd-sources">
@@ -619,8 +623,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L58"
-                      >src/overlay.ts:58</a
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L64"
+                      >src/overlay.ts:64</a
                     >
                   </li>
                 </ul>
@@ -653,8 +657,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L60"
-                      >src/overlay.ts:60</a
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L66"
+                      >src/overlay.ts:66</a
                     >
                   </li>
                 </ul>
@@ -689,7 +693,7 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L42"
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L42"
                       >src/overlay.ts:42</a
                     >
                   </li>
@@ -719,8 +723,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L488"
-                      >src/overlay.ts:488</a
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L508"
+                      >src/overlay.ts:508</a
                     >
                   </li>
                 </ul>
@@ -755,7 +759,7 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L44"
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L44"
                       >src/overlay.ts:44</a
                     >
                   </li>
@@ -791,8 +795,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L68"
-                      >src/overlay.ts:68</a
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L74"
+                      >src/overlay.ts:74</a
                     >
                   </li>
                 </ul>
@@ -835,8 +839,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L72"
-                      >src/overlay.ts:72</a
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L78"
+                      >src/overlay.ts:78</a
                     >
                   </li>
                 </ul>
@@ -869,7 +873,7 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L56"
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L56"
                       >src/overlay.ts:56</a
                     >
                   </li>
@@ -901,8 +905,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L62"
-                      >src/overlay.ts:62</a
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L68"
+                      >src/overlay.ts:68</a
                     >
                   </li>
                 </ul>
@@ -937,7 +941,7 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L48"
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L48"
                       >src/overlay.ts:48</a
                     >
                   </li>
@@ -978,7 +982,7 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L38"
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L38"
                       >src/overlay.ts:38</a
                     >
                   </li>
@@ -1009,8 +1013,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L486"
-                      >src/overlay.ts:486</a
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L506"
+                      >src/overlay.ts:506</a
                     >
                   </li>
                 </ul>
@@ -1043,7 +1047,7 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L54"
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L54"
                       >src/overlay.ts:54</a
                     >
                   </li>
@@ -1069,8 +1073,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/ui/blob/d0aba190073563894f4fe6e2472f6383e51829c1/src/overlay.ts#L482"
-                      >src/overlay.ts:482</a
+                      href="https://github.com/embrajs/ui/blob/4c274f897dc10f12e4a2b85c34bf823ea6099d83/src/overlay.ts#L502"
+                      >src/overlay.ts:502</a
                     >
                   </li>
                 </ul>

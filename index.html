@@ -98,9 +98,9 @@
               workbench layouts, and floating layers that stay smooth across huge datasets and complex workspaces.
             </li>
             <li>
-              <strong>Headless by default</strong>: Ships only functional geometry and semantic state attributes so any
-              CSS setup can style components freely, with an optional stylesheet when you want ready-made light and dark
-              themes.
+              <strong>Headless by default, coherent system on opt-in</strong>: Ships only functional geometry and
+              semantic state attributes in JS, paired with an optional mechanical base layer and a complete CSS visual
+              system with native HTML controls.
             </li>
             <li>
               <strong>Native platform mechanics first</strong>: Relies on real browser scrolling, Top Layer positioning,
@@ -128,7 +128,7 @@
             <thead>
               <tr>
                 <th>Entry Point</th>
-                <th>Exports</th>
+                <th>Exports / Contents</th>
                 <th>Role</th>
               </tr>
             </thead>
@@ -154,12 +154,25 @@
                 <td>Low-level data structures, layout math, and accessibility utilities</td>
               </tr>
               <tr>
+                <td><code>@embra/ui/base.css</code></td>
+                <td>
+                  Mechanical base in <code>@layer embra-ui</code>: <code>[popover]</code>/<code>&lt;dialog&gt;</code> UA
+                  resets, <code>[hidden]</code> guard, WebKit scrollbar hiding, overridable <code>z-index</code> &amp;
+                  thumb inset, theme-inheriting 4-side Tooltip arrow geometry
+                </td>
+                <td>
+                  Zero-aesthetic mechanical layer for custom design systems &amp; Shadow DOM (Sass:
+                  <code>@embra/ui/base</code>)
+                </td>
+              </tr>
+              <tr>
                 <td><code>@embra/ui/styles.css</code></td>
                 <td>
-                  Optional light/dark visual skin (<code>:root</code> + <code>:root[data-theme=&quot;dark&quot;]</code>
-                  <code>--embra-*</code> tokens and <code>.embra-*</code> classes)
+                  Complete visual system in <code>@layer embra-ui</code>: inlined <code>base.css</code>, closed
+                  <code>--embra-*</code> <code>light-dark()</code> tokens, frameless engine styles, and 9 native HTML
+                  semantic controls
                 </td>
-                <td>Opt-in stylesheet; never imported by JS</td>
+                <td>Single-import stylesheet; never imported by JS (Sass: <code>@embra/ui/styles</code>)</td>
               </tr>
             </tbody>
           </table>
@@ -341,27 +354,177 @@
             </tbody>
           </table>
           <h2 id="styling-" class="tsd-anchor-link">
-            Styling (<code>@embra/ui/styles.css</code>)<a
-              href="#styling-"
-              aria-label="Permalink"
-              class="tsd-anchor-icon"
+            Styling (<code>@layer embra-ui</code>)<a href="#styling-" aria-label="Permalink" class="tsd-anchor-icon"
               ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
             >
           </h2>
           <p>
-            All components work without importing CSS. To opt into the default visual skin (Radix Pure Gray 12-Step +
-            <code>#fb4a1b</code> Ember accent):
+            All engines work without importing CSS. Both opt-in stylesheets wrap every rule inside
+            <code>@layer embra-ui</code> so unlayered consumer CSS overrides them cleanly regardless of import order or
+            selector specificity.
           </p>
+          <h3 id="vs" class="tsd-anchor-link">
+            <code>styles.css</code> vs. <code>base.css</code
+            ><a href="#vs" aria-label="Permalink" class="tsd-anchor-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
+            >
+          </h3>
           <pre
-          ><code class="ts"><span class="hl-3">import</span><span class="hl-1"> </span><span class="hl-2">&quot;@embra/ui/styles.css&quot;</span><span class="hl-1">;</span>
+          ><code class="ts"><span class="hl-9">// Complete visual system (Radix Pure Gray 12-Step + #fb4a1b Ember accent + 9 native HTML controls)</span><br/><span class="hl-3">import</span><span class="hl-1"> </span><span class="hl-2">&quot;@embra/ui/styles.css&quot;</span><span class="hl-1">;</span><br/><br/><span class="hl-9">// Or mechanical base only (zero aesthetic opinion: popover/dialog UA resets, [hidden] guard,</span><br/><span class="hl-9">// WebKit scrollbar hiding, overridable z-index/thumb inset, theme-inheriting Tooltip arrow geometry)</span><br/><span class="hl-3">import</span><span class="hl-1"> </span><span class="hl-2">&quot;@embra/ui/base.css&quot;</span><span class="hl-1">;</span>
 </code><button type="button">Copy</button></pre>
 
           <p>
-            Switch to dark mode via <code>&lt;html data-theme=&quot;dark&quot;&gt;</code>, or override any
-            <code>--embra-*</code> custom property on <code>:root</code> or a scoped wrapper. When bringing your own CSS
-            or utility framework, skip <code>styles.css</code> and style <code>.embra-*</code> classes or semantic
-            <code>data-*</code> attributes directly.
+            Structural engines (<code>VirtualList</code>, <code>VirtualTree</code>, <code>ScrollArea</code>,
+            <code>SplitView</code>, <code>Resizable</code>) are <strong>frameless</strong> in
+            <code>styles.css</code> (no outer card borders/radii or forced row padding) — wrap them in
+            <code>.embra-panel</code> explicitly whenever card chrome is desired.
           </p>
+          <h3 id="native-html-semantic-controls-" class="tsd-anchor-link">
+            Native HTML Semantic Controls (<code>@embra/ui/styles.css</code>)<a
+              href="#native-html-semantic-controls-"
+              aria-label="Permalink"
+              class="tsd-anchor-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
+            >
+          </h3>
+          <p>
+            Everyday controls stay pure native HTML styled with a single <code>.embra-*</code> class plus orthogonal
+            <code>data-variant</code>, <code>data-size</code>, and <code>data-tone</code> attributes (zero JS wrapper
+            overhead):
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Control</th>
+                <th>Element(s)</th>
+                <th>Variants (<code>data-variant</code>)</th>
+                <th>Sizes (<code>data-size</code>)</th>
+                <th>Tones (<code>data-tone</code>)</th>
+                <th>Extras</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Button</strong></td>
+                <td><code>&lt;button&gt;</code>, <code>&lt;a&gt;</code></td>
+                <td><code>outline</code>, <code>solid</code>, <code>soft</code>, <code>ghost</code></td>
+                <td><code>sm</code>, <code>md</code>, <code>lg</code></td>
+                <td><code>neutral</code>, <code>accent</code>, <code>danger</code></td>
+                <td><code>data-icon</code> for square icon buttons</td>
+              </tr>
+              <tr>
+                <td><strong>Input</strong></td>
+                <td><code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code>, <code>&lt;label&gt;</code> wrapper</td>
+                <td>—</td>
+                <td><code>sm</code>, <code>md</code>, <code>lg</code></td>
+                <td><code>danger</code> / <code>aria-invalid</code></td>
+                <td><code>&lt;label class=&quot;embra-input&quot;&gt;</code> wraps leading/trailing icons</td>
+              </tr>
+              <tr>
+                <td><strong>Select</strong></td>
+                <td><code>&lt;select&gt;</code></td>
+                <td>—</td>
+                <td><code>sm</code>, <code>md</code>, <code>lg</code></td>
+                <td>—</td>
+                <td>Progressively enhanced for <code>appearance: base-select</code></td>
+              </tr>
+              <tr>
+                <td><strong>Checkbox</strong></td>
+                <td><code>&lt;input type=&quot;checkbox&quot;&gt;</code></td>
+                <td>—</td>
+                <td><code>sm</code>, <code>md</code>, <code>lg</code></td>
+                <td><code>accent</code>, <code>neutral</code>, <code>danger</code></td>
+                <td>Supports <code>:indeterminate</code></td>
+              </tr>
+              <tr>
+                <td><strong>Switch</strong></td>
+                <td><code>&lt;input type=&quot;checkbox&quot; role=&quot;switch&quot;&gt;</code></td>
+                <td>—</td>
+                <td><code>sm</code>, <code>md</code>, <code>lg</code></td>
+                <td><code>accent</code>, <code>neutral</code>, <code>danger</code></td>
+                <td>Pure CSS <code>inline-grid</code> animated thumb</td>
+              </tr>
+              <tr>
+                <td><strong>Radio</strong></td>
+                <td><code>&lt;input type=&quot;radio&quot;&gt;</code></td>
+                <td>—</td>
+                <td><code>sm</code>, <code>md</code>, <code>lg</code></td>
+                <td><code>accent</code>, <code>neutral</code>, <code>danger</code></td>
+                <td>Native <code>name=&quot;...&quot;</code> grouping</td>
+              </tr>
+              <tr>
+                <td><strong>Badge</strong></td>
+                <td><code>&lt;span&gt;</code></td>
+                <td><code>soft</code>, <code>solid</code>, <code>outline</code></td>
+                <td><code>sm</code>, <code>md</code>, <code>lg</code></td>
+                <td><code>neutral</code>, <code>accent</code>, <code>danger</code></td>
+                <td>Pill status label</td>
+              </tr>
+              <tr>
+                <td><strong>Panel</strong></td>
+                <td><code>&lt;div&gt;</code>, <code>&lt;section&gt;</code></td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td>
+                  <code>data-elevated</code>, <code>data-padding=&quot;sm&quot; | &quot;md&quot; | &quot;lg&quot;</code>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Dialog</strong></td>
+                <td><code>&lt;dialog&gt;</code></td>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td>Native <code>showModal()</code>, <code>::backdrop</code> &amp; <code>@starting-style</code></td>
+              </tr>
+            </tbody>
+          </table>
+          <h3 id="sass-tailwind-v4-dark-mode-density" class="tsd-anchor-link">
+            Sass, Tailwind v4, Dark Mode &amp; Density<a
+              href="#sass-tailwind-v4-dark-mode-density"
+              aria-label="Permalink"
+              class="tsd-anchor-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
+            >
+          </h3>
+          <ul>
+            <li>
+              <p>
+                <strong>Sass (<code>@use</code>)</strong>: Extensionless
+                <code>@use &quot;@embra/ui/styles&quot;</code> or <code>@use &quot;@embra/ui/base&quot;</code> (or
+                <code>@use &quot;pkg:@embra/ui/styles&quot;</code> with Dart Sass <code>NodePackageImporter</code>)
+                resolves directly and keeps rules inside <code>@layer embra-ui</code>. If your SCSS also declares custom
+                <code>@layer</code> ordering, put it in a <code>_layers.scss</code> partial and
+                <code>@use &quot;layers&quot;;</code> first:
+              </p>
+              <pre
+              ><code class="scss"><span class="hl-9">// _layers.scss</span><br/><span class="hl-1">@layer </span><span class="hl-10">base</span><span class="hl-1">, </span><span class="hl-11">embra-ui</span><span class="hl-1">, components, utilities;</span>
+</code><button type="button">Copy</button></pre>
+
+              <pre
+              ><code class="scss"><span class="hl-9">// main.scss</span><br/><span class="hl-3">@use</span><span class="hl-1"> </span><span class="hl-2">&quot;layers&quot;</span><span class="hl-1">;</span><br/><span class="hl-3">@use</span><span class="hl-1"> </span><span class="hl-2">&quot;@embra/ui/styles&quot;</span><span class="hl-1">;</span>
+</code><button type="button">Copy</button></pre>
+            </li>
+            <li>
+              <p>
+                <strong>Tailwind CSS v4 / UnoCSS</strong>: Declare <code>@layer base, embra-ui, utilities;</code> before
+                <code>@import &quot;tailwindcss&quot;;</code> (so Tailwind's Preflight <code>base</code> does not
+                override <code>embra-ui</code>, while <code>utilities</code> still wins), or nest via
+                <code>@import &quot;@embra/ui/styles.css&quot; layer(components);</code>.
+              </p>
+            </li>
+            <li>
+              <p>
+                <strong>Dark mode, density &amp; subtree islands</strong>: Tokens use <code>light-dark()</code> on
+                <code>:root, :host</code> and follow system color scheme automatically. Set
+                <code>data-theme=&quot;light&quot; | &quot;dark&quot;</code> or
+                <code>data-density=&quot;compact&quot; | &quot;comfortable&quot;</code> on <code>&lt;html&gt;</code>, a
+                Shadow DOM host, or any nested container — Top Layer overlays anchored inside a themed subtree mount
+                inside it automatically so tokens cascade cleanly.
+              </p>
+            </li>
+          </ul>
           <h2 id="design-contracts" class="tsd-anchor-link">
             Design Contracts<a href="#design-contracts" aria-label="Permalink" class="tsd-anchor-icon"
               ><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a
@@ -491,6 +654,23 @@
                 </li>
                 <li>
                   <a href="#styling-"><span>Styling ()</span></a>
+                </li>
+                <li>
+                  <ul>
+                    <li>
+                      <a href="#vs"><span> vs. </span></a>
+                    </li>
+                    <li>
+                      <a href="#native-html-semantic-controls-"
+                        ><span>Native <wbr>HTML <wbr>Semantic <wbr>Controls ()</span></a
+                      >
+                    </li>
+                    <li>
+                      <a href="#sass-tailwind-v4-dark-mode-density"
+                        ><span>Sass, <wbr>Tailwind v4, <wbr>Dark <wbr>Mode &amp; <wbr>Density</span></a
+                      >
+                    </li>
+                  </ul>
                 </li>
                 <li>
                   <a href="#design-contracts"

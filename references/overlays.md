@@ -45,7 +45,7 @@ const triggerView = view((s) => {
 
 - **Virtual anchors (e.g. context menu at pointer)**: Pass a `Readable<Rect | null>` (auto-reactive) or `() => Rect | null` callback as `anchor` (`{ top, left, width: 0, height: 0 }`).
 - **Auto-repositioning**: Tracks surface size, element anchor size, window `resize`, and capturing `scroll` across light DOM and ancestor `ShadowRoot`s. Call `overlay.reposition()` only if an element anchor shifts via layout without scroll/resize.
-- **ShadowRoot hosting**: Defaults to `anchor`'s `ShadowRoot` when inside shadow DOM, or `document.body` otherwise. Override via `host`. Outside-click detection handles both open and closed shadow roots.
+- **Subtree & ShadowRoot hosting**: For element anchors, defaults to the nearest ancestor carrying `[data-theme]` or `[data-density]` (so Top Layer overlays inherit subtree theme/density tokens), then the anchor's `ShadowRoot`, or `document.body`. Virtual `Rect` anchors default to `document.body`; pass `host` explicitly inside Shadow DOM or themed subtrees. Outside-click detection handles both open and closed shadow roots.
 
 ### `Overlay` Surface Attributes & CSS Variables
 
@@ -53,6 +53,7 @@ While open, `overlay.el` (`.embra-overlay`) exposes:
 
 - Attributes: `popover="manual"`, `data-embra-overlay`, `data-state="open"`, `data-side` (`"top" | "bottom" | "left" | "right"`), `data-align` (`"start" | "center" | "end"`), `data-flipped` (`"true" | "false"`).
 - CSS custom properties: `--embra-overlay-max-width`, `--embra-overlay-max-height` (available viewport space on the resolved side, useful for scrollable popovers), and `--embra-arrow-offset` (distance from surface cross-axis start edge to anchor center).
+- Optional CSS (`@layer embra-ui`): `@embra/ui/base.css` (mechanical popover UA reset + overridable baseline `z-index`, zero aesthetic opinion) or `@embra/ui/styles.css` (full visual system). Applies to both `Overlay` and `Popover`.
 
 ## `Popover` (Trigger-Bound Controller)
 
@@ -103,7 +104,9 @@ const toolbar = view((s) => {
 
 - **Shorthand**: `Tooltip(el, "Save")` or `Tooltip(el, label$)` works directly for plain/reactive text; pass `content: (s) => MountTarget` for rich views.
 - **Interactive hover cards**: Set `interactive: true` to enable pointer events on the tooltip surface and a `safeTriangle` diagonal pointer corridor so moving diagonally from trigger into the card does not close it.
-- **DOM attributes**: Surface inherits all `Overlay` attributes + `.embra-tooltip`, with inner `data-embra-tooltip-body` and optional `data-embra-tooltip-arrow` (positioned via `--embra-arrow-offset` in `@embra/ui/styles.css`).
+- **DOM attributes**: Surface inherits all `Overlay` attributes + `.embra-tooltip`, with inner `data-embra-tooltip-body` and optional `data-embra-tooltip-arrow` (positioned via `--embra-arrow-offset`).
+- **Optional CSS (`@layer embra-ui`)**: `@embra/ui/base.css` (mechanical popover reset + theme-inheriting 4-side arrow geometry via `background: inherit; border: inherit;`) or `@embra/ui/styles.css` (full visual system).
+  - **Arrow geometry knobs (`base.css`)**: `--embra-tooltip-arrow-size` (`8px` default), `--embra-border-width` (`1px` default; set `0px` on borderless surfaces so the arrow sits flush), and `--embra-radius-sm` (`6px` default; controls the corner clamp inset when styling a custom `border-radius`).
 
 ## Positioning Primitives (`@embra/ui/primitives`)
 
