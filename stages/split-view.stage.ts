@@ -54,10 +54,18 @@ export default defineStage({
             { style: { display: "flex", gap: "8px", alignItems: "center" } },
             s.h(
               "button",
-              { type: "button", on: { click: () => outer.setPaneVisible(0, !outer.isPaneVisible(0)) } },
+              {
+                type: "button",
+                className: "embra-btn",
+                on: { click: () => outer.setPaneVisible(0, !outer.isPaneVisible(0)) },
+              },
               "Toggle Sidebar",
             ),
-            s.h("button", { type: "button", on: { click: () => outer.distribute() } }, "Distribute"),
+            s.h(
+              "button",
+              { type: "button", className: "embra-btn", on: { click: () => outer.distribute() } },
+              "Distribute",
+            ),
             s.h(
               "span",
               {
@@ -67,7 +75,7 @@ export default defineStage({
               derived(outer.sizes$, (sz) => sz.join(" / ")),
             ),
           ),
-          s.h("div", { style: { flex: "1", minHeight: "0" } }, outer.el),
+          s.h("div", { className: "embra-panel", style: { flex: "1", minHeight: "0", overflow: "hidden" } }, outer.el),
         );
       }),
 
@@ -89,7 +97,7 @@ export default defineStage({
               ],
             }),
           );
-          return s.h("div", { style: { height: "320px" } }, split.el);
+          return s.h("div", { className: "embra-panel", style: { height: "320px", overflow: "hidden" } }, split.el);
         }),
     },
   },

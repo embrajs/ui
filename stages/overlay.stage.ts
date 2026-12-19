@@ -20,8 +20,8 @@ export default defineStage({
             "button",
             {
               type: "button",
+              className: "embra-btn",
               attrs: { "data-popover-trigger": "" },
-              style: { padding: "6px 12px" },
             },
             "Toggle Popover",
           );
@@ -40,10 +40,15 @@ export default defineStage({
                   "div",
                   { style: { display: "flex", flexDirection: "column", gap: "8px", minWidth: "180px" } },
                   os.h("div", "Top Layer Popover"),
-                  os.h("input", { type: "text", placeholder: "Focusable input" }),
+                  os.h("input", { type: "text", className: "embra-input", placeholder: "Focusable input" }),
                   os.h(
                     "button",
-                    { type: "button", attrs: { "data-popover-close": "" }, on: { click: () => pop.close() } },
+                    {
+                      type: "button",
+                      className: "embra-btn",
+                      attrs: { "data-popover-close": "" },
+                      on: { click: () => pop.close() },
+                    },
                     "Close",
                   ),
                 ),

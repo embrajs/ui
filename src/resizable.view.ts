@@ -279,6 +279,10 @@ class ResizableImpl implements Resizable {
  *
  * DOM attributes: `data-embra-resizable` on root `el`, plus four edge `Sash` children carrying
  * `data-embra-sash` and corner handles (`data-embra-sash-corner`).
+ *
+ * Optional CSS (`@layer embra-ui`): `@embra/ui/base.css` (mechanical base) or
+ * `@embra/ui/styles.css` (sash highlight + tokens; pass `className: "embra-panel"` when you want
+ * outer card chrome).
  */
 export function Resizable(props: ResizableProps, ...children: HChild[]): Resizable {
   return new ResizableImpl(props, children);

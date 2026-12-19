@@ -245,6 +245,41 @@ async function runDevSuite(browser: Browser, baseUrl: string): Promise<void> {
     await page.mouse.move(cornerBox.x + cornerBox.width / 2 + 40, cornerBox.y + cornerBox.height / 2 + 30);
     await page.mouse.up();
     assert.equal(await readout.textContent(), "320×210");
+
+    // 9. Controls: native <dialog class="embra-dialog">, .embra-switch, and dark-island Top Layer inheritance
+    await page.goto(`${baseUrl}?canvas=1&stage=controls&scene=Overview&g.theme=light`, {
+      waitUntil: "domcontentloaded",
+    });
+    const demoSwitch = page.locator("[data-demo-switch]");
+    await demoSwitch.waitFor({ state: "visible" });
+    assert.equal(await demoSwitch.isChecked(), false);
+    await demoSwitch.click();
+    assert.equal(await demoSwitch.isChecked(), true);
+
+    await page.locator("[data-open-dialog]").click();
+    const demoDialog = page.locator("dialog[data-demo-dialog][open]");
+    await demoDialog.waitFor({ state: "visible" });
+    await page.keyboard.press("Escape");
+    await demoDialog.waitFor({ state: "hidden" });
+
+    await page.goto(`${baseUrl}?canvas=1&stage=controls&scene=SubtreeThemes&g.theme=light`, {
+      waitUntil: "domcontentloaded",
+    });
+    const darkTrigger = page.locator("[data-dark-island-trigger]");
+    await darkTrigger.waitFor({ state: "visible" });
+    await darkTrigger.click();
+    const darkPop = page.locator(".embra-overlay:popover-open");
+    await darkPop.waitFor({ state: "visible" });
+    const darkPopStyle = await darkPop.evaluate((el) => ({
+      inDarkIsland: Boolean(el.closest('[data-theme="dark"]')),
+      bg: getComputedStyle(el).backgroundColor,
+    }));
+    assert.equal(darkPopStyle.inDarkIsland, true, "Expected dark-island Popover mounted inside [data-theme=dark]");
+    assert.equal(
+      darkPopStyle.bg,
+      "rgb(36, 36, 36)",
+      `Expected dark surface-elevated (#242424), got ${darkPopStyle.bg}`,
+    );
   } finally {
     await context.close();
   }

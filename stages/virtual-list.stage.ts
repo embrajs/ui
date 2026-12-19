@@ -40,7 +40,7 @@ export default defineStage({
             renderRow: (rs, { item$ }) =>
               rs.h(
                 "div",
-                { style: { display: "flex", justifyContent: "space-between", width: "100%" } },
+                { style: { display: "flex", justifyContent: "space-between", width: "100%", padding: "0 10px" } },
                 rs.h(
                   "span",
                   derived(item$, (r) => r.name),
@@ -64,7 +64,7 @@ export default defineStage({
             renderRow: (rs, { item$ }) =>
               rs.h(
                 "div",
-                { style: { display: "flex", justifyContent: "space-between", width: "100%" } },
+                { style: { display: "flex", justifyContent: "space-between", width: "100%", padding: "0 10px" } },
                 rs.h(
                   "span",
                   derived(item$, (r) => (r.height > 28 ? `${r.name} (tall)` : r.name)),
@@ -81,8 +81,8 @@ export default defineStage({
         return s.h(
           "div",
           { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", height: "340px" } },
-          fixedList.el,
-          variableList.el,
+          s.h("div", { className: "embra-panel", style: { height: "100%", overflow: "hidden" } }, fixedList.el),
+          s.h("div", { className: "embra-panel", style: { height: "100%", overflow: "hidden" } }, variableList.el),
         );
       }),
 
@@ -107,7 +107,7 @@ export default defineStage({
               renderRow: (rs, { item$, index$ }) =>
                 rs.h(
                   "div",
-                  { style: { display: "flex", justifyContent: "space-between", width: "100%" } },
+                  { style: { display: "flex", justifyContent: "space-between", width: "100%", padding: "0 10px" } },
                   rs.h(
                     "span",
                     derived([item$, index$], (r, idx) => `#${idx + 1} ${r.name}`),
@@ -127,15 +127,27 @@ export default defineStage({
             s.h(
               "div",
               { style: { display: "flex", gap: "8px", alignItems: "center" } },
-              s.h("button", { type: "button", on: { click: () => list.reveal(0, "top") } }, "Top"),
               s.h(
                 "button",
-                { type: "button", on: { click: () => list.reveal(Math.floor(count.peek() / 2), "center") } },
+                { type: "button", className: "embra-btn", on: { click: () => list.reveal(0, "top") } },
+                "Top",
+              ),
+              s.h(
+                "button",
+                {
+                  type: "button",
+                  className: "embra-btn",
+                  on: { click: () => list.reveal(Math.floor(count.peek() / 2), "center") },
+                },
                 "Middle",
               ),
               s.h(
                 "button",
-                { type: "button", on: { click: () => list.reveal(Math.max(0, count.peek() - 1), "bottom") } },
+                {
+                  type: "button",
+                  className: "embra-btn",
+                  on: { click: () => list.reveal(Math.max(0, count.peek() - 1), "bottom") },
+                },
                 "End",
               ),
               s.h(
@@ -150,7 +162,7 @@ export default defineStage({
                 ),
               ),
             ),
-            s.h("div", { style: { flex: "1", minHeight: "0" } }, list.el),
+            s.h("div", { className: "embra-panel", style: { flex: "1", minHeight: "0", overflow: "hidden" } }, list.el),
           );
         }),
     },
@@ -170,7 +182,7 @@ export default defineStage({
             renderRow: (rs, { item$ }) =>
               rs.h(
                 "div",
-                { style: { display: "flex", justifyContent: "space-between", width: "100%" } },
+                { style: { display: "flex", justifyContent: "space-between", width: "100%", padding: "0 10px" } },
                 rs.h(
                   "span",
                   derived(item$, (i) => `Row #${i.toLocaleString()}`),
@@ -190,9 +202,21 @@ export default defineStage({
           s.h(
             "div",
             { style: { display: "flex", gap: "8px", alignItems: "center" } },
-            s.h("button", { type: "button", on: { click: () => list.reveal(0, "top") } }, "Top"),
-            s.h("button", { type: "button", on: { click: () => list.reveal(500_000, "center") } }, "Row 500k"),
-            s.h("button", { type: "button", on: { click: () => list.reveal(TOTAL - 1, "bottom") } }, "Row 999,999"),
+            s.h(
+              "button",
+              { type: "button", className: "embra-btn", on: { click: () => list.reveal(0, "top") } },
+              "Top",
+            ),
+            s.h(
+              "button",
+              { type: "button", className: "embra-btn", on: { click: () => list.reveal(500_000, "center") } },
+              "Row 500k",
+            ),
+            s.h(
+              "button",
+              { type: "button", className: "embra-btn", on: { click: () => list.reveal(TOTAL - 1, "bottom") } },
+              "Row 999,999",
+            ),
             s.h(
               "span",
               {
@@ -206,7 +230,7 @@ export default defineStage({
               ),
             ),
           ),
-          s.h("div", { style: { flex: "1", minHeight: "0" } }, list.el),
+          s.h("div", { className: "embra-panel", style: { flex: "1", minHeight: "0", overflow: "hidden" } }, list.el),
         );
       }),
   },

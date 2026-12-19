@@ -17,8 +17,8 @@ export default defineStage({
             "button",
             {
               type: "button",
+              className: "embra-btn",
               attrs: { "data-tip-trigger": side },
-              style: { padding: "6px 12px" },
               setup: (node, owner) => {
                 owner.use(Tooltip(node, { content: tip, side, group }));
               },
@@ -30,8 +30,8 @@ export default defineStage({
           "button",
           {
             type: "button",
+            className: "embra-btn",
             attrs: { "data-interactive-trigger": "" },
-            style: { padding: "6px 12px" },
             setup: (node, owner) => {
               owner.use(
                 Tooltip(node, {
@@ -48,7 +48,8 @@ export default defineStage({
                         "button",
                         {
                           type: "button",
-                          attrs: { "data-hover-action": "" },
+                          className: "embra-btn",
+                          attrs: { "data-size": "sm", "data-hover-action": "" },
                           on: { click: () => clicks$.update((n) => n + 1) },
                         },
                         "Action",
@@ -98,17 +99,8 @@ export default defineStage({
               "button",
               {
                 type: "button",
-                attrs: { "data-edge-trigger": id },
-                style: compact
-                  ? {
-                      width: "28px",
-                      height: "28px",
-                      padding: "0",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }
-                  : { padding: "4px 10px" },
+                className: "embra-btn",
+                attrs: { "data-edge-trigger": id, "data-icon": compact ? "" : null },
                 setup: (node, owner) => {
                   owner.use(Tooltip(node, { content: tip, side, group }));
                 },
@@ -192,7 +184,7 @@ export default defineStage({
             "button",
             {
               type: "button",
-              style: { padding: "8px 16px" },
+              className: "embra-btn",
               setup: (node, owner) => {
                 owner.use(
                   Tooltip(node, {

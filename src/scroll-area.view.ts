@@ -258,6 +258,9 @@ class ScrollAreaImpl implements ScrollArea {
  * DOM attributes: `data-embra-scroll-area`, `data-overflow-top`, `data-overflow-bottom`,
  * `data-overflow-left`, and `data-overflow-right` (`"true" | "false"`) on root `el` (usable for
  * custom edge shadows or fade masks), plus `data-embra-scroll-viewport` and `data-embra-scroll-content`.
+ *
+ * Optional CSS (`@layer embra-ui`): `@embra/ui/base.css` (WebKit scrollbar hiding + overridable
+ * thumb inset & stacking) or `@embra/ui/styles.css` (full visual system).
  */
 export function ScrollArea(props: ScrollAreaProps, ...children: HChild[]): ScrollArea {
   return new ScrollAreaImpl(props, children);

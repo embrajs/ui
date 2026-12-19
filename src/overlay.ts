@@ -54,7 +54,13 @@ export interface OverlayOptions {
   readonly trapFocus?: boolean;
   /** Restore focus to previously focused element when closed. Defaults to `false`. */
   readonly restoreFocus?: boolean;
-  /** Host element or ShadowRoot receiving the Top Layer node. Defaults to the anchor's ShadowRoot or `document.body`. */
+  /**
+   * Host element or ShadowRoot receiving the Top Layer node.
+   * For element anchors, defaults to the nearest ancestor carrying `[data-theme]` or `[data-density]`
+   * (so Top Layer overlays inherit subtree theme/density tokens), then the anchor's `ShadowRoot`, or
+   * `document.body`. Virtual `Rect` anchors default to `document.body`; pass `host` explicitly inside
+   * Shadow DOM or themed subtrees.
+   */
   readonly host?: Element | ShadowRoot;
   /** Optional `id` on the overlay surface element. */
   readonly id?: string;
@@ -118,9 +124,21 @@ function collectClosedHosts(node: Node | null, hosts: Element[] | null): Element
   return hosts;
 }
 
+function findThemeHost(anchor: HTMLElement): Element | null {
+  const doc = anchor.ownerDocument;
+  let cur = anchor.parentElement;
+  while (cur && cur !== doc.documentElement && cur !== doc.body) {
+    if (cur.hasAttribute("data-theme") || cur.hasAttribute("data-density")) {
+      return cur;
+    }
+    cur = cur.parentElement;
+  }
+  return null;
+}
+
 function resolveDefaultHost(anchor: HTMLElement | null): Element | ShadowRoot {
   if (!anchor) return document.body;
-  return getShadowRoot(anchor) ?? anchor.ownerDocument.body;
+  return findThemeHost(anchor) ?? getShadowRoot(anchor) ?? anchor.ownerDocument.body;
 }
 
 function resolveAnchorRect(anchor: HTMLElement | (() => Rect | null)): Rect | null {
@@ -294,7 +312,6 @@ class OverlayImpl implements Overlay {
           position: "fixed",
           inset: "auto",
           margin: "0",
-          zIndex: "9999",
           pointerEvents: opts.pointerEvents ?? "auto",
         },
       });
@@ -471,6 +488,9 @@ class OverlayImpl implements Overlay {
  * DOM attributes & CSS vars on the mounted surface (`el`): `data-embra-overlay`, `data-state="open"`,
  * `data-side`, `data-align`, `data-flipped`, `--embra-overlay-max-width`, `--embra-overlay-max-height`,
  * and `--embra-arrow-offset`.
+ *
+ * Optional CSS (`@layer embra-ui`): `@embra/ui/base.css` (mechanical popover UA reset + baseline
+ * `z-index`, zero aesthetic opinion) or `@embra/ui/styles.css` (full visual system).
  */
 export function Overlay(options: OverlayOptions): Overlay {
   return new OverlayImpl(options);
@@ -586,6 +606,9 @@ class PopoverImpl implements Popover {
 /**
  * Create a stateful trigger-bound popover controller wrapping {@link Overlay} with ARIA trigger wiring
  * (`aria-expanded`, `aria-controls`), default surface `role="dialog"`, and click toggle.
+ *
+ * Optional CSS (`@layer embra-ui`): `@embra/ui/base.css` (mechanical base) or
+ * `@embra/ui/styles.css` (full visual system).
  */
 export function Popover(options: PopoverOptions): Popover {
   return new PopoverImpl(options);

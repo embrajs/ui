@@ -688,6 +688,10 @@ class SplitViewImpl implements SplitView {
  * DOM attributes: `data-embra-split-view` and `data-orientation` (`"horizontal" | "vertical"`) on root `el`,
  * `data-embra-split-pane` and `data-visible` (`"true" | "false"`) on each pane wrapper, plus
  * interactive {@link Sash} dividers (`data-embra-sash`) between adjacent panes.
+ *
+ * Optional CSS (`@layer embra-ui`): `@embra/ui/base.css` (mechanical base) or
+ * `@embra/ui/styles.css` (frameless pane dividers & sash highlight; wrap in `.embra-panel` when
+ * you want outer card chrome).
  */
 export function SplitView(props: SplitViewProps): SplitView {
   return new SplitViewImpl(props);

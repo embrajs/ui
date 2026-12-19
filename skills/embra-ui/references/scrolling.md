@@ -35,7 +35,7 @@ const panel = view((s) =>
 
 - **Parent sizing**: `ScrollArea.el` uses `width: 100%; height: 100%`; give its parent a constrained size (or `flex: 1; min-height: 0`).
 - **Imperative API**: `scrollArea.scrollTo({ top?, left?, smooth? })`, `scrollArea.refresh()`, plus reactive `scrollArea.scrollTop$`, `scrollArea.scrollLeft$`, and `scrollArea.viewport`.
-- **WebKit scrollbar hiding**: Inline `scrollbar-width: none` covers modern browsers; import `@embra/ui/styles.css` (or add `.embra-scroll-viewport::-webkit-scrollbar { display: none; }`) if supporting legacy WebKit scrollbar hiding.
+- **Optional CSS (`@layer embra-ui`)**: `@embra/ui/base.css` (WebKit scrollbar hiding + overridable thumb inset & stacking) or `@embra/ui/styles.css` (full visual system).
 
 ### DOM Attributes & Custom Edge Shadows / Fade Masks
 
@@ -98,6 +98,7 @@ const vBar = Scrollbar({
 
 - **Interactions**: Pointer-capture thumb drag (`onDragStateChange`), track click page-jump (`pageJumpOnTrackClick`, default `true`), `Alt`/`Shift`+track click direct jump, optional `onWheel`.
 - **DOM & ARIA**: Track sets `role="scrollbar"`, `aria-orientation`, `aria-controls`, `aria-valuemin="0"`, `aria-valuemax`, `aria-valuenow`, `aria-hidden` (when not needed), `data-embra-scrollbar`, `data-orientation`, `data-needed`, `data-visible`, `data-dragging`. Thumb sets `data-embra-scrollbar-thumb`.
+- **Optional CSS (`@layer embra-ui`)**: `@embra/ui/base.css` (overridable thumb inset & stacking) or `@embra/ui/styles.css` (full visual system).
 
 ## `scrollable` Store & Pure Geometry (`@embra/ui/primitives`)
 

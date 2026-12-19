@@ -636,6 +636,34 @@ describe("Overlay & Popover", () => {
       expect(detached.body.contains(detachedOverlay.el)).toBe(true);
       detachedOverlay.dispose();
       detachedOpen$.dispose();
+
+      // Element anchor inside a local [data-theme] / [data-density] island mounts inside that island
+      // so Top Layer overlays inherit subtree CSS tokens without escaping to document.body
+      const themeIsland = el("div", { attrs: { "data-theme": "dark" } });
+      const themeBtn = el("button", "Themed Trigger");
+      themeIsland.append(themeBtn);
+      document.body.append(themeIsland);
+      mockRect(themeBtn, { top: 40, left: 40, width: 80, height: 28 });
+      const themePop = Popover({
+        trigger: themeBtn,
+        defaultOpen: true,
+        render: () => el("div", "Dark Island Popover"),
+      });
+      expect(themePop.overlay.el?.parentElement).toBe(themeIsland);
+      themePop.dispose();
+
+      const densityIsland = el("div", { attrs: { "data-density": "compact" } });
+      const densityBtn = el("button", "Compact Trigger");
+      densityIsland.append(densityBtn);
+      document.body.append(densityIsland);
+      mockRect(densityBtn, { top: 40, left: 40, width: 80, height: 28 });
+      const densityPop = Popover({
+        trigger: densityBtn,
+        defaultOpen: true,
+        render: () => el("div", "Compact Popover"),
+      });
+      expect(densityPop.overlay.el?.parentElement).toBe(densityIsland);
+      densityPop.dispose();
     });
 
     expect(report.total).toBe(0);

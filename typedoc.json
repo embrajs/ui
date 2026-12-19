@@ -8,6 +8,20 @@
   "excludeProtected": true,
   "favicon": "./assets/logo.svg",
   "hideGenerator": true,
+  "highlightLanguages": [
+    "bash",
+    "console",
+    "css",
+    "html",
+    "javascript",
+    "json",
+    "jsonc",
+    "json5",
+    "scss",
+    "yaml",
+    "tsx",
+    "typescript"
+  ],
   "includeVersion": true,
   "navigationLinks": {
     "Stages": "https://embrajs.github.io/ui/stages/"

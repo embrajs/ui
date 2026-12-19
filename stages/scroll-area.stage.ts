@@ -29,8 +29,8 @@ export default defineStage({
         return s.h(
           "div",
           { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", height: "260px" } },
-          s.h("div", { style: { border: "1px solid var(--embra-border, #d9d9d9)", height: "100%" } }, vertical.el),
-          s.h("div", { style: { border: "1px solid var(--embra-border, #d9d9d9)", height: "100%" } }, both.el),
+          s.h("div", { className: "embra-panel", style: { height: "100%", overflow: "hidden" } }, vertical.el),
+          s.h("div", { className: "embra-panel", style: { height: "100%", overflow: "hidden" } }, both.el),
         );
       }),
 
@@ -63,8 +63,24 @@ export default defineStage({
             s.h(
               "div",
               { style: { display: "flex", gap: "8px", alignItems: "center" } },
-              s.h("button", { type: "button", on: { click: () => area.scrollTo({ top: 0, left: 0 }) } }, "Top"),
-              s.h("button", { type: "button", on: { click: () => area.scrollTo({ top: 300, left: 120 }) } }, "Jump"),
+              s.h(
+                "button",
+                {
+                  type: "button",
+                  className: "embra-btn",
+                  on: { click: () => area.scrollTo({ top: 0, left: 0 }) },
+                },
+                "Top",
+              ),
+              s.h(
+                "button",
+                {
+                  type: "button",
+                  className: "embra-btn",
+                  on: { click: () => area.scrollTo({ top: 300, left: 120 }) },
+                },
+                "Jump",
+              ),
               s.h(
                 "span",
                 {
@@ -74,11 +90,7 @@ export default defineStage({
                 derived([area.scrollLeft$, area.scrollTop$], (l, t) => `${Math.round(l)}, ${Math.round(t)}`),
               ),
             ),
-            s.h(
-              "div",
-              { style: { flex: "1", minHeight: "0", border: "1px solid var(--embra-border, #d9d9d9)" } },
-              area.el,
-            ),
+            s.h("div", { className: "embra-panel", style: { flex: "1", minHeight: "0", overflow: "hidden" } }, area.el),
           );
         }),
     },

@@ -394,6 +394,11 @@ class TooltipImpl implements Tooltip {
  * `data-align`, `data-flipped`, `--embra-arrow-offset`, `--embra-overlay-max-width`,
  * `--embra-overlay-max-height`, plus inner `data-embra-tooltip-body` and optional
  * `data-embra-tooltip-arrow` elements.
+ *
+ * Optional CSS (`@layer embra-ui`): `@embra/ui/base.css` (mechanical popover reset + theme-inheriting
+ * 4-side arrow geometry via `background: inherit; border: inherit;`, tunable via
+ * `--embra-tooltip-arrow-size`, `--embra-border-width`, and `--embra-radius-sm`) or
+ * `@embra/ui/styles.css` (full visual system).
  */
 export function Tooltip(target: HTMLElement, input: TooltipContent | TooltipOptions): Tooltip {
   return new TooltipImpl(target, input);

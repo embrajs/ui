@@ -472,6 +472,10 @@ class VirtualTreeImpl<T> implements VirtualTree<T> {
  * `data-compressed`, `data-overflow-top`, and `data-overflow-bottom`. Each row wrapper sets
  * `data-depth`, `data-collapsible`, and `data-collapsed` (when collapsible) plus `VirtualList`'s
  * `data-index`, `data-focused`, `data-selected`, and `aria-selected`.
+ *
+ * Optional CSS (`@layer embra-ui`): `@embra/ui/base.css` (mechanical base) or
+ * `@embra/ui/styles.css` (frameless list/row states + optional `.embra-tree-twistie` helper;
+ * wrap in `.embra-panel` when you want outer card chrome).
  */
 export function VirtualTree<T>(props: VirtualTreeProps<T>): VirtualTree<T> {
   return new VirtualTreeImpl(props);

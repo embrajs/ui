@@ -56,7 +56,24 @@ await buildDts({
   },
 });
 
-await copyFile(join(root, "src/styles.css"), join(outdir, "styles.css"));
+const layerBodyPattern = /^[\s\S]*?@layer embra-ui\s*\{([\s\S]*)\}\s*$/;
+
+const baseCss = await readFile(join(root, "src/base.css"), "utf8");
+const baseMatch = baseCss.match(layerBodyPattern);
+assert(baseMatch, "src/base.css must wrap rules inside @layer embra-ui { ... }");
+await copyFile(join(root, "src/base.css"), join(outdir, "base.css"));
+
+const stylesCss = await readFile(join(root, "src/styles.css"), "utf8");
+assert(/@import\s+["']\.\/base\.css["'];/.test(stylesCss), 'src/styles.css must start with @import "./base.css";');
+const stylesMatch = stylesCss.match(layerBodyPattern);
+assert(stylesMatch, "src/styles.css must wrap rules inside @layer embra-ui { ... }");
+
+const header =
+  "/* @embra/ui complete optional visual system (Radix Pure Gray 12-Step + #fb4a1b Ember accent + macOS HIG density).\n" +
+  ' * Never imported by JS — opt in explicitly via `import "@embra/ui/styles.css"`. */\n\n';
+const baseBody = baseMatch[1].replace(/^\n+|\n+$/g, "");
+const stylesBody = stylesMatch[1].replace(/^\n+|\n+$/g, "");
+await writeFile(join(outdir, "styles.css"), `${header}@layer embra-ui {\n${baseBody}\n\n${stylesBody}\n}\n`, "utf8");
 
 for (const name of ["index", "primitives"] as const) {
   const prodBundle = await readFile(join(outdir, `${name}.mjs`), "utf8");

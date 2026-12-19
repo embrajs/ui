@@ -17,7 +17,7 @@ Foundational components and primitives for complex interfaces, built for AI agen
 ## Features
 
 - **Engineered for dense, high-scale interfaces**: Delivers desktop-grade virtualization, workbench layouts, and floating layers that stay smooth across huge datasets and complex workspaces.
-- **Headless by default**: Ships only functional geometry and semantic state attributes so any CSS setup can style components freely, with an optional stylesheet when you want ready-made light and dark themes.
+- **Headless by default, coherent system on opt-in**: Ships only functional geometry and semantic state attributes in JS, paired with an optional mechanical base layer and a complete CSS visual system with native HTML controls.
 - **Native platform mechanics first**: Relies on real browser scrolling, Top Layer positioning, Shadow DOM boundaries, and WAI-ARIA keyboard semantics rather than fighting the platform.
 - **Composable across two layers**: Drop in high-level views directly or import the lower-level data models, layout math, and focus primitives to build custom interactions.
 - **Deterministic lifecycle with zero idle cost**: Closed overlays allocate no DOM nodes or global listeners, and every view and controller tears down cleanly with its owning scope.
@@ -28,11 +28,12 @@ Foundational components and primitives for complex interfaces, built for AI agen
 npm add @embra/ui @embra/dom @embra/reactivity @embra/disposable
 ```
 
-| Entry Point            | Exports                                                                                                                                                                                                                                                           | Role                                                                |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `@embra/ui`            | `VirtualList`, `VirtualTree`, `ScrollArea`, `SplitView`, `Resizable`, `Overlay`, `Popover`, `Tooltip`, `HoverGroup`                                                                                                                                               | High-level headless views and controllers                           |
-| `@embra/ui/primitives` | `rangeMap`, `templatePool`, `treeModel`, `scrollable`, `Scrollbar`, `computeScrollbarMetrics`, `computeScrollCompression`, `Sash`, `layout1d`, `layout2d`, `safeTriangle`, `ariaLive`, `focusTrap`, `rovingFocus`, `getFocusableElements`, `getDeepActiveElement` | Low-level data structures, layout math, and accessibility utilities |
-| `@embra/ui/styles.css` | Optional light/dark visual skin (`:root` + `:root[data-theme="dark"]` `--embra-*` tokens and `.embra-*` classes)                                                                                                                                                  | Opt-in stylesheet; never imported by JS                             |
+| Entry Point            | Exports / Contents                                                                                                                                                                                                                                                | Role                                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `@embra/ui`            | `VirtualList`, `VirtualTree`, `ScrollArea`, `SplitView`, `Resizable`, `Overlay`, `Popover`, `Tooltip`, `HoverGroup`                                                                                                                                               | High-level headless views and controllers                                                       |
+| `@embra/ui/primitives` | `rangeMap`, `templatePool`, `treeModel`, `scrollable`, `Scrollbar`, `computeScrollbarMetrics`, `computeScrollCompression`, `Sash`, `layout1d`, `layout2d`, `safeTriangle`, `ariaLive`, `focusTrap`, `rovingFocus`, `getFocusableElements`, `getDeepActiveElement` | Low-level data structures, layout math, and accessibility utilities                             |
+| `@embra/ui/base.css`   | Mechanical base in `@layer embra-ui`: `[popover]`/`<dialog>` UA resets, `[hidden]` guard, WebKit scrollbar hiding, overridable `z-index` & thumb inset, theme-inheriting 4-side Tooltip arrow geometry                                                            | Zero-aesthetic mechanical layer for custom design systems & Shadow DOM (Sass: `@embra/ui/base`) |
+| `@embra/ui/styles.css` | Complete visual system in `@layer embra-ui`: inlined `base.css`, closed `--embra-*` `light-dark()` tokens, frameless engine styles, and 9 native HTML semantic controls                                                                                           | Single-import stylesheet; never imported by JS (Sass: `@embra/ui/styles`)                       |
 
 ### For AI Agents
 
@@ -185,15 +186,56 @@ const split = SplitView({
 | **Resize Handles** | `Sash`                                                                                                        | Divider handle with pointer capture, hover delay, keyboard, & corners    |
 | **Accessibility**  | `ariaLive`, `focusTrap`, `rovingFocus`, `getFocusableElements`, `getDeepActiveElement`                        | Dual-channel live announcements, modal focus trapping, roving focus      |
 
-## Styling (`@embra/ui/styles.css`)
+## Styling (`@layer embra-ui`)
 
-All components work without importing CSS. To opt into the default visual skin (Radix Pure Gray 12-Step + `#fb4a1b` Ember accent):
+All engines work without importing CSS. Both opt-in stylesheets wrap every rule inside `@layer embra-ui` so unlayered consumer CSS overrides them cleanly regardless of import order or selector specificity.
+
+### `styles.css` vs. `base.css`
 
 ```ts
+// Complete visual system (Radix Pure Gray 12-Step + #fb4a1b Ember accent + 9 native HTML controls)
 import "@embra/ui/styles.css";
+
+// Or mechanical base only (zero aesthetic opinion: popover/dialog UA resets, [hidden] guard,
+// WebKit scrollbar hiding, overridable z-index/thumb inset, theme-inheriting Tooltip arrow geometry)
+import "@embra/ui/base.css";
 ```
 
-Switch to dark mode via `<html data-theme="dark">`, or override any `--embra-*` custom property on `:root` or a scoped wrapper. When bringing your own CSS or utility framework, skip `styles.css` and style `.embra-*` classes or semantic `data-*` attributes directly.
+Structural engines (`VirtualList`, `VirtualTree`, `ScrollArea`, `SplitView`, `Resizable`) are **frameless** in `styles.css` (no outer card borders/radii or forced row padding) — wrap them in `.embra-panel` explicitly whenever card chrome is desired.
+
+### Native HTML Semantic Controls (`@embra/ui/styles.css`)
+
+Everyday controls stay pure native HTML styled with a single `.embra-*` class plus orthogonal `data-variant`, `data-size`, and `data-tone` attributes (zero JS wrapper overhead):
+
+| Control      | Element(s)                                 | Variants (`data-variant`)           | Sizes (`data-size`) | Tones (`data-tone`)           | Extras                                                     |
+| ------------ | ------------------------------------------ | ----------------------------------- | ------------------- | ----------------------------- | ---------------------------------------------------------- |
+| **Button**   | `<button>`, `<a>`                          | `outline`, `solid`, `soft`, `ghost` | `sm`, `md`, `lg`    | `neutral`, `accent`, `danger` | `data-icon` for square icon buttons                        |
+| **Input**    | `<input>`, `<textarea>`, `<label>` wrapper | —                                   | `sm`, `md`, `lg`    | `danger` / `aria-invalid`     | `<label class="embra-input">` wraps leading/trailing icons |
+| **Select**   | `<select>`                                 | —                                   | `sm`, `md`, `lg`    | —                             | Progressively enhanced for `appearance: base-select`       |
+| **Checkbox** | `<input type="checkbox">`                  | —                                   | `sm`, `md`, `lg`    | `accent`, `neutral`, `danger` | Supports `:indeterminate`                                  |
+| **Switch**   | `<input type="checkbox" role="switch">`    | —                                   | `sm`, `md`, `lg`    | `accent`, `neutral`, `danger` | Pure CSS `inline-grid` animated thumb                      |
+| **Radio**    | `<input type="radio">`                     | —                                   | `sm`, `md`, `lg`    | `accent`, `neutral`, `danger` | Native `name="..."` grouping                               |
+| **Badge**    | `<span>`                                   | `soft`, `solid`, `outline`          | `sm`, `md`, `lg`    | `neutral`, `accent`, `danger` | Pill status label                                          |
+| **Panel**    | `<div>`, `<section>`                       | —                                   | —                   | —                             | `data-elevated`, `data-padding="sm" \| "md" \| "lg"`       |
+| **Dialog**   | `<dialog>`                                 | —                                   | —                   | —                             | Native `showModal()`, `::backdrop` & `@starting-style`     |
+
+### Sass, Tailwind v4, Dark Mode & Density
+
+- **Sass (`@use`)**: Extensionless `@use "@embra/ui/styles"` or `@use "@embra/ui/base"` (or `@use "pkg:@embra/ui/styles"` with Dart Sass `NodePackageImporter`) resolves directly and keeps rules inside `@layer embra-ui`. If your SCSS also declares custom `@layer` ordering, put it in a `_layers.scss` partial and `@use "layers";` first:
+
+  ```scss
+  // _layers.scss
+  @layer base, embra-ui, components, utilities;
+  ```
+
+  ```scss
+  // main.scss
+  @use "layers";
+  @use "@embra/ui/styles";
+  ```
+
+- **Tailwind CSS v4 / UnoCSS**: Declare `@layer base, embra-ui, utilities;` before `@import "tailwindcss";` (so Tailwind's Preflight `base` does not override `embra-ui`, while `utilities` still wins), or nest via `@import "@embra/ui/styles.css" layer(components);`.
+- **Dark mode, density & subtree islands**: Tokens use `light-dark()` on `:root, :host` and follow system color scheme automatically. Set `data-theme="light" | "dark"` or `data-density="compact" | "comfortable"` on `<html>`, a Shadow DOM host, or any nested container — Top Layer overlays anchored inside a themed subtree mount inside it automatically so tokens cascade cleanly.
 
 ## Design Contracts
 

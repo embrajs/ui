@@ -61,7 +61,8 @@ const list = VirtualList({
 | Viewport / rows / spacer        | `data-embra-list-viewport`, `data-embra-list-rows`, `data-embra-list-spacer` (native mode)                                                                                                                                                                           |
 | Row wrapper (`.embra-list-row`) | `role` (default `"option"` for `"listbox"`, `"listitem"` otherwise), `data-embra-list-row`, `data-index`, `data-focused`, `data-selected`, `aria-selected` (unless `selectionMode === "none"`), `aria-posinset`, `aria-setsize`, plus any entries from `getRowAttrs` |
 
-- Keyboard: `ArrowUp`/`ArrowDown`, `Home`/`End`, `PageUp`/`PageDown` (with `Shift` range extend in `"multiple"`), `Enter` (`onActivate`), `Space` (toggle selection in `"multiple"`). Intercept via `onKeyDown(e, focusedIndex)` returning `true`.
+- **Keyboard**: `ArrowUp`/`ArrowDown`, `Home`/`End`, `PageUp`/`PageDown` (with `Shift` range extend in `"multiple"`), `Enter` (`onActivate`), `Space` (toggle selection in `"multiple"`). Intercept via `onKeyDown(e, focusedIndex)` returning `true`.
+- **Optional CSS (`@layer embra-ui`)**: `@embra/ui/base.css` (mechanical base) or `@embra/ui/styles.css` (frameless list/row states + full visual system; wrap in `.embra-panel` when outer card chrome is desired).
 
 ## `VirtualTree`
 
@@ -123,6 +124,7 @@ const tree = VirtualTree({
   - `tree.stickyNodes$` (`Readable<readonly FlatTreeNode<T>[]>`) yields the ancestor chain of the top visible row when `list.scrollTop$ > 0`.
 - **Keyboard**: `ArrowRight` (expand, `Alt` recursive, or move to first child), `ArrowLeft` (collapse, `Alt` recursive, or move to parent), `Space` (toggle), `*` (expand all siblings), `Enter` / double-click (`onActivate`).
 - **DOM & ARIA**: Root `el` adds `role="tree"` and `data-embra-tree` on top of `VirtualList`'s attributes (`data-overflow-top/bottom`, `data-compressed`). Each `[role="treeitem"]` wrapper sets `aria-level`, `aria-expanded` (collapsible), sibling `aria-posinset` / `aria-setsize`, `data-depth`, `data-collapsible`, and `data-collapsed`.
+- **Optional CSS (`@layer embra-ui`)**: `@embra/ui/base.css` (mechanical base) or `@embra/ui/styles.css` (frameless list/row states + optional `.embra-tree-twistie` helper; wrap in `.embra-panel` when outer card chrome is desired).
 
 ## Low-Level Primitives (`@embra/ui/primitives`)
 

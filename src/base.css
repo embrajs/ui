@@ -1,0 +1,139 @@
+/* @embra/ui mechanical base layer (zero visual opinion, safe for custom design systems & Shadow DOM).
+ * Never imported by JS — opt in via `import "@embra/ui/base.css"` (already included in `@embra/ui/styles.css`). */
+
+@layer embra-ui {
+  /* Strip browser UA defaults on native popover & dialog surfaces */
+  :where(.embra-overlay[popover]) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    overflow: visible;
+  }
+
+  :where(dialog.embra-dialog) {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+  }
+
+  /* Keep hidden elements hidden even when utility classes set display */
+  :where(
+    [data-embra-overlay],
+    [data-embra-list],
+    [data-embra-scroll-area],
+    [data-embra-split-view],
+    [data-embra-resizable],
+    [data-embra-scrollbar],
+    [data-embra-sash],
+    .embra-btn,
+    .embra-input,
+    .embra-select,
+    .embra-checkbox,
+    .embra-switch,
+    .embra-radio,
+    .embra-badge,
+    .embra-panel,
+    .embra-dialog
+  )[hidden]:not([hidden="until-found"]) {
+    /* biome-ignore lint/complexity/noImportantStyles: keep [hidden] effective even when higher layers set display */
+    display: none !important;
+  }
+
+  /* Suppress native WebKit scrollbars on ScrollArea / VirtualList viewports */
+  .embra-scroll-viewport::-webkit-scrollbar,
+  .embra-list-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Overridable baseline stacking & scrollbar thumb inset */
+  .embra-scrollbar {
+    z-index: 10;
+  }
+
+  .embra-scrollbar[data-orientation="vertical"] > .embra-scrollbar-thumb {
+    left: 2px;
+    right: 2px;
+  }
+
+  .embra-scrollbar[data-orientation="horizontal"] > .embra-scrollbar-thumb {
+    top: 2px;
+    bottom: 2px;
+  }
+
+  .embra-sash {
+    z-index: 20;
+  }
+
+  .embra-overlay {
+    z-index: 9999;
+    overflow: visible;
+  }
+
+  /* Theme-inheriting Tooltip 4-side arrow geometry (inert when showArrow is false) */
+  .embra-tooltip-body {
+    position: relative;
+    z-index: 1;
+  }
+
+  .embra-tooltip-arrow {
+    position: absolute;
+    box-sizing: border-box;
+    width: var(--embra-tooltip-arrow-size, 8px);
+    height: var(--embra-tooltip-arrow-size, 8px);
+    background: inherit;
+    border: inherit;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .embra-overlay[data-side="top"] > .embra-tooltip-arrow {
+    bottom: calc(-1 * var(--embra-border-width, 1px));
+    left: clamp(
+      min(calc(var(--embra-radius-sm, 6px) + 5px), 50%),
+      calc(var(--embra-arrow-offset, 50%) - var(--embra-border-width, 1px)),
+      max(50%, calc(100% - var(--embra-radius-sm, 6px) - 5px))
+    );
+    transform: translate(-50%, 50%) rotate(45deg);
+    border-top: none;
+    border-left: none;
+  }
+
+  .embra-overlay[data-side="bottom"] > .embra-tooltip-arrow {
+    top: calc(-1 * var(--embra-border-width, 1px));
+    left: clamp(
+      min(calc(var(--embra-radius-sm, 6px) + 5px), 50%),
+      calc(var(--embra-arrow-offset, 50%) - var(--embra-border-width, 1px)),
+      max(50%, calc(100% - var(--embra-radius-sm, 6px) - 5px))
+    );
+    transform: translate(-50%, -50%) rotate(45deg);
+    border-bottom: none;
+    border-right: none;
+  }
+
+  .embra-overlay[data-side="left"] > .embra-tooltip-arrow {
+    right: calc(-1 * var(--embra-border-width, 1px));
+    top: clamp(
+      min(calc(var(--embra-radius-sm, 6px) + 5px), 50%),
+      calc(var(--embra-arrow-offset, 50%) - var(--embra-border-width, 1px)),
+      max(50%, calc(100% - var(--embra-radius-sm, 6px) - 5px))
+    );
+    transform: translate(50%, -50%) rotate(45deg);
+    border-bottom: none;
+    border-left: none;
+  }
+
+  .embra-overlay[data-side="right"] > .embra-tooltip-arrow {
+    left: calc(-1 * var(--embra-border-width, 1px));
+    top: clamp(
+      min(calc(var(--embra-radius-sm, 6px) + 5px), 50%),
+      calc(var(--embra-arrow-offset, 50%) - var(--embra-border-width, 1px)),
+      max(50%, calc(100% - var(--embra-radius-sm, 6px) - 5px))
+    );
+    transform: translate(-50%, -50%) rotate(45deg);
+    border-top: none;
+    border-right: none;
+  }
+}

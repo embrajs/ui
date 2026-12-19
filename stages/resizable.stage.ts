@@ -27,6 +27,7 @@ export default defineStage({
                 maxHeight: 360,
                 preferredWidth: 280,
                 preferredHeight: 180,
+                className: "embra-panel",
                 edges: { north: north.peek(), east: east.peek(), south: south.peek(), west: west.peek() },
               },
               s.h("div", { style: { padding: "12px" } }, "Drag edges or corner (double-click to reset)"),

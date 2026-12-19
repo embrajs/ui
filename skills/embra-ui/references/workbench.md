@@ -50,6 +50,7 @@ const workbench = view((s) =>
 - **Sash interactions**: Drag to resize (`Alt` held mid-drag mirrors symmetrically across adjacent sashes in 3+ pane layouts); double-click or press `Enter` on a focused sash triggers `onSashReset(sashIndex)` (defaults to `distribute()`); arrow keys step by `20px` (`Shift` = `100px`).
 - **Automatic size tracking**: Observes container size via `ResizeObserver` (`trackSize`). Pass `initialSize` for immediate first-frame layout (e.g. SSR/jsdom).
 - **DOM attributes**: Root `el` sets `data-embra-split-view` and `data-orientation` (`"horizontal" | "vertical"`). Each pane wrapper sets `data-embra-split-pane` and `data-visible` (`"true" | "false"`).
+- **Optional CSS (`@layer embra-ui`)**: `@embra/ui/base.css` (mechanical base) or `@embra/ui/styles.css` (frameless pane dividers & sash highlight; wrap in `.embra-panel` when outer card chrome is desired).
 
 ## `Resizable`
 
@@ -79,12 +80,14 @@ const box = Resizable(
 ```
 
 - **DOM attributes**: Root `el` sets `data-embra-resizable`, containing four edge `Sash` elements (`north`/`south` forward corners to `west`/`east`).
+- **Optional CSS (`@layer embra-ui`)**: `@embra/ui/base.css` (mechanical base) or `@embra/ui/styles.css` (sash highlight + tokens; pass `className: "embra-panel"` when outer card chrome is desired).
 
 ## `Sash` Primitive (`@embra/ui/primitives`)
 
 Standalone divider handle with pointer-capture drag, configurable hover delay (`hoverDelay`, default `300` ms), limit-aware cursors (`"enabled" | "disabled" | "min" | "max"`), keyboard steps, and corner forwarding (`forwarder` passed to `orthogonalStart` / `orthogonalEnd`).
 
 - **DOM & ARIA**: Root `el` sets `role="separator"`, `aria-orientation`, `aria-label`, `aria-disabled` (when `"disabled"`), `data-embra-sash`, `data-orientation` (`"vertical" | "horizontal"`), `data-state` (`"enabled" | "disabled" | "min" | "max"`), `data-hover`, `data-dragging` (`"true" | "false"`). Attached corner zones set `data-embra-sash-corner="start" | "end"`.
+- **Optional CSS (`@layer embra-ui`)**: `@embra/ui/base.css` (baseline stacking) or `@embra/ui/styles.css` (hover/drag accent divider).
 
 ## Common Mistakes
 

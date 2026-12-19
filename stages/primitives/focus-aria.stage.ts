@@ -28,9 +28,9 @@ export default defineStage({
               activeIdx$.set(ctrl.activeIndex$.peek());
             },
           },
-          s.h("button", { type: "button" }, "Cut"),
-          s.h("button", { type: "button" }, "Copy"),
-          s.h("button", { type: "button" }, "Paste"),
+          s.h("button", { type: "button", className: "embra-btn" }, "Cut"),
+          s.h("button", { type: "button", className: "embra-btn" }, "Copy"),
+          s.h("button", { type: "button", className: "embra-btn" }, "Paste"),
         );
 
         let stopTrap: (() => void) | null = null;
@@ -39,15 +39,15 @@ export default defineStage({
         const trapBox = s.h(
           "div",
           {
+            className: "embra-panel",
+            attrs: { "data-padding": "md" },
             style: {
               display: "flex",
               gap: "8px",
-              padding: "12px",
-              border: "1px solid var(--embra-border, #d9d9d9)",
             },
           },
-          s.h("button", { type: "button" }, "Trap First"),
-          s.h("button", { type: "button" }, "Trap Last"),
+          s.h("button", { type: "button", className: "embra-btn" }, "Trap First"),
+          s.h("button", { type: "button", className: "embra-btn" }, "Trap Last"),
         );
 
         const toggleTrap = () => {
@@ -81,6 +81,7 @@ export default defineStage({
               "button",
               {
                 type: "button",
+                className: "embra-btn",
                 on: {
                   click: () => {
                     live.status("Saved cleanly");
@@ -94,6 +95,8 @@ export default defineStage({
               "button",
               {
                 type: "button",
+                className: "embra-btn",
+                attrs: { "data-tone": "danger" },
                 on: {
                   click: () => {
                     live.alert("Connection lost");
@@ -105,7 +108,7 @@ export default defineStage({
             ),
             s.h(
               "button",
-              { type: "button", on: { click: toggleTrap } },
+              { type: "button", className: "embra-btn", on: { click: toggleTrap } },
               derived(trapped$, (t) => (t ? "Release Trap" : "Enable Trap")),
             ),
             s.h("span", lastMsg$),

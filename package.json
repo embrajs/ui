@@ -18,7 +18,16 @@
       "development": "./dist/primitives.dev.mjs",
       "default": "./dist/primitives.mjs"
     },
-    "./styles.css": "./dist/styles.css"
+    "./base.css": "./dist/base.css",
+    "./base": {
+      "sass": "./dist/base.css",
+      "style": "./dist/base.css"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./styles": {
+      "sass": "./dist/styles.css",
+      "style": "./dist/styles.css"
+    }
   },
   "sideEffects": [
     "*.css"
@@ -75,7 +84,7 @@
     "@embra/dom": "^0.2.0-rc.2",
     "@embra/esbuild-plugin-prune-branches": "^0.1.0",
     "@embra/reactivity": "^1.0.0-rc.7",
-    "@embra/stage": "^0.1.0-rc.0",
+    "@embra/stage": "^0.1.0-rc.1",
     "@hyrious/dts": "^0.3.9",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",

@@ -59,6 +59,9 @@ const FALSE$ = /* @__PURE__ */ writable(false);
  * `data-embra-scrollbar`, `data-orientation` (`"vertical" | "horizontal"`), `data-needed`,
  * `data-visible`, and `data-dragging` (`"true" | "false"`). The draggable thumb element sets
  * `data-embra-scrollbar-thumb`.
+ *
+ * Optional CSS (`@layer embra-ui`): `@embra/ui/base.css` (overridable thumb inset & stacking) or
+ * `@embra/ui/styles.css` (full visual system).
  */
 export function Scrollbar(props: ScrollbarProps): View<HTMLDivElement> {
   return view((s) => {
@@ -111,10 +114,10 @@ export function Scrollbar(props: ScrollbarProps): View<HTMLDivElement> {
       },
       style: {
         position: "absolute",
-        top: isVertical ? "0" : "2px",
-        left: isVertical ? "2px" : "0",
-        width: isVertical ? `${Math.max(4, thickness - 4)}px` : thumbMainSize$,
-        height: isVertical ? thumbMainSize$ : `${Math.max(4, thickness - 4)}px`,
+        top: isVertical ? "0" : undefined,
+        left: isVertical ? undefined : "0",
+        width: isVertical ? undefined : thumbMainSize$,
+        height: isVertical ? thumbMainSize$ : undefined,
         transform: thumbStyleTransform$,
         willChange: "transform",
       },

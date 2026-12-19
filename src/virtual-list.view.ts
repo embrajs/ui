@@ -915,6 +915,10 @@ class VirtualListImpl<T> implements VirtualList {
  * `data-embra-list-viewport`, `data-embra-list-rows`, and `data-embra-list-spacer` (native mode).
  * Each row wrapper carries `data-embra-list-row`, `data-index`, `data-focused`, `data-selected`,
  * `aria-selected` (unless `selectionMode === "none"`), `aria-posinset`, and `aria-setsize`.
+ *
+ * Optional CSS (`@layer embra-ui`): `@embra/ui/base.css` (mechanical base) or
+ * `@embra/ui/styles.css` (frameless list/row states + full visual system; wrap in `.embra-panel`
+ * when you want outer card chrome).
  */
 export function VirtualList<T>(props: VirtualListProps<T>): VirtualList {
   return new VirtualListImpl(props);

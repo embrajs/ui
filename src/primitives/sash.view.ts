@@ -311,6 +311,9 @@ class SashImpl implements Sash, SashDragForwarder {
  * (when `"disabled"`), `data-embra-sash`, `data-orientation` (`"vertical" | "horizontal"`),
  * `data-state` (`"enabled" | "disabled" | "min" | "max"`), `data-hover`, and `data-dragging`
  * (`"true" | "false"`). Attached corner zones carry `data-embra-sash-corner="start" | "end"`.
+ *
+ * Optional CSS (`@layer embra-ui`): `@embra/ui/base.css` (baseline stacking) or
+ * `@embra/ui/styles.css` (hover/drag accent divider).
  */
 export function Sash(props: SashProps): Sash {
   return new SashImpl(props);

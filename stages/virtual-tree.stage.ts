@@ -63,7 +63,8 @@ function renderExplorerRow(
         gap: "4px",
         width: "100%",
         height: "100%",
-        paddingInlineStart: derived([ctx.node$, indent$], (n, px) => `${n.depth * px}px`),
+        paddingInlineStart: derived([ctx.node$, indent$], (n, px) => `${n.depth * px + 8}px`),
+        paddingInlineEnd: "10px",
       },
     },
     rs.h(
@@ -77,7 +78,7 @@ function renderExplorerRow(
               position: "absolute",
               top: "0",
               bottom: "0",
-              left: derived([g$, indent$], (g, px) => `${g.depth * px + 7}px`),
+              left: derived([g$, indent$], (g, px) => `${g.depth * px + 15}px`),
               width: "1px",
               pointerEvents: "none",
               background: derived(g$, (g) =>
@@ -189,8 +190,16 @@ export default defineStage({
           s.h(
             "div",
             { style: { display: "flex", gap: "8px", alignItems: "center" } },
-            s.h("button", { type: "button", on: { click: () => tree.expandAll() } }, "Expand All"),
-            s.h("button", { type: "button", on: { click: () => tree.collapseAll() } }, "Collapse All"),
+            s.h(
+              "button",
+              { type: "button", className: "embra-btn", on: { click: () => tree.expandAll() } },
+              "Expand All",
+            ),
+            s.h(
+              "button",
+              { type: "button", className: "embra-btn", on: { click: () => tree.collapseAll() } },
+              "Collapse All",
+            ),
             s.h(
               "span",
               { style: { marginLeft: "auto", fontSize: "12px", opacity: "0.65" } },
@@ -199,7 +208,10 @@ export default defineStage({
           ),
           s.h(
             "div",
-            { style: { position: "relative", flex: "1", minHeight: "0" } },
+            {
+              className: "embra-panel",
+              style: { position: "relative", flex: "1", minHeight: "0", overflow: "hidden" },
+            },
             tree.el,
             s.h(
               when(hasSticky$, (ws) =>
@@ -209,9 +221,9 @@ export default defineStage({
                     attrs: { "data-sticky-bar": "" },
                     style: {
                       position: "absolute",
-                      top: "1px",
-                      left: "1px",
-                      right: "11px",
+                      top: "0",
+                      left: "0",
+                      right: "10px",
                       zIndex: "6",
                       background: "var(--embra-surface, #f9f9f9)",
                       borderBottom: "1px solid var(--embra-border, #d9d9d9)",
@@ -240,7 +252,7 @@ export default defineStage({
                               fontWeight: "500",
                               textAlign: "left",
                               cursor: "pointer",
-                              paddingInlineStart: derived(n$, (n) => `${n.depth * 16 + 10}px`),
+                              paddingInlineStart: derived(n$, (n) => `${n.depth * 16 + 8}px`),
                             },
                             on: { click: () => tree.reveal(n$.peek().key, "top") },
                           },
@@ -295,7 +307,7 @@ export default defineStage({
                       justifyContent: "space-between",
                       width: "100%",
                       height: "100%",
-                      padding: "6px 6px 0",
+                      padding: "6px 12px 0",
                       color: "var(--embra-text-muted, #838383)",
                       fontSize: "10.5px",
                       fontWeight: "600",
@@ -337,6 +349,7 @@ export default defineStage({
                       gap: "6px",
                       width: "100%",
                       height: "26px",
+                      margin: "0 6px",
                       padding: "0 6px",
                       borderRadius: "6px",
                       background: derived(isActive$, (a) => (a ? "var(--embra-fill-hover, #e8e8e8)" : "transparent")),
@@ -378,7 +391,8 @@ export default defineStage({
                       alignItems: "center",
                       width: "100%",
                       height: "100%",
-                      paddingInlineStart: "11px",
+                      paddingInlineStart: "17px",
+                      paddingInlineEnd: "6px",
                     },
                   },
                   rs.h(
@@ -421,7 +435,7 @@ export default defineStage({
             { attrs: { "data-sidebar-active": "" }, style: { fontSize: "12px", opacity: "0.7" } },
             derived(activeKey$, (k) => `Active: ${k}`),
           ),
-          s.h("div", { style: { flex: "1", minHeight: "0" } }, tree.el),
+          s.h("div", { className: "embra-panel", style: { flex: "1", minHeight: "0", overflow: "hidden" } }, tree.el),
         );
       }),
 
@@ -457,15 +471,24 @@ export default defineStage({
               { style: { display: "flex", gap: "8px", alignItems: "center" } },
               s.h("input", {
                 type: "search",
+                className: "embra-input",
                 placeholder: "Filter files…",
                 attrs: { "aria-label": "Filter files" },
-                style: { flex: "1", padding: "4px 8px" },
+                style: { flex: "1" },
                 setup: (node, owner) => owner.use(bindValue(node, query$)),
               }),
-              s.h("button", { type: "button", on: { click: () => tree.expandAll() } }, "Expand All"),
-              s.h("button", { type: "button", on: { click: () => tree.collapseAll() } }, "Collapse All"),
+              s.h(
+                "button",
+                { type: "button", className: "embra-btn", on: { click: () => tree.expandAll() } },
+                "Expand All",
+              ),
+              s.h(
+                "button",
+                { type: "button", className: "embra-btn", on: { click: () => tree.collapseAll() } },
+                "Collapse All",
+              ),
             ),
-            s.h("div", { style: { flex: "1", minHeight: "0" } }, tree.el),
+            s.h("div", { className: "embra-panel", style: { flex: "1", minHeight: "0", overflow: "hidden" } }, tree.el),
           );
         }),
     },
