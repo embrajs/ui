@@ -16,6 +16,9 @@ const { name: packageName } = JSON.parse(await readFile(join(root, "package.json
 const cachePath = join(root, "mangle-cache.json");
 const mangleCache: Record<string, string | false> = JSON.parse(await readFile(cachePath, "utf8"));
 const minify = Boolean(process.env.MINIFY);
+const agentRef = `Full usage guide and AI agent reference: \`../llms.txt\` (\`node_modules/${packageName}/llms.txt\`).`;
+const jsBanner = `/** ${agentRef} */`;
+const dtsBanner = `/**\n * ${agentRef}\n *\n * @packageDocumentation\n */\n\n`;
 
 await rm(outdir, { recursive: true, force: true });
 
@@ -28,6 +31,7 @@ for (const [extension, isDev] of [
     entryPoints,
     outdir,
     outExtension: { ".js": extension },
+    banner: { js: jsBanner },
     bundle: true,
     format: "esm",
     platform: "neutral",
@@ -56,6 +60,12 @@ await buildDts({
   },
 });
 
+for (const name of Object.keys(entryPoints)) {
+  const dtsPath = join(outdir, `${name}.d.mts`);
+  const dts = await readFile(dtsPath, "utf8");
+  await writeFile(dtsPath, `${dtsBanner}${dts}`, "utf8");
+}
+
 const layerBodyPattern = /^[\s\S]*?@layer embra-ui\s*\{([\s\S]*)\}\s*$/;
 
 const baseCss = await readFile(join(root, "src/base.css"), "utf8");
@@ -78,6 +88,10 @@ await writeFile(join(outdir, "styles.css"), `${header}@layer embra-ui {\n${baseB
 for (const name of ["index", "primitives"] as const) {
   const prodBundle = await readFile(join(outdir, `${name}.mjs`), "utf8");
   const devBundle = await readFile(join(outdir, `${name}.dev.mjs`), "utf8");
+  const dtsBundle = await readFile(join(outdir, `${name}.d.mts`), "utf8");
+  assert(prodBundle.startsWith(jsBanner), `Missing agent banner in ${name}.mjs`);
+  assert(devBundle.startsWith(jsBanner), `Missing agent banner in ${name}.dev.mjs`);
+  assert(dtsBundle.startsWith(dtsBanner), `Missing agent banner in ${name}.d.mts`);
   assert(!/process\.env|__DEV__/.test(prodBundle), `Dev token leaked into ${name}.mjs`);
   assert(!/process\.env|__DEV__/.test(devBundle), `Unresolved env token leaked into ${name}.dev.mjs`);
   assert(!/\.css["']/.test(prodBundle), `CSS import leaked into ${name}.mjs`);
