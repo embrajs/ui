@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.0-rc.3](https://github.com/embrajs/ui/compare/v0.1.0-rc.2...v0.1.0-rc.3) (2026-12-19)
+
+### Features
+
+* **css:** add layered styles and native controls ([abc87ac](https://github.com/embrajs/ui/commit/abc87ac80868f99efbc58cc08a8598211ed64e38))
+
 ## [0.1.0-rc.2](https://github.com/embrajs/ui/compare/v0.1.0-rc.1...v0.1.0-rc.2) (2026-12-18)
 
 ## 0.1.0-rc.1 (2026-12-18)
