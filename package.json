@@ -81,7 +81,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
     "@embra/esbuild-plugin-prune-branches": "^0.1.0",
-    "@embra/stage": "^0.1.0-rc.1",
+    "@embra/stage": "^0.1.0-rc.3",
     "@hyrious/dts": "^0.3.9",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
