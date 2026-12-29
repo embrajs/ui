@@ -1,5 +1,5 @@
-import { listen, trackPointerDrag, type View, view } from "@embra/dom";
-import { derived, type Readable, writable } from "@embra/reactivity";
+import { derived, type Readable, writable } from "embra";
+import { listen, trackPointerDrag, type View, view } from "embra/dom";
 import {
   computeScrollbarMetrics,
   scrollPositionFromThumbDelta,

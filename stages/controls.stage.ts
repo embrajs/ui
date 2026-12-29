@@ -1,7 +1,7 @@
-import { view } from "@embra/dom";
-import { derived, writable } from "@embra/reactivity";
 import { ctrl, defineStage } from "@embra/stage";
 import { Popover } from "@embra/ui";
+import { derived, writable } from "embra";
+import { view } from "embra/dom";
 
 const VARIANTS = ["solid", "outline", "soft", "ghost"] as const;
 const TONES = ["neutral", "accent", "danger"] as const;

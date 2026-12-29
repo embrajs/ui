@@ -1,5 +1,3 @@
-import { isView, listen, trackSize, type View, type ViewScope, viewScope } from "@embra/dom";
-import { batch, derived, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 import {
   type AriaRole,
   computeScrollCompression,
@@ -17,6 +15,8 @@ import {
   type TemplatePoolHandle,
   templatePool,
 } from "@embra/ui/primitives";
+import { batch, derived, type Owned, type Readable, type Writable, writable } from "embra";
+import { isView, listen, trackSize, type View, type ViewScope, viewScope } from "embra/dom";
 import { boolAttr, cx, SCROLLBAR_VISIBILITY, type ScrollReveal, scrollReveal } from "./shared";
 
 /** Stable identity key for a {@link VirtualList} item. */

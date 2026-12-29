@@ -1,6 +1,6 @@
-import { trackLeaks } from "@embra/disposable/debug";
-import { el, mount, view } from "@embra/dom";
-import { flush } from "@embra/reactivity";
+import { flush } from "embra";
+import { trackLeaks } from "embra/debug";
+import { el, mount, view } from "embra/dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installMockResizeObserver, MockResizeObserver, makePointerEvent } from "../test/helpers";
 import { SplitView } from "./split-view.view";

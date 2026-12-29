@@ -1,4 +1,4 @@
-import { trackLeaks } from "@embra/disposable/debug";
+import { trackLeaks } from "embra/debug";
 import { afterEach, describe, expect, it } from "vitest";
 import { ariaLive } from "./aria";
 

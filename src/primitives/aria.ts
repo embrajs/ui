@@ -1,5 +1,5 @@
-import { scope } from "@embra/disposable";
-import { el, type View } from "@embra/dom";
+import { scope } from "embra";
+import { el, type View } from "embra/dom";
 
 /** Default maximum announcement length to avoid browser freezes on huge strings. */
 const DEFAULT_MAX_MESSAGE_LENGTH = 20_000;

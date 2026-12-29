@@ -1,7 +1,7 @@
-import { view } from "@embra/dom";
-import { derived, watch } from "@embra/reactivity";
 import { ctrl, defineStage } from "@embra/stage";
 import { Resizable } from "@embra/ui";
+import { derived, watch } from "embra";
+import { view } from "embra/dom";
 
 export default defineStage({
   title: "Layout/Resizable",

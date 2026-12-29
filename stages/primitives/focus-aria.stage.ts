@@ -1,7 +1,7 @@
-import { view } from "@embra/dom";
-import { derived, writable } from "@embra/reactivity";
 import { defineStage } from "@embra/stage";
 import { ariaLive, focusTrap, rovingFocus } from "@embra/ui/primitives";
+import { derived, writable } from "embra";
+import { view } from "embra/dom";
 
 export default defineStage({
   title: "Primitives/FocusAndAria",

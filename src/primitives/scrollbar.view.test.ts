@@ -1,6 +1,6 @@
-import { trackLeaks } from "@embra/disposable/debug";
-import { mount } from "@embra/dom";
-import { flush, writable } from "@embra/reactivity";
+import { flush, writable } from "embra";
+import { trackLeaks } from "embra/debug";
+import { mount } from "embra/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { makePointerEvent } from "../../test/helpers";
 import { Scrollbar, type ScrollbarVisibility } from "./scrollbar.view";

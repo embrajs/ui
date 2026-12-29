@@ -1,7 +1,7 @@
-import { view } from "@embra/dom";
-import { derived } from "@embra/reactivity";
 import { ctrl, defineStage } from "@embra/stage";
 import { SplitView } from "@embra/ui";
+import { derived } from "embra";
+import { view } from "embra/dom";
 
 export default defineStage({
   title: "Layout/SplitView",

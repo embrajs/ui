@@ -1,7 +1,6 @@
-import { type ScopeOne, scope, scopeOne } from "@embra/disposable";
-import { listen, trackSize, type View, viewScope } from "@embra/dom";
-import { batch, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 import { Sash, type SashDragEvent, type SashState } from "@embra/ui/primitives";
+import { batch, type Owned, type Readable, type ScopeOne, scope, scopeOne, type Writable, writable } from "embra";
+import { listen, trackSize, type View, viewScope } from "embra/dom";
 import { boolStr, clamp, cx } from "./shared";
 
 /** Resize absorption priority when `proportionalLayout` is `false`. */

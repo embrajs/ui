@@ -1,6 +1,3 @@
-import { type IDisposable, type OwnedScope, scope } from "@embra/disposable";
-import { el, listen, type MountTarget, mount, trackSize, type ViewScope, viewScope } from "@embra/dom";
-import { batch, computed, isReadable, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 import {
   type AriaRole,
   focusTrap,
@@ -11,6 +8,19 @@ import {
   type Rect,
   type Size,
 } from "@embra/ui/primitives";
+import {
+  batch,
+  computed,
+  type IDisposable,
+  isReadable,
+  type Owned,
+  type OwnedScope,
+  type Readable,
+  scope,
+  type Writable,
+  writable,
+} from "embra";
+import { el, listen, type MountTarget, mount, trackSize, type ViewScope, viewScope } from "embra/dom";
 import {
   boolStr,
   cx,

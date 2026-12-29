@@ -1,4 +1,3 @@
-import { derived, writable } from "@embra/reactivity";
 import {
   HoverGroup,
   Overlay,
@@ -27,6 +26,7 @@ import {
   templatePool,
   treeModel,
 } from "@embra/ui/primitives";
+import { derived, writable } from "embra";
 
 // Primitives type checks
 const live = ariaLive();

@@ -1,6 +1,6 @@
-import { trackLeaks } from "@embra/disposable/debug";
-import { mount, view } from "@embra/dom";
-import { derived, flush, writable } from "@embra/reactivity";
+import { derived, flush, writable } from "embra";
+import { trackLeaks } from "embra/debug";
+import { mount, view } from "embra/dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installMockResizeObserver, MockResizeObserver, makePointerEvent } from "../test/helpers";
 import { VirtualList } from "./virtual-list.view";

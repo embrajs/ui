@@ -1,4 +1,4 @@
-import { derived, type Readable } from "@embra/reactivity";
+import { derived, type Readable } from "embra";
 
 export function boolStr(value: boolean): "true" | "false" {
   return value ? "true" : "false";

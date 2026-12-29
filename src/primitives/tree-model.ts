@@ -1,5 +1,4 @@
-import { type IDisposable, scope } from "@embra/disposable";
-import { type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
+import { type IDisposable, type Owned, type Readable, scope, type Writable, writable } from "embra";
 
 /** Key identifying a tree node. */
 export type TreeKey = string | number;

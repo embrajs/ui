@@ -1,5 +1,15 @@
-import { type Disposer, type IDisposable, type ScopeOne, scope, scopeOne } from "@embra/disposable";
-import { derived, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
+import {
+  type Disposer,
+  derived,
+  type IDisposable,
+  type Owned,
+  type Readable,
+  type ScopeOne,
+  scope,
+  scopeOne,
+  type Writable,
+  writable,
+} from "embra";
 
 /** Viewport and content dimensions for {@link Scrollable}. */
 export interface ScrollDimensions {

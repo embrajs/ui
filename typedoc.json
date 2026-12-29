@@ -28,9 +28,16 @@
   },
   "out": "docs",
   "externalSymbolLinkMappings": {
-    "@embra/dom": {
-      "View": "https://embrajs.github.io/dom/interfaces/View.html",
-      "ViewScope": "https://embrajs.github.io/dom/interfaces/ViewScope.html"
+    "embra": {
+      "*": "https://embrajs.github.io/embra/modules/index.html",
+      "IDisposable": "https://embrajs.github.io/embra/interfaces/index.IDisposable.html",
+      "Readable": "https://embrajs.github.io/embra/interfaces/index.Readable.html",
+      "Writable": "https://embrajs.github.io/embra/interfaces/index.Writable.html"
+    },
+    "embra/dom": {
+      "*": "https://embrajs.github.io/embra/modules/dom.html",
+      "View": "https://embrajs.github.io/embra/interfaces/dom.View.html",
+      "ViewScope": "https://embrajs.github.io/embra/interfaces/dom.ViewScope.html"
     }
   },
   "visibilityFilters": {}

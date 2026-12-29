@@ -1,4 +1,4 @@
-import { el } from "@embra/dom";
+import { el } from "embra/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setDevMode } from "../../test/setup";
 import { templatePool } from "./template-pool";

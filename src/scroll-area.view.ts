@@ -1,6 +1,6 @@
-import { type HChild, listen, trackSize, type View, viewScope } from "@embra/dom";
-import { batch, derived, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 import { Scrollbar, type ScrollbarVisibility } from "@embra/ui/primitives";
+import { batch, derived, type Owned, type Readable, type Writable, writable } from "embra";
+import { type HChild, listen, trackSize, type View, viewScope } from "embra/dom";
 import { boolAttr, cx, SCROLLBAR_VISIBILITY, type ScrollReveal, scrollReveal } from "./shared";
 
 /** Props for {@link ScrollArea}. */

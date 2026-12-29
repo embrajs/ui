@@ -1,7 +1,7 @@
-import { trackLeaks } from "@embra/disposable/debug";
-import { el, view } from "@embra/dom";
-import { batch, flush, writable } from "@embra/reactivity";
 import type { PlacementAlign, PlacementSide, Rect } from "@embra/ui/primitives";
+import { batch, flush, writable } from "embra";
+import { trackLeaks } from "embra/debug";
+import { el, view } from "embra/dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installMockResizeObserver, MockResizeObserver, makePointerEvent, mockRect } from "../test/helpers";
 import { Overlay, Popover } from "./overlay";

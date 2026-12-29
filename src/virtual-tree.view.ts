@@ -1,5 +1,3 @@
-import { type View, type ViewScope, viewScope } from "@embra/dom";
-import { batch, derived, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 import {
   type FlatTreeNode,
   type ScrollbarVisibility,
@@ -9,6 +7,8 @@ import {
   type TreeModel,
   treeModel,
 } from "@embra/ui/primitives";
+import { batch, derived, type Owned, type Readable, type Writable, writable } from "embra";
+import { type View, type ViewScope, viewScope } from "embra/dom";
 import { boolStr, cx } from "./shared";
 import {
   type RevealAlign,

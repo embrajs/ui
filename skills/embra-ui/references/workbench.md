@@ -7,7 +7,7 @@ VS Code-inspired resizable split layouts, multi-edge resizable containers, and d
 Multi-pane horizontal or vertical layout container with min/max bounds, absorption priority, proportional resize, snap-to-collapse, Alt-key symmetric resize, and keyboard/double-click sash control.
 
 ```ts
-import { view } from "@embra/dom";
+import { view } from "embra/dom";
 import { SplitView } from "@embra/ui";
 
 const workbench = view((s) =>
@@ -91,6 +91,6 @@ Standalone divider handle with pointer-capture drag, configurable hover delay (`
 
 ## Common Mistakes
 
-- `❌` Passing a `@embra/dom` `View` to `SplitPaneConfig.el` -> `✅` pass `View`s to `pane.view` so `SplitView` adopts and disposes them cleanly; use `pane.el` only for raw `Node`s owned externally.
+- `❌` Passing an `embra/dom` `View` to `SplitPaneConfig.el` -> `✅` pass `View`s to `pane.view` so `SplitView` adopts and disposes them cleanly; use `pane.el` only for raw `Node`s owned externally.
 - `❌` Nesting `SplitView` inside a container with `height: auto` -> `✅` `SplitView.el` uses `position: relative; width: 100%; height: 100%` with `position: absolute` panes, so its parent must have a concrete size.
 - `❌` Expecting `Sash` orientation to match `SplitView` orientation -> `✅` a `"horizontal"` `SplitView` (left-to-right panes) uses `"vertical"` sashes (vertical divider lines), and vice versa.

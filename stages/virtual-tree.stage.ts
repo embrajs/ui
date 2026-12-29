@@ -1,8 +1,8 @@
-import { bindValue, each, type ViewScope, view, when } from "@embra/dom";
-import { derived, type Readable, writable } from "@embra/reactivity";
 import { ctrl, defineStage } from "@embra/stage";
 import { VirtualTree, type VirtualTreeRowContext } from "@embra/ui";
 import type { FlatTreeNode, TreeFilter, TreeItem } from "@embra/ui/primitives";
+import { derived, type Readable, writable } from "embra";
+import { bindValue, each, type ViewScope, view, when } from "embra/dom";
 
 interface FileNode {
   readonly name: string;

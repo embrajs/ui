@@ -1,6 +1,6 @@
-import { type HChild, type View, viewScope } from "@embra/dom";
-import { batch, derived, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 import { Sash, type SashState, type Size } from "@embra/ui/primitives";
+import { batch, derived, type Owned, type Readable, type Writable, writable } from "embra";
+import { type HChild, type View, viewScope } from "embra/dom";
 import { clamp, cx } from "./shared";
 
 /** Enabled resizable edges for {@link Resizable}. */

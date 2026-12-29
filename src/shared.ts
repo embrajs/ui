@@ -1,6 +1,5 @@
-import { type Scope, scopeOne, timeout } from "@embra/disposable";
-import { derived, isReadable, type Readable, writable } from "@embra/reactivity";
 import type { Rect, ScrollbarVisibility, Size } from "@embra/ui/primitives";
+import { derived, isReadable, type Readable, type Scope, scopeOne, timeout, writable } from "embra";
 
 export function getMaybeReadable<T>(value: T | Readable<T>): T {
   return isReadable<T>(value) ? value.value : value;

@@ -1,6 +1,5 @@
-import { type Disposer, type IDisposable, scope } from "@embra/disposable";
-import { listen } from "@embra/dom";
-import { type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
+import { type Disposer, type IDisposable, type Owned, type Readable, scope, type Writable, writable } from "embra";
+import { listen } from "embra/dom";
 
 const FOCUSABLE_SELECTOR = [
   "a[href]",

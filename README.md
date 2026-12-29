@@ -25,7 +25,7 @@ Foundational components and primitives for complex interfaces, built for AI agen
 ## Install
 
 ```sh
-npm add @embra/ui @embra/dom @embra/reactivity @embra/disposable
+npm add @embra/ui embra
 ```
 
 | Entry Point            | Exports / Contents                                                                                                                                                                                                                                                | Role                                                                                            |
@@ -52,8 +52,8 @@ npm add @embra/ui @embra/dom @embra/reactivity @embra/disposable
 `VirtualList` renders only visible rows using a pooled template cache, switching automatically from native 1:1 scrolling to compressed virtual scrolling beyond `maxPhysicalHeight` (`1_000_000` px default) to support millions of rows. `renderRow(s, ctx)` runs once per pooled slot and binds reactively to `ctx.item$`, `ctx.index$`, `ctx.focused$`, and `ctx.selected$`:
 
 ```ts
-import { mount } from "@embra/dom";
-import { derived, writable } from "@embra/reactivity";
+import { derived, writable } from "embra";
+import { mount } from "embra/dom";
 import { VirtualList } from "@embra/ui";
 
 const items$ = writable(Array.from({ length: 100_000 }, (_, i) => ({ id: i, label: `Item ${i + 1}` })));
@@ -90,7 +90,7 @@ const unmount = mount(container, list);
 `ScrollArea` wraps native scrolling (`overflow: auto`, `scrollbar-width: none`) with uniform overlay `Scrollbar` thumbs while keeping native trackpad inertia, touch scrolling, and zoom intact:
 
 ```ts
-import { view } from "@embra/dom";
+import { view } from "embra/dom";
 import { ScrollArea } from "@embra/ui";
 
 const Panel = () =>
@@ -115,7 +115,7 @@ const Panel = () =>
 Floating surfaces mount into the native Top Layer (`popover="manual"`) only while open, with collision-aware flip/shift positioning, Shadow DOM support, and reactive `data-side`, `data-align`, `data-flipped`, `--embra-arrow-offset`, and `--embra-overlay-max-{width,height}` state:
 
 ```ts
-import { view } from "@embra/dom";
+import { view } from "embra/dom";
 import { HoverGroup, Popover, Tooltip } from "@embra/ui";
 
 const Toolbar = () =>
@@ -240,7 +240,7 @@ Everyday controls stay pure native HTML styled with a single `.embra-*` class pl
 ## Design Contracts
 
 - **Explicit ownership (`View` vs `IDisposable`)**: Views (`VirtualList`, `VirtualTree`, `ScrollArea`, `SplitView`, `Resizable`, `Scrollbar`, `Sash`, `ariaLive`) implement `View<HTMLDivElement>`—adopt them with `s.h(child)` or `mount(host, child)`. Controllers (`Overlay`, `Popover`, `Tooltip`, `HoverGroup`, `scrollable`, `treeModel`, `templatePool`, `rovingFocus`) implement `IDisposable`—register them with `s.use(ctrl)`.
-- **Explicit signals only**: Reactive props accept `Readable<T>` from `@embra/reactivity` (never `() => T` thunks or `Proxy` wrappers).
+- **Explicit signals only**: Reactive props accept `Readable<T>` from `embra` (never `() => T` thunks or `Proxy` wrappers).
 - **Zero hidden behavior**: Every exported option, method, signal, DOM `data-*` state attribute, ARIA attribute, and `--embra-*` CSS variable is documented in the generated `.d.mts` declarations.
 - **Constrained parent sizing**: Layout containers (`VirtualList`, `VirtualTree`, `ScrollArea`, `SplitView`) fill `100%` of their parent; ensure the parent has a concrete height/width (or `flex: 1; min-height: 0`).
 

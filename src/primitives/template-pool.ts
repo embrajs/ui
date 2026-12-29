@@ -1,4 +1,4 @@
-import type { IDisposable } from "@embra/disposable";
+import type { IDisposable } from "embra";
 
 /** Concrete template instance produced by a {@link TemplatePool} factory. */
 export interface PooledTemplate<TData> extends IDisposable {

@@ -7,7 +7,7 @@ Overlay scrollbars and scroll geometry primitives that preserve native scrolling
 Wraps arbitrary children in a native scroll container (`overflow: auto`, `scrollbar-width: none`) with uniform overlay `Scrollbar` tracks and reactive edge-overflow state.
 
 ```ts
-import { view } from "@embra/dom";
+import { view } from "embra/dom";
 import { ScrollArea } from "@embra/ui";
 
 const panel = view((s) =>
@@ -79,7 +79,7 @@ Style subtle edge shadows or gradient masks directly in your own CSS using pseud
 Build custom scroll surfaces (canvas editors, timelines, custom grids) by feeding reactive size/position signals into `Scrollbar`:
 
 ```ts
-import { writable } from "@embra/reactivity";
+import { writable } from "embra";
 import { Scrollbar } from "@embra/ui/primitives";
 
 const height$ = writable(400);

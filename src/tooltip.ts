@@ -1,7 +1,18 @@
-import { type IDisposable, type ScopeOne, scope, scopeOne, timeout } from "@embra/disposable";
-import { el, listen, type MountTarget, mount, type ViewScope, when } from "@embra/dom";
-import { derived, isReadable, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
 import { type PlacementAlign, type PlacementSide, safeTriangle } from "@embra/ui/primitives";
+import {
+  derived,
+  type IDisposable,
+  isReadable,
+  type Owned,
+  type Readable,
+  type ScopeOne,
+  scope,
+  scopeOne,
+  timeout,
+  type Writable,
+  writable,
+} from "embra";
+import { el, listen, type MountTarget, mount, type ViewScope, when } from "embra/dom";
 import { Overlay } from "./overlay";
 import { cx, getElementRect } from "./shared";
 

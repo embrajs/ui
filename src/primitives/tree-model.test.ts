@@ -1,5 +1,5 @@
-import { trackLeaks } from "@embra/disposable/debug";
-import { flush } from "@embra/reactivity";
+import { flush } from "embra";
+import { trackLeaks } from "embra/debug";
 import { describe, expect, it } from "vitest";
 import { type TreeItem, treeModel } from "./tree-model";
 

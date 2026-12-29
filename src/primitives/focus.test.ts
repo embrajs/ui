@@ -1,6 +1,6 @@
-import { trackLeaks } from "@embra/disposable/debug";
-import { el } from "@embra/dom";
-import { flush } from "@embra/reactivity";
+import { flush } from "embra";
+import { trackLeaks } from "embra/debug";
+import { el } from "embra/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { focusTrap, getDeepActiveElement, getFocusableElements, rovingFocus } from "./focus";
 

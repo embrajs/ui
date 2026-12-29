@@ -1,6 +1,6 @@
-import { trackLeaks } from "@embra/disposable/debug";
-import { el, view } from "@embra/dom";
-import { flush, writable } from "@embra/reactivity";
+import { flush, writable } from "embra";
+import { trackLeaks } from "embra/debug";
+import { el, view } from "embra/dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installMockResizeObserver, makePointerEvent, mockRect } from "../test/helpers";
 import { HoverGroup, Tooltip } from "./tooltip";

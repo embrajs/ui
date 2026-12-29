@@ -7,8 +7,8 @@ Top Layer (`popover="manual"`) floating surfaces with collision-aware 2D positio
 Mounts its surface **only while `open$` is `true`** — zero DOM nodes, observers, or global listeners while closed. `side`, `align`, `offset`, `padding`, `flip`, and `shift` each accept either a static value or a reactive `Readable<T>`.
 
 ```ts
-import { view } from "@embra/dom";
-import { writable } from "@embra/reactivity";
+import { writable } from "embra";
+import { view } from "embra/dom";
 import { Overlay } from "@embra/ui";
 
 const open$ = writable(false);
@@ -80,7 +80,7 @@ const pop = Popover({
 Attaches a `role="tooltip"` Top Layer surface to any `HTMLElement` with hover/focus delays, automatic `aria-describedby` management, and Escape/blur dismissal.
 
 ```ts
-import { view } from "@embra/dom";
+import { view } from "embra/dom";
 import { HoverGroup, Tooltip } from "@embra/ui";
 
 const toolbar = view((s) => {

@@ -1,7 +1,7 @@
-import { view } from "@embra/dom";
-import { writable } from "@embra/reactivity";
 import { ctrl, defineStage } from "@embra/stage";
 import { HoverGroup, Tooltip } from "@embra/ui";
+import { writable } from "embra";
+import { view } from "embra/dom";
 
 export default defineStage({
   title: "Overlays/Tooltip",

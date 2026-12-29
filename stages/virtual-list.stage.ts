@@ -1,7 +1,7 @@
-import { view } from "@embra/dom";
-import { derived, writable } from "@embra/reactivity";
 import { ctrl, defineStage } from "@embra/stage";
 import { VirtualList } from "@embra/ui";
+import { derived, writable } from "embra";
+import { view } from "embra/dom";
 
 interface FileRow {
   readonly id: number;

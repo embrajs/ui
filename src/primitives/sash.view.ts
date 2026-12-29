@@ -1,6 +1,5 @@
-import { type ScopeOne, scopeOne, timeout } from "@embra/disposable";
-import { listen, trackPointerDrag, type View, viewScope } from "@embra/dom";
-import { derived, type Owned, type Readable, type Writable, writable } from "@embra/reactivity";
+import { derived, type Owned, type Readable, type ScopeOne, scopeOne, timeout, type Writable, writable } from "embra";
+import { listen, trackPointerDrag, type View, viewScope } from "embra/dom";
 import { boolAttr, cx } from "./shared";
 
 /** Interactive state of a {@link Sash}. */

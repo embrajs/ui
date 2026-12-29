@@ -1,6 +1,6 @@
-import { view } from "@embra/dom";
 import { ctrl, defineStage } from "@embra/stage";
 import { Popover } from "@embra/ui";
+import { view } from "embra/dom";
 
 export default defineStage({
   title: "Overlays/Popover",
