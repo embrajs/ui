@@ -27,7 +27,7 @@ Write **native HTML** with one `.embra-*` class and closed `data-variant`, `data
 | **Dialog**   | `<dialog>`                                 | —                                             | —                          | —                                       | Open with native `dialog.showModal()`, closes on Escape; animates via `::backdrop` + `@starting-style` |
 
 ```ts
-import { view } from "@embra/dom";
+import { view } from "embra/dom";
 import "@embra/ui/styles.css";
 
 const Toolbar = () =>

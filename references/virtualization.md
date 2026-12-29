@@ -11,8 +11,8 @@ Renders only visible rows (plus `overscan`, default `4`) using a recycled DOM te
 `renderRow(s, ctx)` runs **once per pooled DOM slot** (not per item). Bind reactive expressions to `ctx.item$`, `ctx.index$`, `ctx.focused$`, and `ctx.selected$` inside the row's long-lived `ViewScope`:
 
 ```ts
-import { view } from "@embra/dom";
-import { derived, writable } from "@embra/reactivity";
+import { derived, writable } from "embra";
+import { view } from "embra/dom";
 import { VirtualList } from "@embra/ui";
 
 interface Row {
@@ -69,7 +69,7 @@ const list = VirtualList({
 Headless virtualized tree composing `treeModel` + `VirtualList`. Imposes **zero** row layout, indentation, or twistie DOM — your `renderRow` or `templates` + `getTemplateId` render whatever row structure fits (IDE file explorer, multi-template sidebar, etc.).
 
 ```ts
-import { derived, writable } from "@embra/reactivity";
+import { derived, writable } from "embra";
 import { VirtualTree } from "@embra/ui";
 import type { TreeItem } from "@embra/ui/primitives";
 
