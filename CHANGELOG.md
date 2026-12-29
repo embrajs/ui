@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.0-rc.4](https://github.com/embrajs/ui/compare/v0.1.0-rc.3...v0.1.0-rc.4) (2026-12-29)
+
 ## [0.1.0-rc.3](https://github.com/embrajs/ui/compare/v0.1.0-rc.2...v0.1.0-rc.3) (2026-12-19)
 
 ### Features
