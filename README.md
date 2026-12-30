@@ -6,11 +6,11 @@
 
 Foundational components and primitives for complex interfaces, built for AI agents.
 
-[![Docs](https://img.shields.io/badge/Docs-read-%23fdf9f5)](https://embrajs.github.io/ui)
-[![Embra Stages](https://raw.githubusercontent.com/embrajs/stage/main/assets/badge.svg)](https://embrajs.github.io/ui/stages/)
+[![Docs](https://img.shields.io/badge/Docs-read-%23fdf9f5)](https://embra.js.org/ui)
+[![Embra Stages](https://raw.githubusercontent.com/embrajs/stage/main/assets/badge.svg)](https://embra.js.org/ui/stages/)
 [![Build Status](https://github.com/embrajs/ui/actions/workflows/build.yml/badge.svg)](https://github.com/embrajs/ui/actions/workflows/build.yml)
 [![npm-version](https://img.shields.io/npm/v/@embra/ui.svg)](https://www.npmjs.com/package/@embra/ui)
-[![Coverage Status](https://embrajs.github.io/ui/coverage-badges/@embra/ui.svg)](https://embrajs.github.io/ui/coverage/)
+[![Coverage Status](https://embra.js.org/ui/coverage-badges/@embra/ui.svg)](https://embra.js.org/ui/coverage/)
 
 </div>
 
@@ -43,7 +43,7 @@ npm add @embra/ui embra
   npx skills add embrajs/ui
   ```
 
-- Or read the plain-text index [llms.txt](https://embrajs.github.io/ui/llms.txt) (also bundled at `node_modules/@embra/ui/llms.txt`, linking into `skills/embra-ui/references/`).
+- Or read the plain-text index [llms.txt](https://embra.js.org/ui/llms.txt) (also bundled at `node_modules/@embra/ui/llms.txt`, linking into `skills/embra-ui/references/`).
 
 ## Components
 
@@ -246,9 +246,9 @@ Everyday controls stay pure native HTML styled with a single `.embra-*` class pl
 
 ## Documentation
 
-- **API Reference**: [embrajs.github.io/ui](https://embrajs.github.io/ui)
-- **Interactive Stages**: [embrajs.github.io/ui/stages/](https://embrajs.github.io/ui/stages/)
-- **LLM Reference**: [embrajs.github.io/ui/llms.txt](https://embrajs.github.io/ui/llms.txt)
+- **API Reference**: [embra.js.org/ui](https://embra.js.org/ui)
+- **Interactive Stages**: [embra.js.org/ui/stages/](https://embra.js.org/ui/stages/)
+- **LLM Reference**: [embra.js.org/ui/llms.txt](https://embra.js.org/ui/llms.txt)
 
 ## License
 
